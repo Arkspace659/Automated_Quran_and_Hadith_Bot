@@ -1,8 +1,9 @@
 {
   "published_ids": [
-    "quran:2:107"
+    "quran:2:107",
+    "hadith:bukhari:2461"
   ],
-  "last_type": "quran",
-  "last_theme_index": 0,
-  "last_published_at": "2026-11-26T08:36:44.604108+00:00"
+  "last_type": "hadith",
+  "last_theme_index": 1,
+  "last_published_at": "2026-11-25T21:52:21.553785+00:00"
 }
