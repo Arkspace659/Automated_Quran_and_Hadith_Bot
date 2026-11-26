@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import tempfile
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -87,11 +88,28 @@ def generate_post_image(
 
     html_content = render_card_html(post=post, theme=theme, branding=branding)
 
-    with sync_playwright() as p:
-        browser = p.chromium.launch()
-        page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
-        page.set_content(html_content, wait_until="networkidle")
-        page.screenshot(path=str(out_file), type="png")
-        browser.close()
+    # Write temporarily next to card.html so relative local font URLs resolve offline
+    tmp_file = tempfile.NamedTemporaryFile(
+        mode="w",
+        encoding="utf-8",
+        dir=TEMPLATE_PATH.parent,
+        prefix="_render_",
+        suffix=".html",
+        delete=False,
+    )
+    tmp_path = Path(tmp_file.name)
+    try:
+        tmp_file.write(html_content)
+        tmp_file.close()
+
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
+            page.goto(tmp_path.as_uri(), wait_until="load")
+            page.evaluate("() => document.fonts.ready")
+            page.screenshot(path=str(out_file), type="png")
+            browser.close()
+    finally:
+        tmp_path.unlink(missing_ok=True)
 
     return out_file

@@ -120,7 +120,9 @@ def test_fetch_random_hadith_success(monkeypatch):
         status=200,
     )
 
-    post = fetch_random_hadith(collections=["bukhari"], exclude_ids=set(), max_retries=1)
+    post = fetch_random_hadith(
+        collections=["bukhari"], exclude_ids=set(), max_retries=1, index_path=None
+    )
     assert post is not None
     assert post.id == "hadith:bukhari:1"
     assert post.content_type == "hadith"
@@ -165,7 +167,9 @@ def test_fetch_random_hadith_muslim_decimal_mapping(monkeypatch):
         status=200,
     )
 
-    post = fetch_random_hadith(collections=["muslim"], exclude_ids=set(), max_retries=1)
+    post = fetch_random_hadith(
+        collections=["muslim"], exclude_ids=set(), max_retries=1, index_path=None
+    )
     assert post is not None
     assert post.id == "hadith:muslim:793d"
     assert post.reference_en == "Sahih Muslim 793d"
@@ -209,7 +213,9 @@ def test_fetch_random_hadith_rejects_mismatched_metadata(monkeypatch):
         status=200,
     )
 
-    assert fetch_random_hadith(collections=["muslim"], exclude_ids=set(), max_retries=1) is None
+    assert fetch_random_hadith(
+        collections=["muslim"], exclude_ids=set(), max_retries=1, index_path=None
+    ) is None
 
 
 @responses.activate
@@ -264,7 +270,74 @@ def test_fetch_random_hadith_rejects_chain_stubs_and_missing_arabicnumber(monkey
         status=200,
     )
 
-    assert fetch_random_hadith(collections=["muslim"], exclude_ids=set(), max_retries=2) is None
+    assert fetch_random_hadith(
+        collections=["muslim"], exclude_ids=set(), max_retries=2, index_path=None
+    ) is None
+
+
+@responses.activate
+def test_fetch_random_hadith_uses_prefiltered_index(tmp_path):
+    import json
+
+    index_file = tmp_path / "valid_hadith_index.json"
+    index_file.write_text(
+        json.dumps(
+            {
+                "bukhari": [
+                    {"n": 1, "slug": "1", "ar_len": 25, "en_len": 35},
+                    {"n": 2, "slug": "2", "ar_len": 900, "en_len": 900},
+                ],
+                "muslim": [
+                    {"n": 1851, "slug": "793d", "ar_len": 40, "en_len": 60},
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    # Exclude bukhari:1, while bukhari:2 exceeds max_chars_ar/en -> only muslim:793d remains
+    responses.add(
+        responses.GET,
+        "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-muslim/1851.json",
+        json={
+            "hadiths": [
+                {
+                    "hadithnumber": 1851,
+                    "arabicnumber": "793.04",
+                    "text": "أُعْطِيَ مِزْمَارًا مِنْ مَزَامِيرِ آلِ دَاوُدَ",
+                    "reference": {"book": 6, "hadith": 279},
+                }
+            ]
+        },
+        status=200,
+    )
+    responses.add(
+        responses.GET,
+        "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-muslim/1851.json",
+        json={
+            "hadiths": [
+                {
+                    "hadithnumber": 1851,
+                    "arabicnumber": "793.04",
+                    "text": "He has been given a flute from the flutes of the family of David.",
+                    "reference": {"book": 6, "hadith": 279},
+                }
+            ]
+        },
+        status=200,
+    )
+
+    post = fetch_random_hadith(
+        collections=["bukhari", "muslim"],
+        exclude_ids={"hadith:bukhari:1"},
+        max_chars_ar=420,
+        max_chars_en=450,
+        max_retries=1,
+        index_path=index_file,
+    )
+    assert post is not None
+    assert post.id == "hadith:muslim:793d"
+    assert post.source_url == "https://sunnah.com/muslim:793d"
 
 
 def test_load_fallback_content():

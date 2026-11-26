@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import json
 import random
 import re
@@ -14,6 +15,7 @@ from src.models import PostContent
 from src.sources.quran_client import to_arabic_numerals
 
 HADITH_CDN_BASE = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions"
+DEFAULT_HADITH_INDEX_PATH = Path("data/valid_hadith_index.json")
 
 # Verified sequential `hadithnumber` ranges in fawazahmed0/hadith-api.
 # Note: Sahih Muslim entries 1..344 belong to Book 0 (Introduction / Muqaddimah)
@@ -112,6 +114,67 @@ def _format_references(
     return ref_ar, ref_en
 
 
+def _load_indexed_candidates(
+    index_path: str | Path | None,
+    collections: list[Literal["bukhari", "muslim"]],
+    excluded: set[str],
+    max_chars_ar: int,
+    max_chars_en: int,
+) -> list[tuple[Literal["bukhari", "muslim"], int]]:
+    """Return pre-filtered (collection, hadithnumber) pairs matching size & deduplication constraints."""
+    if not index_path:
+        return []
+    path = Path(index_path)
+    if not path.exists():
+        return []
+
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+
+    candidates: list[tuple[Literal["bukhari", "muslim"], int]] = []
+    for col in collections:
+        for entry in raw.get(col, []):
+            hadith_num = entry.get("n")
+            slug = entry.get("slug")
+            ar_len = entry.get("ar_len", 0)
+            en_len = entry.get("en_len", 0)
+            if not isinstance(hadith_num, int) or not slug:
+                continue
+            if ar_len > max_chars_ar or en_len > max_chars_en:
+                continue
+            if f"hadith:{col}:{slug}" in excluded or f"hadith:{col}:{hadith_num}" in excluded:
+                continue
+            candidates.append((col, hadith_num))
+
+    return candidates
+
+
+def _fetch_hadith_pair(
+    session: requests.Session,
+    collection: str,
+    hadith_num: int,
+    timeout: int,
+) -> tuple[list[dict], list[dict]] | None:
+    """Fetch Arabic and English Hadith JSON payloads concurrently over a shared session."""
+    ar_url = f"{HADITH_CDN_BASE}/ara-{collection}/{hadith_num}.json"
+    en_url = f"{HADITH_CDN_BASE}/eng-{collection}/{hadith_num}.json"
+
+    def _get_hadiths(url: str) -> list[dict]:
+        resp = session.get(url, timeout=timeout)
+        resp.raise_for_status()
+        return resp.json().get("hadiths", [])
+
+    try:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            ar_future = pool.submit(_get_hadiths, ar_url)
+            en_future = pool.submit(_get_hadiths, en_url)
+            return ar_future.result(), en_future.result()
+    except (requests.RequestException, ValueError):
+        return None
+
+
 def fetch_random_hadith(
     collections: list[Literal["bukhari", "muslim"]] | None = None,
     exclude_ids: set[str] | None = None,
@@ -119,80 +182,84 @@ def fetch_random_hadith(
     max_chars_en: int = 450,
     max_retries: int = 15,
     timeout: int = 15,
+    index_path: str | Path | None = DEFAULT_HADITH_INDEX_PATH,
 ) -> PostContent | None:
     """Fetch a verified Sahih Hadith in Arabic and English with exact Sunnah.com alignment."""
     active_collections = collections or ["bukhari", "muslim"]
     excluded = exclude_ids or set()
+    indexed_candidates = _load_indexed_candidates(
+        index_path=index_path,
+        collections=active_collections,
+        excluded=excluded,
+        max_chars_ar=max_chars_ar,
+        max_chars_en=max_chars_en,
+    )
 
-    for _ in range(max_retries):
-        collection = random.choice(active_collections)
-        low, high = COLLECTION_RANGES[collection]
-        hadith_num = random.randint(low, high)
+    with requests.Session() as session:
+        for _ in range(max_retries):
+            if indexed_candidates:
+                idx = random.randrange(len(indexed_candidates))
+                collection, hadith_num = indexed_candidates.pop(idx)
+            else:
+                collection = random.choice(active_collections)
+                low, high = COLLECTION_RANGES[collection]
+                hadith_num = random.randint(low, high)
 
-        ar_url = f"{HADITH_CDN_BASE}/ara-{collection}/{hadith_num}.json"
-        en_url = f"{HADITH_CDN_BASE}/eng-{collection}/{hadith_num}.json"
+            pair = _fetch_hadith_pair(session, collection, hadith_num, timeout=timeout)
+            if pair is None:
+                continue
+            ar_list, en_list = pair
 
-        try:
-            ar_resp = requests.get(ar_url, timeout=timeout)
-            ar_resp.raise_for_status()
-            en_resp = requests.get(en_url, timeout=timeout)
-            en_resp.raise_for_status()
+            if not ar_list or not en_list:
+                continue
 
-            ar_list = ar_resp.json().get("hadiths", [])
-            en_list = en_resp.json().get("hadiths", [])
-        except (requests.RequestException, ValueError):
-            continue
+            ar_entry = ar_list[0]
+            en_entry = en_list[0]
 
-        if not ar_list or not en_list:
-            continue
+            # Cross-check Arabic & English entries match the exact same hadith
+            if ar_entry.get("hadithnumber") != hadith_num or en_entry.get("hadithnumber") != hadith_num:
+                continue
 
-        ar_entry = ar_list[0]
-        en_entry = en_list[0]
+            ar_arabic_num = ar_entry.get("arabicnumber")
+            en_arabic_num = en_entry.get("arabicnumber")
+            if ar_arabic_num is None or str(ar_arabic_num) != str(en_arabic_num):
+                continue
 
-        # Cross-check Arabic & English entries match the exact same hadith
-        if ar_entry.get("hadithnumber") != hadith_num or en_entry.get("hadithnumber") != hadith_num:
-            continue
+            ar_ref = ar_entry.get("reference")
+            en_ref = en_entry.get("reference")
+            if ar_ref != en_ref:
+                continue
 
-        ar_arabic_num = ar_entry.get("arabicnumber")
-        en_arabic_num = en_entry.get("arabicnumber")
-        if ar_arabic_num is None or str(ar_arabic_num) != str(en_arabic_num):
-            continue
+            parsed = parse_sunnah_reference(ar_arabic_num)
+            if parsed is None:
+                continue
+            base_num, sunnah_slug = parsed
 
-        ar_ref = ar_entry.get("reference")
-        en_ref = en_entry.get("reference")
-        if ar_ref != en_ref:
-            continue
+            content_id = f"hadith:{collection}:{sunnah_slug}"
+            if content_id in excluded or f"hadith:{collection}:{hadith_num}" in excluded:
+                continue
 
-        parsed = parse_sunnah_reference(ar_arabic_num)
-        if parsed is None:
-            continue
-        base_num, sunnah_slug = parsed
+            arabic_text = (ar_entry.get("text") or "").strip()
+            english_text = (en_entry.get("text") or "").strip()
+            if not arabic_text or not english_text:
+                continue
 
-        content_id = f"hadith:{collection}:{sunnah_slug}"
-        if content_id in excluded or f"hadith:{collection}:{hadith_num}" in excluded:
-            continue
+            if _is_chain_stub(arabic_text, english_text):
+                continue
 
-        arabic_text = (ar_entry.get("text") or "").strip()
-        english_text = (en_entry.get("text") or "").strip()
-        if not arabic_text or not english_text:
-            continue
+            if len(arabic_text) > max_chars_ar or len(english_text) > max_chars_en:
+                continue
 
-        if _is_chain_stub(arabic_text, english_text):
-            continue
-
-        if len(arabic_text) > max_chars_ar or len(english_text) > max_chars_en:
-            continue
-
-        ref_ar, ref_en = _format_references(collection, base_num, sunnah_slug, ar_ref)
-        return PostContent(
-            id=content_id,
-            content_type="hadith",
-            arabic_text=arabic_text,
-            english_text=english_text,
-            reference_ar=ref_ar,
-            reference_en=ref_en,
-            source_url=f"https://sunnah.com/{collection}:{sunnah_slug}",
-        )
+            ref_ar, ref_en = _format_references(collection, base_num, sunnah_slug, ar_ref)
+            return PostContent(
+                id=content_id,
+                content_type="hadith",
+                arabic_text=arabic_text,
+                english_text=english_text,
+                reference_ar=ref_ar,
+                reference_en=ref_en,
+                source_url=f"https://sunnah.com/{collection}:{sunnah_slug}",
+            )
 
     return None
 

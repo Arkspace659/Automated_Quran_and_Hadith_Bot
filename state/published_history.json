@@ -38,9 +38,14 @@
     "quran:18:91",
     "hadith:muslim:552b",
     "quran:68:6",
-    "quran:7:133"
+    "quran:7:133",
+    "hadith:bukhari:5285",
+    "quran:39:12",
+    "hadith:bukhari:2855",
+    "hadith:bukhari:57",
+    "quran:12:25"
   ],
   "last_type": "quran",
-  "last_theme_index": 1,
-  "last_published_at": "2026-11-26T18:24:30.996983+00:00"
+  "last_theme_index": 0,
+  "last_published_at": "2026-11-26T20:36:00.317187+00:00"
 }
