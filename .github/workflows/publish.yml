@@ -1,13 +1,7 @@
 name: Publish Quran & Hadith Post
 
 on:
-  schedule:
-    # Runs at minute 37 every 2 hours (UTC) to avoid :00/:15/:30/:45 GitHub queue spikes.
-    # Examples:
-    #   "37 * * * *"    -> every hour
-    #   "0 6,12,18 * * *" -> 3 times a day (06:00, 12:00, 18:00 UTC)
-    - cron: "37 */2 * * *"
-
+  # Automatic schedule disabled: migrated to local PC Windows Task Scheduler (every 1 hour).
   workflow_dispatch:
     inputs:
       dry_run:
