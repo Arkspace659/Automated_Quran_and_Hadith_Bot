@@ -1,0 +1,28 @@
+# Configuration for Automated Quran & Hadith Facebook Publisher
+
+content:
+  # Options: alternate, quran_only, hadith_only
+  mode: alternate
+  # Trusted Hadith collections to sample from: bukhari, muslim
+  hadith_collections:
+    - bukhari
+    - muslim
+  # Character limits for the generated image card to keep typography legible.
+  # Full text is always preserved in the Facebook post caption.
+  max_card_chars_ar: 420
+  max_card_chars_en: 450
+  # Maximum API fetch attempts before falling back to local curated cache
+  max_fetch_retries: 5
+
+design:
+  # Options: rotate, emerald_gold, obsidian_gold, parchment_ink
+  theme: rotate
+  width: 1080
+  height: 1350
+  page_branding: "Daily Guidance • هداية يومية"
+
+paths:
+  state_file: "state/published_history.json"
+  fallback_file: "data/fallback_content.json"
+  output_image: "output/latest_post.png"
+  output_caption: "output/latest_caption.txt"

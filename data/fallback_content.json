@@ -1,0 +1,56 @@
+[
+  {
+    "id": "quran:2:286",
+    "content_type": "quran",
+    "arabic_text": "لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا ٱكْتَسَبَتْ",
+    "english_text": "Allah does not charge a soul except [with that within] its capacity. It will have [the consequence of] what [good] it has gained, and it will bear [the consequence of] what [evil] it has earned.",
+    "reference_ar": "سورة البقرة - آية ٢٨٦",
+    "reference_en": "Surah Al-Baqarah (2:286)",
+    "source_url": "https://alquran.cloud/"
+  },
+  {
+    "id": "quran:94:5",
+    "content_type": "quran",
+    "arabic_text": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+    "english_text": "For indeed, with hardship [will be] ease. Indeed, with hardship [will be] ease.",
+    "reference_ar": "سورة الشرح - آية ٥-٦",
+    "reference_en": "Surah Ash-Sharh (94:5-6)",
+    "source_url": "https://alquran.cloud/"
+  },
+  {
+    "id": "quran:13:28",
+    "content_type": "quran",
+    "arabic_text": "ٱلَّذِينَ ءَامَنُوا۟ وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ ٱللَّهِ ۗ أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ",
+    "english_text": "Those who have believed and whose hearts are assured by the remembrance of Allah. Unquestionably, by the remembrance of Allah hearts are assured.",
+    "reference_ar": "سورة الرعد - آية ٢٨",
+    "reference_en": "Surah Ar-Ra'd (13:28)",
+    "source_url": "https://alquran.cloud/"
+  },
+  {
+    "id": "hadith:bukhari:1",
+    "content_type": "hadith",
+    "arabic_text": "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى، فَمَنْ كَانَتْ هِجْرَتُهُ إِلَى دُنْيَا يُصِيبُهَا أَوْ إِلَى امْرَأَةٍ يَنْكِحُهَا فَهِجْرَتُهُ إِلَى مَا هَاجَرَ إِلَيْهِ",
+    "english_text": "The reward of deeds depends upon the intentions and every person will get the reward according to what he has intended.",
+    "reference_ar": "صحيح البخاري - حديث رقم ١",
+    "reference_en": "Sahih al-Bukhari 1",
+    "source_url": "https://sunnah.com/bukhari:1"
+  },
+  {
+    "id": "hadith:muslim:2564",
+    "content_type": "hadith",
+    "arabic_text": "إِنَّ اللَّهَ لاَ يَنْظُرُ إِلَى صُوَرِكُمْ وَأَمْوَالِكُمْ وَلَكِنْ يَنْظُرُ إِلَى قُلُوبِكُمْ وَأَعْمَالِكُمْ",
+    "english_text": "Verily Allah does not look to your faces and your wealth, but He looks to your hearts and to your deeds.",
+    "reference_ar": "صحيح مسلم - حديث رقم ٢٥٦٤",
+    "reference_en": "Sahih Muslim 2564",
+    "source_url": "https://sunnah.com/muslim:2564"
+  },
+  {
+    "id": "hadith:bukhari:6018",
+    "content_type": "hadith",
+    "arabic_text": "مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ",
+    "english_text": "Whoever believes in Allah and the Last Day should speak good or remain silent.",
+    "reference_ar": "صحيح البخاري - حديث رقم ٦٠١٨",
+    "reference_en": "Sahih al-Bukhari 6018",
+    "source_url": "https://sunnah.com/bukhari:6018"
+  }
+]
