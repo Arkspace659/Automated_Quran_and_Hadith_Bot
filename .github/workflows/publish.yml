@@ -2,11 +2,11 @@ name: Publish Quran & Hadith Post
 
 on:
   schedule:
-    # Runs at minute 0 of every hour (UTC).
+    # Runs at minute 23 of every hour (UTC) to avoid top-of-the-hour GitHub queue spikes.
     # Examples:
-    #   "0 */2 * * *"  -> every 2 hours
+    #   "23 */2 * * *"  -> every 2 hours
     #   "0 6,12,18 * * *" -> 3 times a day (06:00, 12:00, 18:00 UTC)
-    - cron: "0 * * * *"
+    - cron: "23 * * * *"
 
   workflow_dispatch:
     inputs:
