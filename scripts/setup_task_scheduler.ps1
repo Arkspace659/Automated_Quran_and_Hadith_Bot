@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-    Registers a Windows Task Scheduler job to run the publisher locally every hour.
+    Registers a Windows Task Scheduler job to run the publisher locally every 3 minutes.
 #>
 param(
-    [int]$IntervalHours = 1,
+    [int]$IntervalMinutes = 3,
     [string]$TaskName = "FacebookQuranHadithPublisher"
 )
 
@@ -24,7 +24,7 @@ $Action = New-ScheduledTaskAction `
 $Trigger = New-ScheduledTaskTrigger `
     -Once `
     -At (Get-Date).AddMinutes(1) `
-    -RepetitionInterval (New-TimeSpan -Hours $IntervalHours)
+    -RepetitionInterval (New-TimeSpan -Minutes $IntervalMinutes)
 
 $Settings = New-ScheduledTaskSettingsSet `
     -StartWhenAvailable `
@@ -38,8 +38,8 @@ Register-ScheduledTask `
     -Action $Action `
     -Trigger $Trigger `
     -Settings $Settings `
-    -Description "Publishes a verified Quran verse or Sahih Hadith to Facebook every $IntervalHours hour(s)." `
+    -Description "Publishes a verified Quran verse or Sahih Hadith to Facebook every $IntervalMinutes minute(s)." `
     -Force | Out-Null
 
-Write-Host "[OK] Scheduled task '$TaskName' registered (every $IntervalHours hour(s), StartWhenAvailable=True)."
+Write-Host "[OK] Scheduled task '$TaskName' registered (every $IntervalMinutes minute(s), StartWhenAvailable=True)."
 Get-ScheduledTask -TaskName $TaskName | Select-Object TaskName, State

@@ -1,6 +1,6 @@
 # Automated Quran & Hadith Facebook Publisher (Local Edition)
 
-Publishes a verified bilingual (Arabic + English) Quran Ayah or Sahih Hadith card to a Facebook Page every hour, running locally on Windows via **Windows Task Scheduler**.
+Publishes a verified bilingual (Arabic + English) Quran Ayah or Sahih Hadith card to a Facebook Page every 3 minutes, running locally on Windows via **Windows Task Scheduler**.
 
 ## Project Structure
 
@@ -10,7 +10,7 @@ Publishes a verified bilingual (Arabic + English) Quran Ayah or Sahih Hadith car
 - `src/facebook_client.py` — Facebook Graph API photo publisher
 - `src/state.py` & `state/published_history.json` — Deduplication, alternation, and theme rotation state
 - `scripts/run_local.ps1` — Local execution wrapper with UTF-8 encoding and rotating `logs/publish.log`
-- `scripts/setup_task_scheduler.ps1` — Registers the hourly `FacebookQuranHadithPublisher` Windows Scheduled Task
+- `scripts/setup_task_scheduler.ps1` — Registers the `FacebookQuranHadithPublisher` Windows Scheduled Task (every 3 minutes)
 - `config.yaml` — Content, design theme, and path settings
 - `.env` — Local Facebook credentials (`FB_PAGE_ID`, `FB_ACCESS_TOKEN`, gitignored)
 
@@ -24,7 +24,7 @@ Publishes a verified bilingual (Arabic + English) Quran Ayah or Sahih Hadith car
   ```powershell
   .\scripts\run_local.ps1
   ```
-- **Register / update the hourly Windows Scheduled Task**:
+- **Register / update the Windows Scheduled Task (every 3 minutes)**:
   ```powershell
   .\scripts\setup_task_scheduler.ps1
   ```
