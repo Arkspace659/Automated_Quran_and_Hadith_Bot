@@ -9,9 +9,10 @@
     "quran:9:107",
     "hadith:muslim:213",
     "quran:58:16",
-    "hadith:bukhari:7234"
+    "hadith:bukhari:7234",
+    "quran:86:10"
   ],
-  "last_type": "hadith",
-  "last_theme_index": 0,
-  "last_published_at": "2026-11-26T08:39:34.212235+00:00"
+  "last_type": "quran",
+  "last_theme_index": 1,
+  "last_published_at": "2026-11-26T08:44:48.889306+00:00"
 }
