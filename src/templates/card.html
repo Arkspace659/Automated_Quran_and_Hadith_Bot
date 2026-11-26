@@ -4,56 +4,95 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="stylesheet" href="fonts/fonts.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              arabic: ['"Amiri"', '"Traditional Arabic"', 'serif'],
+              sans: ['"Inter"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+            },
+          },
+        },
+      };
+    }
+  </script>
   <style>
     :root {
-      --bg-primary: #041d15;
-      --bg-secondary: #0b3f2f;
-      --bg-glow: rgba(212, 175, 55, 0.14);
-      --card-surface: rgba(4, 24, 18, 0.52);
-      --card-border: rgba(212, 175, 55, 0.28);
-      --accent: #e0bd52;
-      --accent-soft: rgba(224, 189, 82, 0.24);
-      --accent-faint: rgba(224, 189, 82, 0.08);
-      --text-ar: #fcf9f2;
-      --text-en: #e4eee9;
-      --text-muted: #b0c9be;
-      --badge-bg: rgba(224, 189, 82, 0.12);
-      --pattern-color: rgba(224, 189, 82, 0.055);
-      --shadow-text: 0 4px 24px rgba(0, 0, 0, 0.35);
+      --bg-primary: #031912;
+      --bg-secondary: #0a3b2c;
+      --bg-tertiary: #07291e;
+      --bg-glow: rgba(224, 189, 82, 0.18);
+      --bg-glow-secondary: rgba(16, 118, 86, 0.22);
+      --card-surface: rgba(4, 24, 18, 0.62);
+      --card-surface-inner: rgba(7, 36, 27, 0.42);
+      --card-border: rgba(224, 189, 82, 0.34);
+      --card-highlight: rgba(255, 244, 204, 0.14);
+      --accent: #e5c158;
+      --accent-bright: #f7df8d;
+      --accent-deep: #9c7722;
+      --accent-soft: rgba(229, 193, 88, 0.28);
+      --accent-faint: rgba(229, 193, 88, 0.09);
+      --sketch-stroke: rgba(229, 193, 88, 0.24);
+      --sketch-faint: rgba(229, 193, 88, 0.10);
+      --text-ar: #fdfaf2;
+      --text-en: #e8f1ec;
+      --text-muted: #b4cdc2;
+      --badge-bg: linear-gradient(135deg, rgba(229, 193, 88, 0.18), rgba(156, 119, 34, 0.10));
+      --shadow-text: 0 4px 26px rgba(0, 0, 0, 0.42);
+      --grain-opacity: 0.045;
     }
 
     body[data-theme="obsidian_gold"] {
-      --bg-primary: #050811;
-      --bg-secondary: #111b30;
-      --bg-glow: rgba(255, 200, 59, 0.13);
-      --card-surface: rgba(8, 13, 25, 0.58);
-      --card-border: rgba(255, 200, 59, 0.28);
+      --bg-primary: #04070f;
+      --bg-secondary: #101a30;
+      --bg-tertiary: #091020;
+      --bg-glow: rgba(255, 200, 59, 0.16);
+      --bg-glow-secondary: rgba(34, 62, 118, 0.24);
+      --card-surface: rgba(8, 13, 25, 0.66);
+      --card-surface-inner: rgba(14, 22, 42, 0.45);
+      --card-border: rgba(255, 200, 59, 0.32);
+      --card-highlight: rgba(255, 236, 179, 0.12);
       --accent: #ffc83b;
-      --accent-soft: rgba(255, 200, 59, 0.24);
+      --accent-bright: #ffe58f;
+      --accent-deep: #a67810;
+      --accent-soft: rgba(255, 200, 59, 0.26);
       --accent-faint: rgba(255, 200, 59, 0.08);
+      --sketch-stroke: rgba(255, 200, 59, 0.22);
+      --sketch-faint: rgba(255, 200, 59, 0.09);
       --text-ar: #ffffff;
-      --text-en: #e4e9f4;
-      --text-muted: #98a8c4;
-      --badge-bg: rgba(255, 200, 59, 0.12);
-      --pattern-color: rgba(255, 200, 59, 0.045);
-      --shadow-text: 0 4px 26px rgba(0, 0, 0, 0.48);
+      --text-en: #e7ecf6;
+      --text-muted: #9eb0cc;
+      --badge-bg: linear-gradient(135deg, rgba(255, 200, 59, 0.18), rgba(166, 120, 16, 0.10));
+      --shadow-text: 0 4px 28px rgba(0, 0, 0, 0.56);
+      --grain-opacity: 0.04;
     }
 
     body[data-theme="parchment_ink"] {
-      --bg-primary: #f3ecdd;
+      --bg-primary: #ece2cc;
       --bg-secondary: #fbf7ee;
-      --bg-glow: rgba(164, 114, 38, 0.10);
-      --card-surface: rgba(255, 252, 244, 0.65);
-      --card-border: rgba(140, 98, 34, 0.28);
+      --bg-tertiary: #f4ecda;
+      --bg-glow: rgba(176, 122, 42, 0.14);
+      --bg-glow-secondary: rgba(214, 184, 130, 0.24);
+      --card-surface: rgba(255, 252, 245, 0.72);
+      --card-surface-inner: rgba(248, 241, 226, 0.58);
+      --card-border: rgba(143, 98, 30, 0.32);
+      --card-highlight: rgba(255, 255, 255, 0.65);
       --accent: #8f621e;
-      --accent-soft: rgba(143, 98, 30, 0.25);
-      --accent-faint: rgba(143, 98, 30, 0.07);
-      --text-ar: #1b1712;
-      --text-en: #342d24;
-      --text-muted: #6c5e4b;
-      --badge-bg: rgba(143, 98, 30, 0.10);
-      --pattern-color: rgba(143, 98, 30, 0.05);
-      --shadow-text: 0 2px 10px rgba(143, 98, 30, 0.08);
+      --accent-bright: #b5802d;
+      --accent-deep: #5e3e0f;
+      --accent-soft: rgba(143, 98, 30, 0.26);
+      --accent-faint: rgba(143, 98, 30, 0.08);
+      --sketch-stroke: rgba(143, 98, 30, 0.24);
+      --sketch-faint: rgba(143, 98, 30, 0.10);
+      --text-ar: #1b1610;
+      --text-en: #332b22;
+      --text-muted: #6a5b48;
+      --badge-bg: linear-gradient(135deg, rgba(143, 98, 30, 0.13), rgba(181, 128, 45, 0.06));
+      --shadow-text: 0 2px 10px rgba(143, 98, 30, 0.10);
+      --grain-opacity: 0.055;
     }
 
     * {
@@ -69,19 +108,77 @@
       overflow: hidden;
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background:
-        radial-gradient(circle at 50% 42%, var(--bg-glow) 0%, transparent 56%),
-        radial-gradient(circle at 50% 22%, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+        radial-gradient(ellipse 75% 48% at 50% 18%, var(--bg-glow) 0%, transparent 65%),
+        radial-gradient(circle at 50% 52%, var(--bg-glow-secondary) 0%, transparent 62%),
+        radial-gradient(circle at 50% 30%, var(--bg-secondary) 0%, var(--bg-tertiary) 55%, var(--bg-primary) 100%);
       color: var(--text-en);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Keyframe Animations (all start visible at t=0 for crisp static captures) */
+    @keyframes spinSlow {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    @keyframes spinReverse {
+      from { transform: translate(-50%, -50%) rotate(360deg); }
+      to { transform: translate(-50%, -50%) rotate(0deg); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.55; transform: scale(1); }
+      50% { opacity: 0.92; transform: scale(1.06); }
+    }
+
+    @keyframes floatMote {
+      0%, 100% { transform: translateY(0px) translateX(0px) scale(1); opacity: 0.35; }
+      50% { transform: translateY(-18px) translateX(6px) scale(1.2); opacity: 0.85; }
+    }
+
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-140%) skewX(-18deg); }
+      45%, 100% { transform: translateX(240%) skewX(-18deg); }
+    }
+
+    @keyframes gentleBreathe {
+      0%, 100% { opacity: 0.72; }
+      50% { opacity: 1; }
     }
 
     .canvas {
       position: relative;
       width: 100%;
       height: 100%;
-      padding: 68px 72px 58px;
+      padding: 64px 70px 54px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      perspective: 1400px;
+    }
+
+    /* Organic paper / stone grain texture for realism */
+    .paper-grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: var(--grain-opacity);
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+      z-index: 0;
+    }
+
+    /* Subtle vignette for realistic optical depth */
+    .vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 48%, transparent 48%, rgba(0, 0, 0, 0.28) 100%);
+      z-index: 0;
+    }
+
+    body[data-theme="parchment_ink"] .vignette {
+      background: radial-gradient(circle at 50% 48%, transparent 52%, rgba(92, 62, 18, 0.16) 100%);
     }
 
     /* Subtle Islamic geometric star-lattice background */
@@ -89,69 +186,109 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      opacity: 1;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23d4af37' stroke-opacity='0.07' stroke-width='1'%3E%3Cpolygon points='60,8 73,47 112,60 73,73 60,112 47,73 8,60 47,47'/%3E%3Crect x='25' y='25' width='70' height='70' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='60' r='14'/%3E%3C/g%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23d4af37' stroke-opacity='0.085' stroke-width='0.9'%3E%3Cpolygon points='60,8 73,47 112,60 73,73 60,112 47,73 8,60 47,47'/%3E%3Crect x='25' y='25' width='70' height='70' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='60' r='14'/%3E%3Ccircle cx='60' cy='60' r='3' fill='%23d4af37' fill-opacity='0.08'/%3E%3C/g%3E%3C/svg%3E");
       background-size: 120px 120px;
-      mask-image: radial-gradient(circle at 50% 48%, rgba(0, 0, 0, 0.85) 15%, rgba(0, 0, 0, 0.15) 75%, transparent 100%);
-      -webkit-mask-image: radial-gradient(circle at 50% 48%, rgba(0, 0, 0, 0.85) 15%, rgba(0, 0, 0, 0.15) 75%, transparent 100%);
+      mask-image: radial-gradient(circle at 50% 48%, rgba(0, 0, 0, 0.9) 10%, rgba(0, 0, 0, 0.22) 72%, transparent 100%);
+      -webkit-mask-image: radial-gradient(circle at 50% 48%, rgba(0, 0, 0, 0.9) 10%, rgba(0, 0, 0, 0.22) 72%, transparent 100%);
+      z-index: 0;
     }
 
-    /* Double architectural frame */
+    /* Animated floating light motes */
+    .mote {
+      position: absolute;
+      border-radius: 999px;
+      background: radial-gradient(circle, var(--accent-bright) 0%, transparent 72%);
+      pointer-events: none;
+      z-index: 1;
+      animation: floatMote 7s ease-in-out infinite;
+    }
+    .mote-1 { width: 8px; height: 8px; top: 18%; left: 14%; animation-delay: 0s; }
+    .mote-2 { width: 6px; height: 6px; top: 26%; right: 16%; animation-delay: -2.2s; }
+    .mote-3 { width: 10px; height: 10px; top: 68%; left: 11%; animation-delay: -4.1s; }
+    .mote-4 { width: 7px; height: 7px; top: 74%; right: 13%; animation-delay: -1.5s; }
+    .mote-5 { width: 5px; height: 5px; top: 44%; left: 7%; animation-delay: -3.3s; }
+    .mote-6 { width: 6px; height: 6px; top: 48%; right: 8%; animation-delay: -5.0s; }
+
+    /* Double architectural frame with embossed feel */
     .frame-outer {
       position: absolute;
-      inset: 28px;
+      inset: 26px;
       border: 2px solid var(--accent-soft);
-      border-radius: 30px;
+      border-radius: 32px;
+      box-shadow: inset 0 1px 0 var(--card-highlight), 0 0 0 1px rgba(0, 0, 0, 0.08);
       pointer-events: none;
+      z-index: 1;
     }
 
     .frame-inner {
       position: absolute;
-      inset: 40px;
-      border: 1px solid var(--accent-soft);
-      border-radius: 22px;
+      inset: 38px;
+      border: 1px dashed var(--accent-soft);
+      border-radius: 24px;
       pointer-events: none;
+      z-index: 1;
     }
 
-    /* Ornamental corner accents */
+    /* Hand-drawn style arabesque corner filigree sketches */
     .corner {
       position: absolute;
-      width: 44px;
-      height: 44px;
+      width: 96px;
+      height: 96px;
       pointer-events: none;
       color: var(--accent);
-      opacity: 0.72;
+      opacity: 0.82;
+      z-index: 2;
+      animation: gentleBreathe 6s ease-in-out infinite;
     }
-    .corner-tl { top: 40px; left: 40px; }
-    .corner-tr { top: 40px; right: 40px; transform: scaleX(-1); }
-    .corner-bl { bottom: 40px; left: 40px; transform: scaleY(-1); }
-    .corner-br { bottom: 40px; right: 40px; transform: scale(-1, -1); }
+    .corner-tl { top: 30px; left: 30px; }
+    .corner-tr { top: 30px; right: 30px; transform: scaleX(-1); }
+    .corner-bl { bottom: 30px; left: 30px; transform: scaleY(-1); }
+    .corner-br { bottom: 30px; right: 30px; transform: scale(-1, -1); }
 
+    /* Top Header & Illuminated Badge */
     .header {
       display: flex;
       justify-content: center;
       align-items: center;
-      z-index: 1;
+      z-index: 3;
+      position: relative;
     }
 
     .badge {
+      position: relative;
+      overflow: hidden;
       display: inline-flex;
       align-items: center;
       gap: 16px;
-      padding: 13px 34px;
+      padding: 13px 36px;
       border-radius: 999px;
       background: var(--badge-bg);
       border: 1.5px solid var(--accent);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.24),
+        inset 0 1px 1px var(--card-highlight),
+        0 0 22px var(--accent-faint);
       color: var(--accent);
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 700;
-      letter-spacing: 1.8px;
+      letter-spacing: 2px;
+    }
+
+    .badge::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+      animation: shimmerSweep 6s ease-in-out infinite;
+      pointer-events: none;
     }
 
     .badge-ar {
       font-family: "Amiri", "Traditional Arabic", serif;
-      font-size: 29px;
+      font-size: 30px;
       font-weight: 700;
       letter-spacing: 0;
       line-height: 1.1;
@@ -159,60 +296,159 @@
 
     .badge-sep {
       font-size: 16px;
-      opacity: 0.8;
+      opacity: 0.9;
     }
 
-    /* Main focal card panel */
+    /* Main focal manuscript card panel */
     .content {
+      position: relative;
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
-      gap: 30px;
-      margin: 26px 0;
-      padding: 48px 46px;
-      border-radius: 28px;
-      background: var(--card-surface);
-      border: 1px solid var(--card-border);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-      z-index: 1;
+      gap: 28px;
+      margin: 24px 0;
+      padding: 58px 54px 48px;
+      border-radius: 30px;
+      background:
+        linear-gradient(180deg, var(--card-highlight) 0%, transparent 18%),
+        var(--card-surface);
+      border: 1.2px solid var(--card-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow:
+        0 28px 65px rgba(0, 0, 0, 0.30),
+        0 6px 18px rgba(0, 0, 0, 0.16),
+        inset 0 1px 0 var(--card-highlight),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+      z-index: 2;
+      overflow: hidden;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease;
+    }
+
+    .content:hover {
+      transform: translateY(-4px) scale(1.004);
+      box-shadow:
+        0 34px 76px rgba(0, 0, 0, 0.36),
+        0 0 40px var(--accent-faint),
+        inset 0 1px 0 var(--card-highlight);
+    }
+
+    /* Architectural Mihrab Arch Sketch inside the card */
+    .mihrab-sketch {
+      position: absolute;
+      inset: 14px;
+      width: calc(100% - 28px);
+      height: calc(100% - 28px);
+      pointer-events: none;
+      color: var(--sketch-stroke);
+      z-index: 0;
+    }
+
+    /* Rotating Celestial Astrolabe / Mandala Sketch behind calligraphy */
+    .mandala-wrap {
+      position: absolute;
+      top: 46%;
+      left: 50%;
+      width: 620px;
+      height: 620px;
+      margin-left: -310px;
+      margin-top: -310px;
+      pointer-events: none;
+      z-index: 0;
+      color: var(--sketch-faint);
+    }
+
+    .mandala-outer {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 600px;
+      height: 600px;
+      animation: spinSlow 90s linear infinite;
+    }
+
+    .mandala-inner {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 440px;
+      height: 440px;
+      animation: spinReverse 120s linear infinite;
+    }
+
+    /* Soft ambient halo behind Arabic verse */
+    .center-halo {
+      position: absolute;
+      top: 42%;
+      left: 50%;
+      width: 540px;
+      height: 300px;
+      margin-left: -270px;
+      margin-top: -150px;
+      background: radial-gradient(ellipse at center, var(--bg-glow) 0%, transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+      animation: pulseGlow 6s ease-in-out infinite;
+    }
+
+    /* Top Calligraphic Medallion & Qalam Sketch */
+    .ornament-header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      color: var(--accent);
+    }
+
+    .ornament-wing {
+      width: 64px;
+      height: 16px;
+      opacity: 0.72;
     }
 
     .quote-ornament {
       font-family: "Amiri", serif;
-      font-size: 32px;
+      font-size: 36px;
       line-height: 1;
       color: var(--accent);
-      opacity: 0.75;
-      letter-spacing: 8px;
+      text-shadow: 0 0 18px var(--accent-soft);
+      opacity: 0.92;
     }
 
     .arabic-text {
+      position: relative;
+      z-index: 2;
       font-family: "Amiri", "Traditional Arabic", serif;
       direction: rtl;
       unicode-bidi: isolate;
       color: var(--text-ar);
       line-height: 1.98;
       font-weight: 700;
-      max-width: 840px;
+      max-width: 820px;
       text-shadow: var(--shadow-text);
     }
 
+    /* Ornamental Divider with Sketched Star & Scrollwork */
     .divider {
+      position: relative;
+      z-index: 2;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 18px;
-      width: 420px;
+      width: 480px;
       color: var(--accent);
     }
 
     .divider-line {
       flex: 1;
       height: 1.5px;
-      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      background: linear-gradient(90deg, transparent, var(--accent), var(--accent-bright), transparent);
       opacity: 0.85;
     }
 
@@ -220,44 +456,71 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 28px;
-      height: 28px;
+      width: 34px;
+      height: 34px;
       color: var(--accent);
+      filter: drop-shadow(0 0 8px var(--accent-soft));
     }
 
     .english-text {
+      position: relative;
+      z-index: 2;
       font-family: "Inter", "Segoe UI", sans-serif;
       direction: ltr;
       color: var(--text-en);
-      line-height: 1.62;
+      line-height: 1.65;
       font-weight: 400;
-      max-width: 800px;
-      letter-spacing: 0.1px;
+      max-width: 790px;
+      letter-spacing: 0.15px;
     }
 
     .english-quote-mark {
       color: var(--accent);
-      font-weight: 600;
-      opacity: 0.85;
+      font-family: "Amiri", Georgia, serif;
+      font-size: 1.25em;
+      font-weight: 700;
+      opacity: 0.9;
+      margin: 0 3px;
     }
 
+    /* Side Margin Illuminated Medallions (Shamsa) */
+    .side-shamsa {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 140px;
+      color: var(--accent);
+      opacity: 0.38;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .side-shamsa-left { left: 16px; }
+    .side-shamsa-right { right: 16px; transform: translateY(-50%) scaleX(-1); }
+
+    /* Footer & Embossed Reference Plaque */
     .footer {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 16px;
-      z-index: 1;
+      z-index: 3;
+      position: relative;
     }
 
     .references {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 4px;
-      padding: 12px 34px;
-      border-radius: 18px;
-      background: var(--accent-faint);
+      padding: 13px 40px;
+      border-radius: 20px;
+      background: var(--card-surface-inner);
       border: 1px solid var(--accent-soft);
+      box-shadow:
+        0 10px 24px rgba(0, 0, 0, 0.18),
+        inset 0 1px 0 var(--card-highlight);
     }
 
     .ref-ar {
@@ -270,10 +533,10 @@
     }
 
     .ref-en {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 600;
       color: var(--text-muted);
-      letter-spacing: 0.5px;
+      letter-spacing: 0.6px;
     }
 
     .branding-row {
@@ -286,7 +549,7 @@
     }
 
     .branding-line {
-      width: 72px;
+      width: 82px;
       height: 1px;
       background: linear-gradient(90deg, transparent, var(--accent-soft));
     }
@@ -299,70 +562,173 @@
       font-size: 18px;
       font-weight: 500;
       color: var(--text-muted);
-      opacity: 0.88;
-      letter-spacing: 0.8px;
+      opacity: 0.9;
+      letter-spacing: 0.9px;
     }
   </style>
 </head>
 <body data-theme="{{THEME}}">
-  <div class="canvas">
+  <div class="canvas relative w-full h-full flex flex-col justify-between">
+    <!-- Realistic Texture & Atmosphere Layers -->
     <div class="geo-pattern"></div>
+    <div class="paper-grain"></div>
+    <div class="vignette"></div>
+
+    <!-- Floating Golden Dust Motes -->
+    <span class="mote mote-1"></span>
+    <span class="mote mote-2"></span>
+    <span class="mote mote-3"></span>
+    <span class="mote mote-4"></span>
+    <span class="mote mote-5"></span>
+    <span class="mote mote-6"></span>
+
+    <!-- Architectural Outer Frames -->
     <div class="frame-outer"></div>
     <div class="frame-inner"></div>
 
-    <svg class="corner corner-tl" viewBox="0 0 44 44" fill="none">
-      <path d="M2 34V14C2 7.37258 7.37258 2 14 2H34" stroke="currentColor" stroke-width="2.2"/>
-      <path d="M9 26V15C9 11.6863 11.6863 9 15 9H26" stroke="currentColor" stroke-width="1.2" opacity="0.7"/>
-      <circle cx="15" cy="15" r="2.2" fill="currentColor"/>
+    <!-- Hand-Drawn Arabesque Corner Filigree Sketches -->
+    <svg class="corner corner-tl" viewBox="0 0 96 96" fill="none">
+      <path d="M6 76V26C6 14.954 14.954 6 26 6H76" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <path d="M14 62V28C14 20.268 20.268 14 28 14H62" stroke="currentColor" stroke-width="1.1" opacity="0.7" stroke-linecap="round"/>
+      <path d="M22 44C22 30 30 22 44 22" stroke="currentColor" stroke-width="1" stroke-dasharray="2.5 3.5" opacity="0.75"/>
+      <path d="M14 28C10 22 12 14 20 14C18 20 22 24 28 20" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M28 14C22 10 14 12 14 20" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+      <circle cx="24" cy="24" r="3" fill="currentColor"/>
+      <circle cx="38" cy="14" r="1.6" fill="currentColor" opacity="0.7"/>
+      <circle cx="14" cy="38" r="1.6" fill="currentColor" opacity="0.7"/>
     </svg>
-    <svg class="corner corner-tr" viewBox="0 0 44 44" fill="none">
-      <path d="M2 34V14C2 7.37258 7.37258 2 14 2H34" stroke="currentColor" stroke-width="2.2"/>
-      <path d="M9 26V15C9 11.6863 11.6863 9 15 9H26" stroke="currentColor" stroke-width="1.2" opacity="0.7"/>
-      <circle cx="15" cy="15" r="2.2" fill="currentColor"/>
+    <svg class="corner corner-tr" viewBox="0 0 96 96" fill="none">
+      <path d="M6 76V26C6 14.954 14.954 6 26 6H76" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <path d="M14 62V28C14 20.268 20.268 14 28 14H62" stroke="currentColor" stroke-width="1.1" opacity="0.7" stroke-linecap="round"/>
+      <path d="M22 44C22 30 30 22 44 22" stroke="currentColor" stroke-width="1" stroke-dasharray="2.5 3.5" opacity="0.75"/>
+      <path d="M14 28C10 22 12 14 20 14C18 20 22 24 28 20" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M28 14C22 10 14 12 14 20" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+      <circle cx="24" cy="24" r="3" fill="currentColor"/>
+      <circle cx="38" cy="14" r="1.6" fill="currentColor" opacity="0.7"/>
+      <circle cx="14" cy="38" r="1.6" fill="currentColor" opacity="0.7"/>
     </svg>
-    <svg class="corner corner-bl" viewBox="0 0 44 44" fill="none">
-      <path d="M2 34V14C2 7.37258 7.37258 2 14 2H34" stroke="currentColor" stroke-width="2.2"/>
-      <path d="M9 26V15C9 11.6863 11.6863 9 15 9H26" stroke="currentColor" stroke-width="1.2" opacity="0.7"/>
-      <circle cx="15" cy="15" r="2.2" fill="currentColor"/>
+    <svg class="corner corner-bl" viewBox="0 0 96 96" fill="none">
+      <path d="M6 76V26C6 14.954 14.954 6 26 6H76" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <path d="M14 62V28C14 20.268 20.268 14 28 14H62" stroke="currentColor" stroke-width="1.1" opacity="0.7" stroke-linecap="round"/>
+      <path d="M22 44C22 30 30 22 44 22" stroke="currentColor" stroke-width="1" stroke-dasharray="2.5 3.5" opacity="0.75"/>
+      <path d="M14 28C10 22 12 14 20 14C18 20 22 24 28 20" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M28 14C22 10 14 12 14 20" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+      <circle cx="24" cy="24" r="3" fill="currentColor"/>
+      <circle cx="38" cy="14" r="1.6" fill="currentColor" opacity="0.7"/>
+      <circle cx="14" cy="38" r="1.6" fill="currentColor" opacity="0.7"/>
     </svg>
-    <svg class="corner corner-br" viewBox="0 0 44 44" fill="none">
-      <path d="M2 34V14C2 7.37258 7.37258 2 14 2H34" stroke="currentColor" stroke-width="2.2"/>
-      <path d="M9 26V15C9 11.6863 11.6863 9 15 9H26" stroke="currentColor" stroke-width="1.2" opacity="0.7"/>
-      <circle cx="15" cy="15" r="2.2" fill="currentColor"/>
+    <svg class="corner corner-br" viewBox="0 0 96 96" fill="none">
+      <path d="M6 76V26C6 14.954 14.954 6 26 6H76" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <path d="M14 62V28C14 20.268 20.268 14 28 14H62" stroke="currentColor" stroke-width="1.1" opacity="0.7" stroke-linecap="round"/>
+      <path d="M22 44C22 30 30 22 44 22" stroke="currentColor" stroke-width="1" stroke-dasharray="2.5 3.5" opacity="0.75"/>
+      <path d="M14 28C10 22 12 14 20 14C18 20 22 24 28 20" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M28 14C22 10 14 12 14 20" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+      <circle cx="24" cy="24" r="3" fill="currentColor"/>
+      <circle cx="38" cy="14" r="1.6" fill="currentColor" opacity="0.7"/>
+      <circle cx="14" cy="38" r="1.6" fill="currentColor" opacity="0.7"/>
     </svg>
 
-    <header class="header">
-      <div class="badge">
+    <!-- Header Badge -->
+    <header class="header flex justify-center items-center">
+      <div class="badge inline-flex items-center">
         <span class="badge-ar">{{BADGE_AR}}</span>
         <span class="badge-sep">✦</span>
         <span>{{BADGE_EN}}</span>
       </div>
     </header>
 
-    <main class="content">
-      <div class="quote-ornament">۞</div>
-      <p class="arabic-text" style="font-size: {{AR_FONT_SIZE}}px;">{{ARABIC_TEXT}}</p>
+    <!-- Main Focal Manuscript Panel -->
+    <main class="content flex-1 flex flex-col justify-center items-center text-center">
+      <!-- Subtle Arch / Mihrab Architectural Sketch -->
+      <svg class="mihrab-sketch" viewBox="0 0 900 940" preserveAspectRatio="none" fill="none">
+        <!-- Pointed Islamic Arch -->
+        <path d="M 28 920 L 28 210 Q 28 70 450 18 Q 872 70 872 210 L 872 920" stroke="currentColor" stroke-width="1.4" opacity="0.75"/>
+        <path d="M 42 920 L 42 218 Q 42 88 450 36 Q 858 88 858 218 L 858 920" stroke="currentColor" stroke-width="0.9" stroke-dasharray="4 5" opacity="0.55"/>
+        <!-- Arch Apex Keystone Rosette -->
+        <circle cx="450" cy="36" r="6" stroke="currentColor" stroke-width="1.2" opacity="0.8"/>
+        <circle cx="450" cy="36" r="2" fill="currentColor" opacity="0.85"/>
+      </svg>
+
+      <!-- Rotating Celestial Astrolabe / Rub el Hizb Sketch -->
+      <div class="mandala-wrap">
+        <svg class="mandala-outer" viewBox="0 0 600 600" fill="none">
+          <circle cx="300" cy="300" r="280" stroke="currentColor" stroke-width="1" stroke-dasharray="3 6"/>
+          <circle cx="300" cy="300" r="250" stroke="currentColor" stroke-width="0.8"/>
+          <rect x="115" y="115" width="370" height="370" stroke="currentColor" stroke-width="0.9"/>
+          <rect x="115" y="115" width="370" height="370" transform="rotate(45 300 300)" stroke="currentColor" stroke-width="0.9"/>
+          <circle cx="300" cy="20" r="4" fill="currentColor"/>
+          <circle cx="300" cy="580" r="4" fill="currentColor"/>
+          <circle cx="20" cy="300" r="4" fill="currentColor"/>
+          <circle cx="580" cy="300" r="4" fill="currentColor"/>
+        </svg>
+        <svg class="mandala-inner" viewBox="0 0 440 440" fill="none">
+          <circle cx="220" cy="220" r="196" stroke="currentColor" stroke-width="0.9" stroke-dasharray="6 4"/>
+          <polygon points="220,30 264,176 410,220 264,264 220,410 176,264 30,220 176,176" stroke="currentColor" stroke-width="0.9"/>
+          <circle cx="220" cy="220" r="88" stroke="currentColor" stroke-width="0.8"/>
+        </svg>
+      </div>
+
+      <!-- Soft Center Halo -->
+      <div class="center-halo"></div>
+
+      <!-- Side Illuminated Shamsa Sketches -->
+      <svg class="side-shamsa side-shamsa-left" viewBox="0 0 24 140" fill="none">
+        <path d="M12 4 V136" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4"/>
+        <path d="M12 46 C20 56 20 84 12 94 C4 84 4 56 12 46 Z" stroke="currentColor" stroke-width="1.2"/>
+        <circle cx="12" cy="70" r="3" fill="currentColor"/>
+        <circle cx="12" cy="32" r="2" fill="currentColor"/>
+        <circle cx="12" cy="108" r="2" fill="currentColor"/>
+      </svg>
+      <svg class="side-shamsa side-shamsa-right" viewBox="0 0 24 140" fill="none">
+        <path d="M12 4 V136" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4"/>
+        <path d="M12 46 C20 56 20 84 12 94 C4 84 4 56 12 46 Z" stroke="currentColor" stroke-width="1.2"/>
+        <circle cx="12" cy="70" r="3" fill="currentColor"/>
+        <circle cx="12" cy="32" r="2" fill="currentColor"/>
+        <circle cx="12" cy="108" r="2" fill="currentColor"/>
+      </svg>
+
+      <!-- Top Calligraphic Ornament with Sketched Wings -->
+      <div class="ornament-header">
+        <svg class="ornament-wing" viewBox="0 0 64 16" fill="none">
+          <path d="M62 8 H18 C12 8 8 4 2 8 C8 12 12 8 18 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          <circle cx="28" cy="8" r="1.8" fill="currentColor"/>
+        </svg>
+        <div class="quote-ornament">۞</div>
+        <svg class="ornament-wing" style="transform: scaleX(-1);" viewBox="0 0 64 16" fill="none">
+          <path d="M62 8 H18 C12 8 8 4 2 8 C8 12 12 8 18 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          <circle cx="28" cy="8" r="1.8" fill="currentColor"/>
+        </svg>
+      </div>
+
+      <!-- Arabic Text -->
+      <p class="arabic-text font-arabic" style="font-size: {{AR_FONT_SIZE}}px;">{{ARABIC_TEXT}}</p>
+
+      <!-- Ornamental Divider -->
       <div class="divider">
         <span class="divider-line"></span>
         <span class="divider-star">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6">
-            <polygon points="12,2 14.8,9.2 22,12 14.8,14.8 12,22 9.2,14.8 2,12 9.2,9.2"/>
-            <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+          <svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.4">
+            <polygon points="16,2 19.8,12.2 30,16 19.8,19.8 16,30 12.2,19.8 2,16 12.2,12.2"/>
+            <rect x="10" y="10" width="12" height="12" transform="rotate(45 16 16)" stroke-width="1" opacity="0.7"/>
+            <circle cx="16" cy="16" r="2.6" fill="currentColor"/>
           </svg>
         </span>
         <span class="divider-line"></span>
       </div>
-      <p class="english-text" style="font-size: {{EN_FONT_SIZE}}px;">
+
+      <!-- English Translation -->
+      <p class="english-text font-sans" style="font-size: {{EN_FONT_SIZE}}px;">
         <span class="english-quote-mark">“</span>{{ENGLISH_TEXT}}<span class="english-quote-mark">”</span>
       </p>
     </main>
 
-    <footer class="footer">
-      <div class="references">
-        <div class="ref-ar">{{REF_AR}}</div>
+    <!-- Footer & Source Reference Plaque -->
+    <footer class="footer flex flex-col items-center">
+      <div class="references flex flex-col items-center">
+        <div class="ref-ar font-arabic">{{REF_AR}}</div>
         <div class="ref-en">{{REF_EN}}</div>
       </div>
-      <div class="branding-row">
+      <div class="branding-row flex items-center justify-center w-full">
         <span class="branding-line"></span>
         <div class="branding">{{BRANDING}}</div>
         <span class="branding-line right"></span>
