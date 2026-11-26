@@ -3,9 +3,10 @@
     "quran:2:107",
     "hadith:bukhari:2461",
     "quran:51:55",
-    "hadith:bukhari:6737"
+    "hadith:bukhari:6737",
+    "quran:3:128"
   ],
-  "last_type": "hadith",
-  "last_theme_index": 0,
-  "last_published_at": "2026-11-26T00:11:22.010350+00:00"
+  "last_type": "quran",
+  "last_theme_index": 1,
+  "last_published_at": "2026-11-26T00:13:39.230223+00:00"
 }
