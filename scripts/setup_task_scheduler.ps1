@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-    Registers a Windows Task Scheduler job to run the publisher locally every 3 minutes.
+    Registers a Windows Task Scheduler job to run the publisher locally every 1 hour (60 minutes).
 #>
 param(
-    [int]$IntervalMinutes = 3,
+    [int]$IntervalMinutes = 60,
     [string]$TaskName = "FacebookQuranHadithPublisher"
 )
 
