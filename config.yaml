@@ -12,7 +12,7 @@ content:
   max_card_chars_ar: 420
   max_card_chars_en: 450
   # Maximum API fetch attempts before falling back to local curated cache
-  max_fetch_retries: 5
+  max_fetch_retries: 15
 
 design:
   # Options: rotate, emerald_gold, obsidian_gold, parchment_ink

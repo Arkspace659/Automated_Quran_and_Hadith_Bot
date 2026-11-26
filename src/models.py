@@ -28,7 +28,7 @@ class ContentConfig(BaseModel):
     )
     max_card_chars_ar: int = 420
     max_card_chars_en: int = 450
-    max_fetch_retries: int = 5
+    max_fetch_retries: int = 15
 
 
 class DesignConfig(BaseModel):

@@ -6,7 +6,7 @@
     "english_text": "Allah does not charge a soul except [with that within] its capacity. It will have [the consequence of] what [good] it has gained, and it will bear [the consequence of] what [evil] it has earned.",
     "reference_ar": "سورة البقرة - آية ٢٨٦",
     "reference_en": "Surah Al-Baqarah (2:286)",
-    "source_url": "https://alquran.cloud/"
+    "source_url": "https://quran.com/2/286?translations=20"
   },
   {
     "id": "quran:94:5",
@@ -15,7 +15,7 @@
     "english_text": "For indeed, with hardship [will be] ease. Indeed, with hardship [will be] ease.",
     "reference_ar": "سورة الشرح - آية ٥-٦",
     "reference_en": "Surah Ash-Sharh (94:5-6)",
-    "source_url": "https://alquran.cloud/"
+    "source_url": "https://quran.com/94/5-6?translations=20"
   },
   {
     "id": "quran:13:28",
@@ -24,7 +24,7 @@
     "english_text": "Those who have believed and whose hearts are assured by the remembrance of Allah. Unquestionably, by the remembrance of Allah hearts are assured.",
     "reference_ar": "سورة الرعد - آية ٢٨",
     "reference_en": "Surah Ar-Ra'd (13:28)",
-    "source_url": "https://alquran.cloud/"
+    "source_url": "https://quran.com/13/28?translations=20"
   },
   {
     "id": "hadith:bukhari:1",
@@ -36,13 +36,13 @@
     "source_url": "https://sunnah.com/bukhari:1"
   },
   {
-    "id": "hadith:muslim:2564",
+    "id": "hadith:muslim:2564c",
     "content_type": "hadith",
     "arabic_text": "إِنَّ اللَّهَ لاَ يَنْظُرُ إِلَى صُوَرِكُمْ وَأَمْوَالِكُمْ وَلَكِنْ يَنْظُرُ إِلَى قُلُوبِكُمْ وَأَعْمَالِكُمْ",
     "english_text": "Verily Allah does not look to your faces and your wealth, but He looks to your hearts and to your deeds.",
-    "reference_ar": "صحيح مسلم - حديث رقم ٢٥٦٤",
-    "reference_en": "Sahih Muslim 2564",
-    "source_url": "https://sunnah.com/muslim:2564"
+    "reference_ar": "صحيح مسلم - حديث رقم ٢٥٦٤ (كتاب ٤٥، حديث ٤٢)",
+    "reference_en": "Sahih Muslim 2564c",
+    "source_url": "https://sunnah.com/muslim:2564c"
   },
   {
     "id": "hadith:bukhari:6018",

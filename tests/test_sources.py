@@ -4,13 +4,28 @@ from __future__ import annotations
 
 import responses
 
-from src.sources.hadith_client import fetch_random_hadith, load_fallback_content
+from src.sources.hadith_client import (
+    fetch_random_hadith,
+    load_fallback_content,
+    parse_sunnah_reference,
+)
 from src.sources.quran_client import fetch_random_ayah, to_arabic_numerals
 
 
 def test_to_arabic_numerals():
     assert to_arabic_numerals(255) == "٢٥٥"
     assert to_arabic_numerals(1) == "١"
+
+
+def test_parse_sunnah_reference():
+    assert parse_sunnah_reference(4523) == (4523, "4523")
+    assert parse_sunnah_reference("370") == (370, "370")
+    assert parse_sunnah_reference("80.01") == (80, "80a")
+    assert parse_sunnah_reference("1162.03") == (1162, "1162c")
+    assert parse_sunnah_reference("715.26") == (715, "715z")
+    assert parse_sunnah_reference(None) is None
+    assert parse_sunnah_reference("0") is None
+    assert parse_sunnah_reference("100.27") is None
 
 
 @responses.activate
@@ -47,6 +62,26 @@ def test_fetch_random_ayah_success(monkeypatch):
     assert post.content_type == "quran"
     assert "سُورَةُ البَقَرَةِ" in post.reference_ar
     assert "Al-Baqara (2:255)" in post.reference_en
+    assert post.source_url == "https://quran.com/2/255?translations=20"
+
+
+@responses.activate
+def test_fetch_random_ayah_rejects_mismatch(monkeypatch):
+    monkeypatch.setattr("src.sources.quran_client.random.randint", lambda a, b: 262)
+    responses.add(
+        responses.GET,
+        "https://api.alquran.cloud/v1/ayah/262/editions/quran-uthmani,en.sahih",
+        json={
+            "code": 200,
+            "data": [
+                {"text": "آية", "numberInSurah": 255, "surah": {"number": 2}},
+                {"text": "Wrong verse", "numberInSurah": 256, "surah": {"number": 2}},
+            ],
+        },
+        status=200,
+    )
+
+    assert fetch_random_ayah(exclude_ids=set(), max_retries=1) is None
 
 
 @responses.activate
@@ -57,13 +92,31 @@ def test_fetch_random_hadith_success(monkeypatch):
     responses.add(
         responses.GET,
         "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-bukhari/1.json",
-        json={"hadiths": [{"text": "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ"}]},
+        json={
+            "hadiths": [
+                {
+                    "hadithnumber": 1,
+                    "arabicnumber": 1,
+                    "text": "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ",
+                    "reference": {"book": 1, "hadith": 1},
+                }
+            ]
+        },
         status=200,
     )
     responses.add(
         responses.GET,
         "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-bukhari/1.json",
-        json={"hadiths": [{"text": "Actions are judged by intentions."}]},
+        json={
+            "hadiths": [
+                {
+                    "hadithnumber": 1,
+                    "arabicnumber": 1,
+                    "text": "Actions are judged by intentions.",
+                    "reference": {"book": 1, "hadith": 1},
+                }
+            ]
+        },
         status=200,
     )
 
@@ -71,7 +124,147 @@ def test_fetch_random_hadith_success(monkeypatch):
     assert post is not None
     assert post.id == "hadith:bukhari:1"
     assert post.content_type == "hadith"
-    assert "Sahih al-Bukhari 1" == post.reference_en
+    assert post.reference_ar == "صحيح البخاري - حديث رقم ١"
+    assert post.reference_en == "Sahih al-Bukhari 1"
+    assert post.source_url == "https://sunnah.com/bukhari:1"
+
+
+@responses.activate
+def test_fetch_random_hadith_muslim_decimal_mapping(monkeypatch):
+    monkeypatch.setattr("src.sources.hadith_client.random.choice", lambda seq: "muslim")
+    monkeypatch.setattr("src.sources.hadith_client.random.randint", lambda a, b: 1851)
+
+    responses.add(
+        responses.GET,
+        "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-muslim/1851.json",
+        json={
+            "hadiths": [
+                {
+                    "hadithnumber": 1851,
+                    "arabicnumber": "793.04",
+                    "text": "أُعْطِيَ مِزْمَارًا مِنْ مَزَامِيرِ آلِ دَاوُدَ",
+                    "reference": {"book": 6, "hadith": 279},
+                }
+            ]
+        },
+        status=200,
+    )
+    responses.add(
+        responses.GET,
+        "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-muslim/1851.json",
+        json={
+            "hadiths": [
+                {
+                    "hadithnumber": 1851,
+                    "arabicnumber": "793.04",
+                    "text": "He has been given a flute from the flutes of the family of David.",
+                    "reference": {"book": 6, "hadith": 279},
+                }
+            ]
+        },
+        status=200,
+    )
+
+    post = fetch_random_hadith(collections=["muslim"], exclude_ids=set(), max_retries=1)
+    assert post is not None
+    assert post.id == "hadith:muslim:793d"
+    assert post.reference_en == "Sahih Muslim 793d"
+    assert post.reference_ar == "صحيح مسلم - حديث رقم ٧٩٣ (كتاب ٦، حديث ٢٧٩)"
+    assert post.source_url == "https://sunnah.com/muslim:793d"
+
+
+@responses.activate
+def test_fetch_random_hadith_rejects_mismatched_metadata(monkeypatch):
+    monkeypatch.setattr("src.sources.hadith_client.random.choice", lambda seq: "muslim")
+    monkeypatch.setattr("src.sources.hadith_client.random.randint", lambda a, b: 2748)
+
+    responses.add(
+        responses.GET,
+        "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-muslim/2748.json",
+        json={
+            "hadiths": [
+                {
+                    "hadithnumber": 2748,
+                    "arabicnumber": "1162.03",
+                    "text": "متن صحيح",
+                    "reference": {"book": 13, "hadith": 254},
+                }
+            ]
+        },
+        status=200,
+    )
+    responses.add(
+        responses.GET,
+        "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-muslim/2748.json",
+        json={
+            "hadiths": [
+                {
+                    "hadithnumber": 2748,
+                    "arabicnumber": "2748",
+                    "text": "Mismatched hadith text.",
+                    "reference": {"book": 50, "hadith": 11},
+                }
+            ]
+        },
+        status=200,
+    )
+
+    assert fetch_random_hadith(collections=["muslim"], exclude_ids=set(), max_retries=1) is None
+
+
+@responses.activate
+def test_fetch_random_hadith_rejects_chain_stubs_and_missing_arabicnumber(monkeypatch):
+    monkeypatch.setattr("src.sources.hadith_client.random.choice", lambda seq: "muslim")
+    nums = iter([213, 2748])
+    monkeypatch.setattr("src.sources.hadith_client.random.randint", lambda a, b: next(nums))
+
+    # First try: Book 0 entry without arabicnumber
+    responses.add(
+        responses.GET,
+        "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-muslim/213.json",
+        json={"hadiths": [{"hadithnumber": 213, "text": "مقدمة", "reference": {"book": 0, "hadith": 213}}]},
+        status=200,
+    )
+    responses.add(
+        responses.GET,
+        "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-muslim/213.json",
+        json={"hadiths": [{"hadithnumber": 213, "text": "Introduction", "reference": {"book": 0, "hadith": 213}}]},
+        status=200,
+    )
+
+    # Second try: Chain-only stub (1162c / hadithnumber 2748)
+    responses.add(
+        responses.GET,
+        "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-muslim/2748.json",
+        json={
+            "hadiths": [
+                {
+                    "hadithnumber": 2748,
+                    "arabicnumber": "1162.03",
+                    "text": "وَحَدَّثَنَاهُ عُبَيْدُ اللَّهِ بْنُ مُعَاذٍ، كُلُّهُمْ عَنْ شُعْبَةَ، بِهَذَا الإِسْنَادِ‏.‏",
+                    "reference": {"book": 13, "hadith": 254},
+                }
+            ]
+        },
+        status=200,
+    )
+    responses.add(
+        responses.GET,
+        "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-muslim/2748.json",
+        json={
+            "hadiths": [
+                {
+                    "hadithnumber": 2748,
+                    "arabicnumber": "1162.03",
+                    "text": "This hadith has been narrated by Shu'ba with the same chain of transmitters",
+                    "reference": {"book": 13, "hadith": 254},
+                }
+            ]
+        },
+        status=200,
+    )
+
+    assert fetch_random_hadith(collections=["muslim"], exclude_ids=set(), max_retries=2) is None
 
 
 def test_load_fallback_content():

@@ -22,7 +22,7 @@ def fetch_random_ayah(
     exclude_ids: set[str] | None = None,
     max_chars_ar: int = 420,
     max_chars_en: int = 450,
-    max_retries: int = 5,
+    max_retries: int = 15,
     timeout: int = 15,
 ) -> PostContent | None:
     """Fetch a verified unposted Ayah (Uthmani Arabic + Sahih International English)."""
@@ -43,10 +43,17 @@ def fetch_random_ayah(
             continue
 
         ar_data, en_data = editions[0], editions[1]
-        surah = ar_data.get("surah", {})
-        surah_num = surah.get("number")
+        ar_surah = ar_data.get("surah", {})
+        en_surah = en_data.get("surah", {})
+        surah_num = ar_surah.get("number")
         ayah_in_surah = ar_data.get("numberInSurah")
         if not surah_num or not ayah_in_surah:
+            continue
+
+        if (
+            en_surah.get("number") != surah_num
+            or en_data.get("numberInSurah") != ayah_in_surah
+        ):
             continue
 
         content_id = f"quran:{surah_num}:{ayah_in_surah}"
@@ -61,8 +68,8 @@ def fetch_random_ayah(
         if len(arabic_text) > max_chars_ar or len(english_text) > max_chars_en:
             continue
 
-        surah_name_ar = surah.get("name", f"سورة {surah_num}")
-        surah_name_en = surah.get("englishName", f"Surah {surah_num}")
+        surah_name_ar = ar_surah.get("name", f"سورة {surah_num}")
+        surah_name_en = ar_surah.get("englishName", f"Surah {surah_num}")
 
         return PostContent(
             id=content_id,
@@ -71,7 +78,7 @@ def fetch_random_ayah(
             english_text=english_text,
             reference_ar=f"{surah_name_ar} - آية {to_arabic_numerals(ayah_in_surah)}",
             reference_en=f"Surah {surah_name_en} ({surah_num}:{ayah_in_surah})",
-            source_url=f"https://quran.com/{surah_num}/{ayah_in_surah}",
+            source_url=f"https://quran.com/{surah_num}/{ayah_in_surah}?translations=20",
         )
 
     return None
