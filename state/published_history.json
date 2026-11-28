@@ -100,12 +100,13 @@
     "misconception:11",
     "misconception:16",
     "hadith:muslim:305a",
-    "quran:14:7"
+    "quran:14:7",
+    "quran:26:48"
   ],
   "last_type": "quran",
-  "last_theme_index": 0,
-  "last_published_at": "2026-11-28T22:48:06.795979+00:00",
-  "last_quran_was_video": false,
+  "last_theme_index": 1,
+  "last_published_at": "2026-11-28T23:05:44.816775+00:00",
+  "last_quran_was_video": true,
   "last_hadith_was_video": true,
   "last_dua_was_video": true,
   "last_misconception_was_video": true
