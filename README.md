@@ -27,9 +27,9 @@
 
 - **Diversified Bilingual Sources**:
   - **Quran**: Fetches verified Ayahs from AlQuran Cloud (`quran-uthmani` + `en.sahih` + `ar.minshawi` recitation + `ar.muyassar` Arabic Tafsir) plus English *Tafsir Ibn Kathir* from Quran.com v4 API with Eastern Arabic-Indic numerals.
-  - **Hadith**: Samples verified, non-stub Sahih Hadiths from `bukhari`, `muslim`, `nawawi40`, and `riyadussalihin` via `fawazahmed0/hadith-api` and a pre-filtered local index (`data/valid_hadith_index.json`).
+  - **Hadith**: Samples verified, non-stub Sahih/Hasan Hadiths from **4 canonical collections** — `bukhari` (7,471), `muslim` (5,893), `tirmidhi` (2,698), and `abudawud` (3,617) — via `fawazahmed0/hadith-api` with Da'if grade filtering and a pre-filtered local index (`data/valid_hadith_index.json`, 19,679 entries).
   - **Adhkar & Duas**: Curated bilingual morning/evening Adhkar, prophetic Duas, and occasion-specific supplications (`data/adhkar_curated.json`).
-  - **Clarifying Misconceptions (الرد على الشبهات)**: Curated bilingual Q&A entries (`data/misconceptions_curated.json`) addressing common Quran & Hadith misconceptions with concrete `quran.com` / `sunnah.com` sources.
+  - **Clarifying Misconceptions (الرد على الشبهات)**: **31 curated** bilingual Q&A entries (`data/misconceptions_curated.json`) addressing common Quran & Hadith misconceptions with concrete `quran.com` / `sunnah.com` sources.
   - **Moroccan Islamic Calendar**: Daily Hijri/Gregorian cards with Moroccan prayer times (AlAdhan Method 21 — `Africa/Casablanca` GMT+1), fasting status (White Days, Monday/Thursday, Arafah, Ashura), lunar phase, and smart upcoming holy-day alerts.
   - **Occasion-Aware Posting**: Automatically prioritizes relevant Ayahs, Hadiths, and Duas on **Jumu'ah**, **Ramadan**, **Dhul Hijjah**, **Arafah**, **Ashura**, **Eid**, and **White Days**.
 - **Unified Glassmorphic Design & 5 Color Themes**:
@@ -75,7 +75,7 @@ flowchart LR
 | `src/main.py` | CLI orchestrator (`occasion check -> fetch -> render -> publish -> persist`) |
 | `src/models.py` | Pydantic models & `config.yaml` schema |
 | `src/sources/quran_client.py` | AlQuran Cloud & Quran.com v4 Tafsir client (session-pooled) |
-| `src/sources/hadith_client.py` | Hadith API client, chain-stub filter, and fallback loader |
+| `src/sources/hadith_client.py` | Hadith API client, Da'if grade filter (Tirmidhi/Abu Dawud), chain-stub filter, and fallback loader |
 | `src/sources/dua_client.py` | Time-of-day and occasion-aware Adhkar/Dua selector |
 | `src/sources/misconception_client.py` | Curated Islamic Misconceptions Q&A selector |
 | `src/sources/calendar_scheduler.py` | Hijri/occasion detector (`hijridate`), Moroccan prayer times, and alert scheduler |
