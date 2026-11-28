@@ -1,35 +1,89 @@
-# Automated Quran & Hadith Facebook Publisher (Local Edition)
+<div align="center">
 
-Publishes a verified bilingual (Arabic + English) Quran Ayah or Sahih Hadith card to a Facebook Page on a schedule, running locally on Windows via **Windows Task Scheduler**.
+# هداية يومية • Daily Guidance
+### Automated Quran, Hadith, Dua & Islamic Calendar Facebook Publisher
 
-## Features
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Playwright](https://img.shields.io/badge/Playwright-1080×1350-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)](https://playwright.dev/)
+[![FFmpeg](https://img.shields.io/badge/FFmpeg-MP4%20Recitation-007808?style=for-the-badge&logo=ffmpeg&logoColor=white)](https://ffmpeg.org/)
+[![Gemini TTS](https://img.shields.io/badge/Gemini%203.8%20Flash%20TTS-Makkah%20Reciter-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://ai.google.dev/)
+[![Facebook Graph API](https://img.shields.io/badge/Facebook%20Graph-v21.0-1877F2?style=for-the-badge&logo=facebook&logoColor=white)](https://developers.facebook.com/)
 
-- **Verified Bilingual Sources**:
-  - **Quran**: Fetches random Ayahs from the AlQuran Cloud API (`quran-uthmani` Arabic + `en.sahih` Sahih International English) with Eastern Arabic-Indic numerals and Quran.com links.
-  - **Hadith**: Samples verified, non-stub Sahih Hadiths from `bukhari` and `muslim` via `fawazahmed0/hadith-api`, backed by a pre-filtered local index (`data/valid_hadith_index.json`) and canonical Sunnah.com references.
-  - **Offline Fallback**: Falls back to `data/fallback_content.json` if primary APIs are unreachable.
-- **High-Resolution Card Renderer**: Uses Playwright headless Chromium (`1080×1350`) with local Arabic (`Amiri`) and English (`Inter`) fonts, dynamic font scaling, and 3 rotating themes (`emerald_gold`, `obsidian_gold`, `parchment_ink`).
-- **Deduplication & State Persistence**: Tracks published IDs, content alternation, and theme rotation in `state/published_history.json`.
-- **Facebook Graph API v21.0**: Uploads generated PNG cards with formatted bilingual captions, source URLs, and hashtags.
+*Bilingual (Arabic + English) Islamic cards, Al-Minshawi Quran recitation videos, Makkah-style Gemini TTS Hadith & Dua videos, and Moroccan Hijri Calendar alerts — unified in a serene 5-theme glassmorphic aesthetic.*
 
-## Project Structure
+[Interactive Three.js 3D Islamic Showcase](docs/index.html) • [Configuration](config.yaml) • [Quick Start](#setup)
 
-- `src/main.py` — CLI orchestrator (`fetch -> render -> publish -> persist`)
-- `src/models.py` — Pydantic data models and `config.yaml` schema
-- `src/sources/quran_client.py` — AlQuran Cloud API client
-- `src/sources/hadith_client.py` — Hadith API client, chain-stub filter, and fallback loader
-- `src/image_generator.py` & `src/templates/card.html` — Playwright Chromium `1080×1350` card renderer
-- `src/facebook_client.py` — Facebook Graph API v21.0 photo publisher & caption formatter
-- `src/state.py` & `state/published_history.json` — Deduplication, alternation, and theme rotation state
-- `data/valid_hadith_index.json` — Pre-filtered index of valid Bukhari & Muslim entries
-- `data/fallback_content.json` — Curated offline fallback verses and hadiths
-- `scripts/build_hadith_index.py` — Rebuilds `data/valid_hadith_index.json` from upstream editions
-- `scripts/run_local.ps1` — Local execution wrapper with UTF-8 encoding and rotating `logs/publish.log`
-- `scripts/setup_task_scheduler.ps1` — Registers the `FacebookQuranHadithPublisher` Windows Scheduled Task (default: every 60 minutes)
-- `config.yaml` — Content, design theme, and path settings
-- `.env` — Local Facebook credentials (`FB_PAGE_ID`, `FB_ACCESS_TOKEN`, optional `DRY_RUN`, gitignored)
+</div>
 
-## Setup
+---
+
+## ✨ Features
+
+- **Diversified Bilingual Sources**:
+  - **Quran**: Fetches verified Ayahs from AlQuran Cloud (`quran-uthmani` + `en.sahih` + `ar.minshawi` recitation) with Eastern Arabic-Indic numerals and Quran.com links.
+  - **Hadith**: Samples verified, non-stub Sahih Hadiths from `bukhari`, `muslim`, and `nawawi40` via `fawazahmed0/hadith-api` and a pre-filtered local index (`data/valid_hadith_index.json`).
+  - **Adhkar & Duas**: Curated bilingual morning/evening Adhkar, prophetic Duas, and occasion-specific supplications (`data/adhkar_curated.json`).
+  - **Moroccan Islamic Calendar**: Daily Hijri/Gregorian cards with Moroccan prayer times (AlAdhan Method 21 — `Africa/Casablanca` GMT+1), fasting status (White Days, Monday/Thursday, Arafah, Ashura), lunar phase, and smart upcoming holy-day alerts.
+  - **Occasion-Aware Posting**: Automatically prioritizes relevant Ayahs, Hadiths, and Duas on **Jumu'ah**, **Ramadan**, **Dhul Hijjah**, **Arafah**, **Ashura**, **Eid**, and **White Days**.
+- **Unified Glassmorphic Design & 5 Color Themes**:
+  - Rendered at `1080×1350` via Playwright headless Chromium with local `Amiri` (Arabic) and `Inter` (English) fonts.
+  - Rotates seamlessly across **5 cohesive color palettes** (`card.html`, `calendar_card.html`, `video_card.html`):
+
+| Theme | Palette | Mood |
+|---|---|---|
+| `night_stars` | Deep Midnight Indigo & Warm Gold | Contemplative night sky |
+| `ocean_calm` | Deep Teal Ocean & Soft Aqua/Gold | Serene waters |
+| `meadow_dawn` | Deep Forest Emerald & Sage/Gold | Peaceful dawn |
+| `golden_desert` | Warm Amber Umber & Gold | Quiet desert horizon |
+| `rose_dusk` | Deep Twilight Plum & Champagne Gold | Reflective dusk |
+
+- **50% MP4 Recitation & Narration Videos**:
+  - **Quran**: 50/50 alternation between static PNG cards and minimal reflective MP4 videos featuring **Sheikh Al-Minshawi** (`ar.minshawi`) recitation, progressive word highlighting, and a gold bottom progress bar.
+  - **Hadith & Dua**: 50/50 alternation with **Gemini 3.8 Flash TTS** (`gemini-3.8-flash-tts`, voice `Charon`) tuned via `SpeechMetadata.style` to a **warm, resonant male Makkah (Masjid al-Haram) Hadith & Dua reciter** cadence.
+- **Interactive Three.js Islamic 3D Showcase (`docs/index.html`)**:
+  - Procedural 3D **Rub el Hizb** (8-pointed Islamic geometric star), orbiting **Crescent Moon**, and floating light motes switchable across all 5 themes.
+
+---
+
+## 🏗️ Pipeline Architecture
+
+```mermaid
+flowchart LR
+    A[Occasion & Calendar Check] --> B[Content Selection<br/>Quran / Hadith / Dua / Calendar]
+    B --> C{50% Video Turn?}
+    C -- Photo --> D[Playwright 1080×1350 PNG<br/>5 Unified Themes]
+    C -- Video --> E[Audio Source<br/>Al-Minshawi / Gemini 3.8 Flash TTS]
+    E --> F[Word-Highlight Frames + FFmpeg MP4]
+    D --> G[Facebook Graph API v21.0]
+    F --> G
+    G --> H[Persist State & History]
+```
+
+---
+
+## 📁 Project Structure
+
+| Path | Purpose |
+|---|---|
+| `src/main.py` | CLI orchestrator (`occasion check -> fetch -> render -> publish -> persist`) |
+| `src/models.py` | Pydantic models & `config.yaml` schema |
+| `src/sources/quran_client.py` | AlQuran Cloud API client (text, translation, `ar.minshawi` audio URL) |
+| `src/sources/hadith_client.py` | Hadith API client, chain-stub filter, and fallback loader |
+| `src/sources/dua_client.py` | Time-of-day and occasion-aware Adhkar/Dua selector |
+| `src/sources/calendar_scheduler.py` | Hijri/occasion detector, Moroccan prayer times, and alert scheduler |
+| `src/sources/tts_client.py` | Gemini 3.8 Flash TTS client (`Charon` + Makkah reciter `SpeechMetadata.style`) |
+| `src/image_generator.py` | Playwright Chromium `1080×1350` renderer for cards, calendar, and video frames |
+| `src/video_generator.py` | FFmpeg MP4 builder (highlight frames + audio + bottom progress bar) |
+| `src/templates/` | Unified 5-theme templates (`card.html`, `calendar_card.html`, `video_card.html`) + local fonts |
+| `src/facebook_client.py` | Facebook Graph API v21.0 photo & video publisher + caption formatter |
+| `src/state.py` | Deduplication, diversified cycling, video alternation, and theme rotation |
+| `docs/index.html` | Interactive Three.js Islamic 3D Showcase across all 5 themes |
+| `data/` | `valid_hadith_index.json`, `adhkar_curated.json`, `fallback_content.json` |
+| `scripts/` | `run_local.ps1`, `setup_task_scheduler.ps1`, `build_hadith_index.py` |
+
+---
+
+## 🚀 Setup
 
 1. **Create a virtual environment and install dependencies**:
    ```powershell
@@ -37,48 +91,33 @@ Publishes a verified bilingual (Arabic + English) Quran Ayah or Sahih Hadith car
    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
    .\.venv\Scripts\playwright.exe install chromium
    ```
+   *(Ensure `ffmpeg` is installed and available on `PATH` or at `C:\ffmpeg\bin\ffmpeg.exe` for MP4 video generation.)*
 
 2. **Configure `.env`** in the project root:
    ```env
    FB_PAGE_ID=your_facebook_page_id
    FB_ACCESS_TOKEN=your_page_access_token
+   GEMINI_API_KEY=your_google_ai_studio_api_key
    DRY_RUN=false
    ```
 
 3. **Customize `config.yaml`** (optional):
-   - `content.mode`: `alternate`, `quran_only`, or `hadith_only`
-   - `content.hadith_collections`: `bukhari`, `muslim`
-   - `content.max_card_chars_ar` / `max_card_chars_en`: Character limits for card legibility (full text is always kept in the caption)
-   - `design.theme`: `rotate`, `emerald_gold`, `obsidian_gold`, or `parchment_ink`
-   - `design.page_branding`: Header branding text rendered on each card
+   - `content.mode`: `diversified`, `alternate`, `quran_only`, `hadith_only`, `dua_only`, `calendar_only`
+   - `content.quran_video_mode` / `hadith_video_mode` / `dua_video_mode`: `alternate` (50% MP4 / 50% PNG), `always`, `never`
+   - `content.quran_reciter`: `ar.minshawi` (default), `ar.alafasy`, `ar.husary`
+   - `content.tts_model` / `tts_voice` / `tts_style`: `gemini-3.8-flash-tts`, `Charon`, Makkah Hadith reciter style
+   - `content.calendar_city` / `calendar_country` / `calendar_timezone` / `calendar_alert_lead_days`: Moroccan calendar settings
+   - `design.theme`: `rotate`, `night_stars`, `ocean_calm`, `meadow_dawn`, `golden_desert`, `rose_dusk`
 
-## Local Usage
+---
 
-- **Run a dry-run preview** (generates `output/latest_post.png` and `output/latest_caption.txt` without posting):
-  ```powershell
-  .\scripts\run_local.ps1 -DryRun
-  ```
-- **Force a specific content type** (`quran` or `hadith`):
-  ```powershell
-  .\scripts\run_local.ps1 -DryRun -Type quran
-  ```
-- **Publish one post immediately**:
-  ```powershell
-  .\scripts\run_local.ps1
-  ```
-- **Run directly via Python CLI**:
-  ```powershell
-  .\.venv\Scripts\python.exe -m src.main --dry-run --type hadith
-  ```
-- **Register / update the Windows Scheduled Task (every 1 hour)**:
-  ```powershell
-  .\scripts\setup_task_scheduler.ps1
-  ```
-- **Rebuild the local Hadith index** (if updating upstream collections):
-  ```powershell
-  .\.venv\Scripts\python.exe -m scripts.build_hadith_index
-  ```
-- **Run tests**:
-  ```powershell
-  .\.venv\Scripts\python.exe -m pytest
-  ```
+## 💻 Local Usage
+
+| Command | Action |
+|---|---|
+| `.\scripts\run_local.ps1 -DryRun` | Preview next post (`output/latest_post.png` / `.mp4`) without publishing |
+| `.\scripts\run_local.ps1 -DryRun -Type calendar` | Preview a specific type (`quran`, `hadith`, `dua`, `calendar`) |
+| `.\scripts\run_local.ps1` | Publish one post immediately to Facebook |
+| `.\.venv\Scripts\python.exe -m src.main --dry-run --type dua` | Run directly via Python CLI |
+| `.\scripts\setup_task_scheduler.ps1` | Register/update Windows Scheduled Task (every 60 minutes) |
+| `.\.venv\Scripts\python.exe -m pytest` | Run the full unit & integration test suite |

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Guidance • هداية يومية — 3D Islamic Showcase</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      overflow: hidden;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #050a18;
+      color: #e8eef6;
+    }
+    #canvas-container { position: fixed; inset: 0; }
+    .hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 32px 24px;
+    }
+    .title-pill {
+      pointer-events: auto;
+      padding: 10px 26px;
+      border-radius: 999px;
+      background: rgba(8, 13, 26, 0.55);
+      border: 1px solid rgba(246, 211, 116, 0.35);
+      backdrop-filter: blur(12px);
+      color: #f6d374;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .controls {
+      pointer-events: auto;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(8, 13, 26, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+    }
+    .theme-btn {
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e8eef6;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .theme-btn.active,
+    .theme-btn:hover {
+      border-color: #f6d374;
+      color: #f6d374;
+      background: rgba(246, 211, 116, 0.14);
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div class="hud">
+    <div class="title-pill">هداية يومية • Daily Guidance 3D</div>
+    <div class="controls">
+      <button class="theme-btn active" data-theme="night_stars">Night Stars</button>
+      <button class="theme-btn" data-theme="ocean_calm">Ocean Calm</button>
+      <button class="theme-btn" data-theme="meadow_dawn">Meadow Dawn</button>
+      <button class="theme-btn" data-theme="golden_desert">Golden Desert</button>
+      <button class="theme-btn" data-theme="rose_dusk">Rose Dusk</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+
+    const THEMES = {
+      night_stars:   { bg: 0x050a18, fog: 0x0c1933, gold: 0xf6d374, accent: 0x91b2ff },
+      ocean_calm:    { bg: 0x031520, fog: 0x082e40, gold: 0xf0d48a, accent: 0x5ed2e0 },
+      meadow_dawn:   { bg: 0x091712, fog: 0x143024, gold: 0xf6ce84, accent: 0x8ad8ae },
+      golden_desert: { bg: 0x170e07, fog: 0x2f1e10, gold: 0xf5b860, accent: 0xffe0a6 },
+      rose_dusk:     { bg: 0x160a18, fog: 0x2b152f, gold: 0xf6d374, accent: 0xe89ec4 },
+    };
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(THEMES.night_stars.bg);
+    scene.fog = new THREE.FogExp2(THEMES.night_stars.fog, 0.045);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0.6, 8.5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    document.getElementById("canvas-container").appendChild(renderer.domElement);
+
+    const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+    const keyLight = new THREE.PointLight(0xf6d374, 3.2, 25);
+    keyLight.position.set(3, 4, 5);
+    const rimLight = new THREE.PointLight(0x91b2ff, 2.0, 25);
+    rimLight.position.set(-4, -2, 3);
+    scene.add(ambient, keyLight, rimLight);
+
+    const goldMat = new THREE.MeshStandardMaterial({
+      color: THEMES.night_stars.gold,
+      metalness: 0.78,
+      roughness: 0.24,
+    });
+    const innerMat = new THREE.MeshStandardMaterial({
+      color: THEMES.night_stars.accent,
+      metalness: 0.55,
+      roughness: 0.35,
+      wireframe: true,
+    });
+
+    // 3D Rub el Hizb (8-pointed Islamic geometric star)
+    const starGroup = new THREE.Group();
+    const sqGeo = new THREE.BoxGeometry(2.6, 2.6, 0.16);
+    const sq1 = new THREE.Mesh(sqGeo, goldMat);
+    const sq2 = new THREE.Mesh(sqGeo, goldMat);
+    sq2.rotation.z = Math.PI / 4;
+    const innerRing = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.06, 16, 64), goldMat);
+    const octCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.65, 0), innerMat);
+    starGroup.add(sq1, sq2, innerRing, octCore);
+    scene.add(starGroup);
+
+    // 3D Crescent Moon orbiting above
+    const crescentGroup = new THREE.Group();
+    const crescent = new THREE.Mesh(
+      new THREE.TorusGeometry(0.55, 0.12, 16, 48, Math.PI * 1.35),
+      goldMat
+    );
+    crescent.rotation.z = Math.PI * 0.65;
+    crescentGroup.add(crescent);
+    crescentGroup.position.set(0, 2.55, 0.2);
+    scene.add(crescentGroup);
+
+    // Floating golden light motes
+    const moteCount = 180;
+    const positions = new Float32Array(moteCount * 3);
+    for (let i = 0; i < moteCount; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 16;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 12;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 10;
+    }
+    const moteGeo = new THREE.BufferGeometry();
+    moteGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    const moteMat = new THREE.PointsMaterial({ color: 0xf6d374, size: 0.055, transparent: true, opacity: 0.8 });
+    const motes = new THREE.Points(moteGeo, moteMat);
+    scene.add(motes);
+
+    document.querySelectorAll(".theme-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".theme-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const t = THEMES[btn.dataset.theme];
+        scene.background.setHex(t.bg);
+        scene.fog.color.setHex(t.fog);
+        goldMat.color.setHex(t.gold);
+        innerMat.color.setHex(t.accent);
+        moteMat.color.setHex(t.gold);
+        keyLight.color.setHex(t.gold);
+        rimLight.color.setHex(t.accent);
+      });
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      starGroup.rotation.y = t * 0.35;
+      starGroup.rotation.x = Math.sin(t * 0.5) * 0.14;
+      octCore.rotation.y = -t * 0.7;
+      crescentGroup.position.y = 2.55 + Math.sin(t * 1.2) * 0.1;
+      crescentGroup.rotation.y = Math.sin(t * 0.6) * 0.35;
+      motes.rotation.y = t * 0.04;
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>

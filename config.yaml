@@ -1,12 +1,36 @@
 # Configuration for Automated Quran & Hadith Facebook Publisher
 
 content:
-  # Options: alternate, quran_only, hadith_only
-  mode: alternate
-  # Trusted Hadith collections to sample from: bukhari, muslim
+  # Options: alternate, diversified, quran_only, hadith_only, dua_only, calendar_only
+  # diversified cycles quran -> hadith -> dua
+  mode: diversified
+  # Quran recitation video mode: alternate (50% MP4 / 50% PNG), always, never
+  quran_video_mode: alternate
+  # Hadith & Dua TTS video modes: alternate (50% MP4 / 50% PNG), always, never
+  hadith_video_mode: alternate
+  dua_video_mode: alternate
+  # Gemini TTS settings for Hadith & Dua recitation videos
+  # Recommended warm male voices: Charon (calm baritone scholar), Orus (grounded), Umbriel (warm)
+  tts_model: "gemini-3.8-flash-tts"
+  tts_voice: "Charon"
+  tts_style: "Warm, resonant male Makkah (Masjid al-Haram) Hadith and Dua reciter voice. Dignified, unhurried, and deeply reverent Classical Arabic (Fusha) delivery with Hijazi Haramain spiritual gravitas, crisp makharij, full tashkeel and i'rab endings, gentle chest warmth, measured pauses at punctuation, and calm, natural pacing without theatrical exaggeration."
+  # Trusted Hadith collections to sample from: bukhari, muslim, nawawi40, riyadussalihin
   hadith_collections:
     - bukhari
     - muslim
+  # Quran translation edition (e.g., en.sahih, en.pickthall, en.yusufali)
+  quran_translation: "en.sahih"
+  # Quran audio reciter edition (e.g., ar.minshawi, ar.alafasy, ar.husary)
+  quran_reciter: "ar.minshawi"
+  # Enable Hijri/Friday Islamic calendar awareness
+  enable_calendar_awareness: true
+  # Enable curated daily Adhkar & Duas
+  enable_adhkar: true
+  # Location settings for Hijri/prayer calendar cards
+  calendar_city: "Casablanca"
+  calendar_country: "Morocco"
+  calendar_timezone: "Africa/Casablanca"
+  calendar_alert_lead_days: 2
   # Character limits for the generated image card to keep typography legible.
   # Full text is always preserved in the Facebook post caption.
   max_card_chars_ar: 420
@@ -15,7 +39,7 @@ content:
   max_fetch_retries: 15
 
 design:
-  # Options: rotate, emerald_gold, obsidian_gold, parchment_ink
+  # Options: rotate, night_stars, ocean_calm, meadow_dawn, golden_desert, rose_dusk
   theme: rotate
   width: 1080
   height: 1350
@@ -25,4 +49,5 @@ paths:
   state_file: "state/published_history.json"
   fallback_file: "data/fallback_content.json"
   output_image: "output/latest_post.png"
+  output_video: "output/latest_post.mp4"
   output_caption: "output/latest_caption.txt"

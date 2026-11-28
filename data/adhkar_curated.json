@@ -1,0 +1,242 @@
+[
+  {
+    "id": "dua:morning:1",
+    "category": "morning_adhkar",
+    "arabic_text": "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.",
+    "english_text": "We have reached the morning and at this very time all sovereignty belongs to Allah, and all praise is for Allah. None has the right to be worshipped except Allah, alone, without partner; to Him belongs all sovereignty and praise, and He is over all things omnipotent.",
+    "reference_ar": "صحيح مسلم - حديث رقم ٢٧٢٣",
+    "reference_en": "Sahih Muslim 2723 (Hisn al-Muslim 77)",
+    "source_url": "https://sunnah.com/muslim:2723a",
+    "occasion_tag": ""
+  },
+  {
+    "id": "dua:morning:2",
+    "category": "morning_adhkar",
+    "arabic_text": "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ.",
+    "english_text": "O Allah, by Your leave we have reached the morning and by Your leave we have reached the evening, by Your leave we live and die, and unto You is our resurrection.",
+    "reference_ar": "سنن الترمذي - حديث رقم ٣٣٩١",
+    "reference_en": "Jami` at-Tirmidhi 3391 (Hisn al-Muslim 78)",
+    "source_url": "https://sunnah.com/tirmidhi:3391",
+    "occasion_tag": ""
+  },
+  {
+    "id": "dua:morning:3",
+    "category": "morning_adhkar",
+    "arabic_text": "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا.",
+    "english_text": "O Allah, indeed I ask You for beneficial knowledge, and goodly (pure) provision, and acceptable deeds.",
+    "reference_ar": "سنن ابن ماجه - حديث رقم ٩٢٥",
+    "reference_en": "Sunan Ibn Majah 925 (Hisn al-Muslim 73)",
+    "source_url": "https://sunnah.com/ibnmajah:925",
+    "occasion_tag": ""
+  },
+  {
+    "id": "dua:evening:1",
+    "category": "evening_adhkar",
+    "arabic_text": "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.",
+    "english_text": "We have reached the evening and at this very time all sovereignty belongs to Allah, and all praise is for Allah. None has the right to be worshipped except Allah, alone, without partner; to Him belongs all sovereignty and praise, and He is over all things omnipotent.",
+    "reference_ar": "صحيح مسلم - حديث رقم ٢٧٢٣",
+    "reference_en": "Sahih Muslim 2723 (Hisn al-Muslim 77)",
+    "source_url": "https://sunnah.com/muslim:2723a",
+    "occasion_tag": ""
+  },
+  {
+    "id": "dua:evening:2",
+    "category": "evening_adhkar",
+    "arabic_text": "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ.",
+    "english_text": "O Allah, by Your leave we have reached the evening and by Your leave we have reached the morning, by Your leave we live and die, and unto You is our return.",
+    "reference_ar": "سنن الترمذي - حديث رقم ٣٣٩١",
+    "reference_en": "Jami` at-Tirmidhi 3391 (Hisn al-Muslim 78)",
+    "source_url": "https://sunnah.com/tirmidhi:3391",
+    "occasion_tag": ""
+  },
+  {
+    "id": "dua:evening:3",
+    "category": "evening_adhkar",
+    "arabic_text": "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.",
+    "english_text": "I seek refuge in the perfect words of Allah from the evil of what He has created.",
+    "reference_ar": "صحيح مسلم - حديث رقم ٢٧٠٨",
+    "reference_en": "Sahih Muslim 2708 (Hisn al-Muslim 96)",
+    "source_url": "https://sunnah.com/muslim:2708a",
+    "occasion_tag": ""
+  },
+  {
+    "id": "dua:prophetic:1",
+    "category": "prophetic_dua",
+    "arabic_text": "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ.",
+    "english_text": "Our Lord, give us in this world that which is good and in the Hereafter that which is good, and protect us from the punishment of the Fire.",
+    "reference_ar": "صحيح البخاري - حديث رقم ٦٣٨٩",
+    "reference_en": "Sahih al-Bukhari 6389 (Surah Al-Baqarah 2:201)",
+    "source_url": "https://sunnah.com/bukhari:6389",
+    "occasion_tag": ""
+  },
+  {
+    "id": "dua:prophetic:2",
+    "category": "prophetic_dua",
+    "arabic_text": "يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ.",
+    "english_text": "O Turner of the hearts, keep my heart firm upon Your religion.",
+    "reference_ar": "سنن الترمذي - حديث رقم ٢١٤٠",
+    "reference_en": "Jami` at-Tirmidhi 2140",
+    "source_url": "https://sunnah.com/tirmidhi:2140",
+    "occasion_tag": ""
+  },
+  {
+    "id": "dua:prophetic:3",
+    "category": "prophetic_dua",
+    "arabic_text": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى.",
+    "english_text": "O Allah, indeed I ask You for guidance, piety, chastity, and self-sufficiency.",
+    "reference_ar": "صحيح مسلم - حديث رقم ٢٧٢١",
+    "reference_en": "Sahih Muslim 2721a",
+    "source_url": "https://sunnah.com/muslim:2721a",
+    "occasion_tag": ""
+  },
+  {
+    "id": "dua:prophetic:4",
+    "category": "prophetic_dua",
+    "arabic_text": "اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ، وَشُكْرِكَ، وَحُسْنِ عِبَادَتِكَ.",
+    "english_text": "O Allah, help me to remember You, to give thanks to You, and to worship You in the best of manners.",
+    "reference_ar": "سنن أبي داود - حديث رقم ١٥٢٢",
+    "reference_en": "Sunan Abi Dawud 1522",
+    "source_url": "https://sunnah.com/abudawud:1522",
+    "occasion_tag": ""
+  },
+  {
+    "id": "dua:jumuah:1",
+    "category": "jumuah",
+    "arabic_text": "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ.",
+    "english_text": "O Allah, send prayers upon Muhammad and upon the family of Muhammad, just as You sent prayers upon Ibrahim and upon the family of Ibrahim; indeed, You are Praiseworthy and Glorious.",
+    "reference_ar": "صحيح البخاري - حديث رقم ٣٣٧٠",
+    "reference_en": "Sahih al-Bukhari 3370",
+    "source_url": "https://sunnah.com/bukhari:3370",
+    "occasion_tag": "jumuah"
+  },
+  {
+    "id": "dua:jumuah:2",
+    "category": "jumuah",
+    "arabic_text": "أَكْثِرُوا الصَّلَاةَ عَلَيَّ يَوْمَ الْجُمُعَةِ وَلَيْلَةَ الْجُمُعَةِ، فَمَنْ صَلَّى عَلَيَّ صَلَاةً صَلَّى اللَّهُ عَلَيْهِ عَشْرًا.",
+    "english_text": "Send abundant blessings upon me on the day of Friday and the night of Friday, for whoever sends one blessing upon me, Allah will send ten upon him.",
+    "reference_ar": "السنن الكبرى للبيهقي - حديث رقم ٥٩٩٤",
+    "reference_en": "As-Sunan al-Kubra (Al-Bayhaqi) 5994",
+    "source_url": "https://sunnah.com/muslim:408a",
+    "occasion_tag": "jumuah"
+  },
+  {
+    "id": "dua:ramadan:1",
+    "category": "ramadan",
+    "arabic_text": "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي.",
+    "english_text": "O Allah, You are Most Forgiving, and You love forgiveness; so forgive me.",
+    "reference_ar": "سنن الترمذي - حديث رقم ٣٥١٣",
+    "reference_en": "Jami` at-Tirmidhi 3513",
+    "source_url": "https://sunnah.com/tirmidhi:3513",
+    "occasion_tag": "ramadan"
+  },
+  {
+    "id": "dua:ramadan:2",
+    "category": "ramadan",
+    "arabic_text": "ذَهَبَ الظَّمَأُ، وَابْتَلَّتِ الْعُرُوقُ، وَثَبَتَ الأَجْرُ إِنْ شَاءَ اللَّهُ.",
+    "english_text": "The thirst has gone, the veins are moistened, and the reward is confirmed, if Allah wills.",
+    "reference_ar": "سنن أبي داود - حديث رقم ٢٣٥٧",
+    "reference_en": "Sunan Abi Dawud 2357",
+    "source_url": "https://sunnah.com/abudawud:2357",
+    "occasion_tag": "ramadan"
+  },
+  {
+    "id": "dua:arafah:1",
+    "category": "arafah",
+    "arabic_text": "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.",
+    "english_text": "None has the right to be worshipped except Allah, alone, without partner; to Him belongs all sovereignty and praise, and He is over all things omnipotent.",
+    "reference_ar": "سنن الترمذي - حديث رقم ٣٥٨٥",
+    "reference_en": "Jami` at-Tirmidhi 3585",
+    "source_url": "https://sunnah.com/tirmidhi:3585",
+    "occasion_tag": "arafah"
+  },
+  {
+    "id": "dua:arafah:2",
+    "category": "arafah",
+    "arabic_text": "اللَّهُمَّ اغْفِرْ لِي ذَنْبِي كُلَّهُ، دِقَّهُ وَجِلَّهُ، وَأَوَّلَهُ وَآخِرَهُ، وَعَلَانِيَتَهُ وَسِرَّهُ.",
+    "english_text": "O Allah, forgive me all my sins, great and small, the first and the last, those that are apparent and those that are hidden.",
+    "reference_ar": "صحيح مسلم - حديث رقم ٤٨٣",
+    "reference_en": "Sahih Muslim 483",
+    "source_url": "https://sunnah.com/muslim:483",
+    "occasion_tag": "arafah"
+  },
+  {
+    "id": "dua:dhul_hijjah:1",
+    "category": "dhul_hijjah",
+    "arabic_text": "اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، لَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، وَلِلَّهِ الْحَمْدُ.",
+    "english_text": "Allah is the Greatest, Allah is the Greatest. None has the right to be worshipped except Allah. Allah is the Greatest, Allah is the Greatest, and to Allah belongs all praise.",
+    "reference_ar": "صحيح البخاري - كتاب العيدين (التكبير في أيام العشر)",
+    "reference_en": "Sahih al-Bukhari (Takbir of Dhul-Hijjah)",
+    "source_url": "https://sunnah.com/bukhari:969",
+    "occasion_tag": "dhul_hijjah"
+  },
+  {
+    "id": "dua:dhul_hijjah:2",
+    "category": "dhul_hijjah",
+    "arabic_text": "سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ.",
+    "english_text": "Glory be to Allah, all praise is due to Allah, none has the right to be worshipped except Allah, Allah is the Greatest, and there is no power nor strength except through Allah.",
+    "reference_ar": "صحيح مسلم - حديث رقم ٢٦٩٥",
+    "reference_en": "Sahih Muslim 2695",
+    "source_url": "https://sunnah.com/muslim:2695",
+    "occasion_tag": "dhul_hijjah"
+  },
+  {
+    "id": "dua:ashura:1",
+    "category": "ashura",
+    "arabic_text": "اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي ظُلْمًا كَثِيرًا، وَلَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ، فَاغْفِرْ لِي مَغْفِرَةً مِنْ عِنْدِكَ وَارْحَمْنِي، إِنَّكَ أَنْتَ الْغَفُورُ الرَّحِيمُ.",
+    "english_text": "O Allah, indeed I have wronged myself greatly, and none forgives sins except You. So grant me forgiveness from You and have mercy on me; indeed, You are the Most Forgiving, Most Merciful.",
+    "reference_ar": "صحيح البخاري - حديث رقم ٨٣٤",
+    "reference_en": "Sahih al-Bukhari 834",
+    "source_url": "https://sunnah.com/bukhari:834",
+    "occasion_tag": "ashura"
+  },
+  {
+    "id": "dua:ashura:2",
+    "category": "ashura",
+    "arabic_text": "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيَّ الْقَيُّومَ وَأَتُوبُ إِلَيْهِ.",
+    "english_text": "I seek the forgiveness of Allah the Almighty, besides Whom there is none worthy of worship, the Ever-Living, the Sustainer of all, and I repent to Him.",
+    "reference_ar": "سنن الترمذي - حديث رقم ٣٥٧٧",
+    "reference_en": "Jami` at-Tirmidhi 3577",
+    "source_url": "https://sunnah.com/tirmidhi:3577",
+    "occasion_tag": "ashura"
+  },
+  {
+    "id": "dua:eid:1",
+    "category": "eid",
+    "arabic_text": "تَقَبَّلَ اللَّهُ مِنَّا وَمِنْكُمْ صَالِحَ الأَعْمَالِ.",
+    "english_text": "May Allah accept good deeds from us and from you.",
+    "reference_ar": "فتح الباري لابن حجر - كتاب العيدين",
+    "reference_en": "Fath al-Bari (Sunnah Eid Greeting)",
+    "source_url": "https://sunnah.com/bukhari:952",
+    "occasion_tag": "eid"
+  },
+  {
+    "id": "dua:eid:2",
+    "category": "eid",
+    "arabic_text": "اللَّهُ أَكْبَرُ كَبِيرًا، وَالْحَمْدُ لِلَّهِ كَثِيرًا، وَسُبْحَانَ اللَّهِ بُكْرَةً وَأَصِيلًا.",
+    "english_text": "Allah is the Most Great, and all praise is due to Allah in abundance, and glory be to Allah morning and evening.",
+    "reference_ar": "صحيح مسلم - حديث رقم ٦٠١",
+    "reference_en": "Sahih Muslim 601",
+    "source_url": "https://sunnah.com/muslim:601",
+    "occasion_tag": "eid"
+  },
+  {
+    "id": "dua:white_days:1",
+    "category": "white_days",
+    "arabic_text": "اللَّهُمَّ لَكَ صُمْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ.",
+    "english_text": "O Allah, for You I have fasted and upon Your provision I have broken my fast.",
+    "reference_ar": "سنن أبي داود - حديث رقم ٢٣٥٨",
+    "reference_en": "Sunan Abi Dawud 2358",
+    "source_url": "https://sunnah.com/abudawud:2358",
+    "occasion_tag": "white_days"
+  },
+  {
+    "id": "dua:white_days:2",
+    "category": "white_days",
+    "arabic_text": "اللَّهُمَّ إِنِّي أَسْأَلُكَ بِرَحْمَتِكَ الَّتِي وَسِعَتْ كُلَّ شَيْءٍ أَنْ تَغْفِرَ لِي.",
+    "english_text": "O Allah, indeed I ask You by Your mercy which encompasses all things, that You forgive me.",
+    "reference_ar": "سنن ابن ماجه - حديث رقم ١٧٥٣",
+    "reference_en": "Sunan Ibn Majah 1753",
+    "source_url": "https://sunnah.com/ibnmajah:1753",
+    "occasion_tag": "white_days"
+  }
+]

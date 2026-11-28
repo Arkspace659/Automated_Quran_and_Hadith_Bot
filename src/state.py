@@ -9,12 +9,17 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from src.models import ContentConfig, PostContent
+
 
 class PublishState(BaseModel):
     published_ids: list[str] = Field(default_factory=list)
-    last_type: Literal["quran", "hadith"] | None = None
+    last_type: Literal["quran", "hadith", "dua", "calendar"] | None = None
     last_theme_index: int = -1
     last_published_at: str | None = None
+    last_quran_was_video: bool = False
+    last_hadith_was_video: bool = False
+    last_dua_was_video: bool = False
 
 
 def load_state(path: str | Path) -> PublishState:
@@ -35,31 +40,95 @@ def save_state(path: str | Path, state: PublishState) -> None:
         json.dump(state.model_dump(), f, indent=2, ensure_ascii=False)
 
 
+_DIVERSIFIED_NEXT: dict[str, Literal["quran", "hadith", "dua"]] = {
+    "quran": "hadith",
+    "hadith": "dua",
+    "dua": "quran",
+    "calendar": "quran",
+}
+
+
 def choose_next_content_type(
-    mode: Literal["alternate", "quran_only", "hadith_only"],
+    mode: Literal["alternate", "diversified", "quran_only", "hadith_only", "dua_only", "calendar_only"],
     state: PublishState,
-) -> Literal["quran", "hadith"]:
-    """Determine whether the next post should be a Quran Ayah or a Hadith."""
+    calendar_due: bool = False,
+) -> Literal["quran", "hadith", "dua", "calendar"]:
+    """Determine whether the next post should be a Quran Ayah, Hadith, Dua, or Calendar."""
     if mode == "quran_only":
         return "quran"
     if mode == "hadith_only":
         return "hadith"
+    if mode == "dua_only":
+        return "dua"
+    if mode == "calendar_only":
+        return "calendar"
+    if mode == "diversified":
+        if calendar_due:
+            return "calendar"
+        return _DIVERSIFIED_NEXT.get(state.last_type or "", "quran")
     return "hadith" if state.last_type == "quran" else "quran"
+
+
+def should_use_quran_video(
+    quran_video_mode: Literal["alternate", "always", "never"],
+    state: PublishState,
+    post: PostContent,
+) -> bool:
+    """Determine whether a Quran post should be published as an MP4 recitation video."""
+    if post.content_type != "quran" or not post.audio_url or quran_video_mode == "never":
+        return False
+    if quran_video_mode == "always":
+        return True
+    return not state.last_quran_was_video
+
+
+def should_use_video(
+    config_content: ContentConfig,
+    state: PublishState,
+    post: PostContent,
+) -> bool:
+    """Determine whether a post (quran, hadith, or dua) should be published as an MP4 video."""
+    if post.content_type == "calendar":
+        return False
+    if post.content_type == "quran":
+        return should_use_quran_video(config_content.quran_video_mode, state, post)
+    if post.content_type == "hadith":
+        mode = config_content.hadith_video_mode
+        if mode == "never":
+            return False
+        if mode == "always":
+            return True
+        return not state.last_hadith_was_video
+    if post.content_type == "dua":
+        mode = config_content.dua_video_mode
+        if mode == "never":
+            return False
+        if mode == "always":
+            return True
+        return not state.last_dua_was_video
+    return False
 
 
 def record_publication(
     state: PublishState,
     content_id: str,
-    content_type: Literal["quran", "hadith"],
+    content_type: Literal["quran", "hadith", "dua", "calendar"],
     theme_index: int,
+    is_video: bool = False,
 ) -> PublishState:
     """Return an updated PublishState recording the newly published item."""
     updated_ids = list(state.published_ids)
     if content_id not in updated_ids:
         updated_ids.append(content_id)
+    last_quran_was_video = is_video if content_type == "quran" else state.last_quran_was_video
+    last_hadith_was_video = is_video if content_type == "hadith" else state.last_hadith_was_video
+    last_dua_was_video = is_video if content_type == "dua" else state.last_dua_was_video
     return PublishState(
         published_ids=updated_ids,
         last_type=content_type,
         last_theme_index=theme_index,
         last_published_at=datetime.now(timezone.utc).isoformat(),
+        last_quran_was_video=last_quran_was_video,
+        last_hadith_was_video=last_hadith_was_video,
+        last_dua_was_video=last_dua_was_video,
     )

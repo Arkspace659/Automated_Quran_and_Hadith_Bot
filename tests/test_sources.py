@@ -6,10 +6,15 @@ import responses
 
 from src.sources.hadith_client import (
     fetch_random_hadith,
+    fetch_specific_hadith,
     load_fallback_content,
     parse_sunnah_reference,
 )
-from src.sources.quran_client import fetch_random_ayah, to_arabic_numerals
+from src.sources.quran_client import (
+    fetch_random_ayah,
+    fetch_specific_ayah,
+    to_arabic_numerals,
+)
 
 
 def test_to_arabic_numerals():
@@ -30,6 +35,49 @@ def test_parse_sunnah_reference():
 
 @responses.activate
 def test_fetch_random_ayah_success(monkeypatch):
+    monkeypatch.setattr("src.sources.quran_client.random.randint", lambda a, b: 262)
+    responses.add(
+        responses.GET,
+        "https://api.alquran.cloud/v1/ayah/262/editions/quran-uthmani,en.sahih,ar.minshawi",
+        json={
+            "code": 200,
+            "data": [
+                {
+                    "text": "ٱللَّهُ لَآ إِلَـٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ",
+                    "numberInSurah": 255,
+                    "surah": {
+                        "number": 2,
+                        "name": "سُورَةُ البَقَرَةِ",
+                        "englishName": "Al-Baqara",
+                    },
+                },
+                {
+                    "text": "Allah - there is no deity except Him, the Ever-Living, the Sustainer of [all] existence.",
+                    "numberInSurah": 255,
+                    "surah": {"number": 2, "englishName": "Al-Baqara"},
+                },
+                {
+                    "audio": "https://cdn.islamic.network/quran/audio/128/ar.minshawi/262.mp3",
+                    "numberInSurah": 255,
+                    "surah": {"number": 2, "englishName": "Al-Baqara"},
+                },
+            ],
+        },
+        status=200,
+    )
+
+    post = fetch_random_ayah(exclude_ids=set(), max_retries=1)
+    assert post is not None
+    assert post.id == "quran:2:255"
+    assert post.content_type == "quran"
+    assert "سُورَةُ البَقَرَةِ" in post.reference_ar
+    assert "Al-Baqara (2:255)" in post.reference_en
+    assert post.source_url == "https://quran.com/2/255?translations=20"
+    assert post.audio_url == "https://cdn.islamic.network/quran/audio/128/ar.minshawi/262.mp3"
+
+
+@responses.activate
+def test_fetch_random_ayah_two_editions_backward_compat(monkeypatch):
     monkeypatch.setattr("src.sources.quran_client.random.randint", lambda a, b: 262)
     responses.add(
         responses.GET,
@@ -56,13 +104,50 @@ def test_fetch_random_ayah_success(monkeypatch):
         status=200,
     )
 
-    post = fetch_random_ayah(exclude_ids=set(), max_retries=1)
+    post = fetch_random_ayah(exclude_ids=set(), max_retries=1, include_audio=False)
     assert post is not None
     assert post.id == "quran:2:255"
+    assert post.audio_url == ""
+
+
+@responses.activate
+def test_fetch_specific_ayah_success():
+    responses.add(
+        responses.GET,
+        "https://api.alquran.cloud/v1/ayah/18:10/editions/quran-uthmani,en.asad,ar.minshawi",
+        json={
+            "code": 200,
+            "data": [
+                {
+                    "text": "رَبَّنَآ ءَاتِنَا مِن لَّدُنكَ رَحْمَةً",
+                    "numberInSurah": 10,
+                    "surah": {
+                        "number": 18,
+                        "name": "سُورَةُ الكَهْفِ",
+                        "englishName": "Al-Kahf",
+                    },
+                },
+                {
+                    "text": "O our Sustainer! Bestow on us grace from Thyself.",
+                    "numberInSurah": 10,
+                    "surah": {"number": 18, "englishName": "Al-Kahf"},
+                },
+                {
+                    "audio": "https://cdn.islamic.network/quran/audio/128/ar.minshawi/2150.mp3",
+                    "numberInSurah": 10,
+                    "surah": {"number": 18, "englishName": "Al-Kahf"},
+                },
+            ],
+        },
+        status=200,
+    )
+
+    post = fetch_specific_ayah(18, 10, translation_edition="en.asad")
+    assert post is not None
+    assert post.id == "quran:18:10"
     assert post.content_type == "quran"
-    assert "سُورَةُ البَقَرَةِ" in post.reference_ar
-    assert "Al-Baqara (2:255)" in post.reference_en
-    assert post.source_url == "https://quran.com/2/255?translations=20"
+    assert "Al-Kahf (18:10)" in post.reference_en
+    assert post.audio_url == "https://cdn.islamic.network/quran/audio/128/ar.minshawi/2150.mp3"
 
 
 @responses.activate
@@ -70,7 +155,7 @@ def test_fetch_random_ayah_rejects_mismatch(monkeypatch):
     monkeypatch.setattr("src.sources.quran_client.random.randint", lambda a, b: 262)
     responses.add(
         responses.GET,
-        "https://api.alquran.cloud/v1/ayah/262/editions/quran-uthmani,en.sahih",
+        "https://api.alquran.cloud/v1/ayah/262/editions/quran-uthmani,en.sahih,ar.minshawi",
         json={
             "code": 200,
             "data": [
@@ -345,3 +430,137 @@ def test_load_fallback_content():
     hadith_post = load_fallback_content("data/fallback_content.json", "hadith")
     assert quran_post is not None and quran_post.content_type == "quran"
     assert hadith_post is not None and hadith_post.content_type == "hadith"
+
+
+@responses.activate
+def test_fetch_random_hadith_nawawi40(monkeypatch):
+    monkeypatch.setattr("src.sources.hadith_client.random.choice", lambda seq: "nawawi40")
+    monkeypatch.setattr("src.sources.hadith_client.random.randint", lambda a, b: 1)
+
+    responses.add(
+        responses.GET,
+        "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-nawawi/1.json",
+        json={
+            "hadiths": [
+                {
+                    "hadithnumber": 1,
+                    "arabicnumber": 1,
+                    "text": "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ",
+                    "reference": {"book": 1, "hadith": 1},
+                }
+            ]
+        },
+        status=200,
+    )
+    responses.add(
+        responses.GET,
+        "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-nawawi/1.json",
+        json={
+            "hadiths": [
+                {
+                    "hadithnumber": 1,
+                    "arabicnumber": 1,
+                    "text": "Actions are but by intentions.",
+                    "reference": {"book": 1, "hadith": 1},
+                }
+            ]
+        },
+        status=200,
+    )
+
+    post = fetch_random_hadith(
+        collections=["nawawi40"], exclude_ids=set(), max_retries=1, index_path=None
+    )
+    assert post is not None
+    assert post.id == "hadith:nawawi40:1"
+    assert post.reference_ar == "الأربعون النووية - حديث رقم ١"
+    assert post.reference_en == "40 Hadith Nawawi 1"
+    assert post.source_url == "https://sunnah.com/nawawi40:1"
+
+
+@responses.activate
+def test_fetch_random_hadith_riyadussalihin(monkeypatch):
+    monkeypatch.setattr("src.sources.hadith_client.random.choice", lambda seq: "riyadussalihin")
+    monkeypatch.setattr("src.sources.hadith_client.random.randint", lambda a, b: 1)
+
+    responses.add(
+        responses.GET,
+        "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-riyadussalihin/1.json",
+        json={
+            "hadiths": [
+                {
+                    "hadithnumber": 1,
+                    "arabicnumber": 1,
+                    "text": "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ",
+                    "reference": {"book": 1, "hadith": 1},
+                }
+            ]
+        },
+        status=200,
+    )
+    responses.add(
+        responses.GET,
+        "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-riyadussalihin/1.json",
+        json={
+            "hadiths": [
+                {
+                    "hadithnumber": 1,
+                    "arabicnumber": 1,
+                    "text": "The deeds are considered by the intentions.",
+                    "reference": {"book": 1, "hadith": 1},
+                }
+            ]
+        },
+        status=200,
+    )
+
+    post = fetch_random_hadith(
+        collections=["riyadussalihin"], exclude_ids=set(), max_retries=1, index_path=None
+    )
+    assert post is not None
+    assert post.id == "hadith:riyadussalihin:1"
+    assert post.reference_ar == "رياض الصالحين - حديث رقم ١"
+    assert post.reference_en == "Riyad as-Salihin 1"
+    assert post.source_url == "https://sunnah.com/riyadussalihin:1"
+
+
+@responses.activate
+def test_fetch_specific_hadith_success():
+    responses.add(
+        responses.GET,
+        "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-bukhari/858.json",
+        json={
+            "hadiths": [
+                {
+                    "hadithnumber": 858,
+                    "arabicnumber": 858,
+                    "text": "لَا يَقْعُدْ أَحَدُكُمْ يَوْمَ الْجُمُعَةِ",
+                    "reference": {"book": 11, "hadith": 1},
+                }
+            ]
+        },
+        status=200,
+    )
+    responses.add(
+        responses.GET,
+        "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-bukhari/858.json",
+        json={
+            "hadiths": [
+                {
+                    "hadithnumber": 858,
+                    "arabicnumber": 858,
+                    "text": "The Prophet (ﷺ) said about Jumu'ah prayer.",
+                    "reference": {"book": 11, "hadith": 1},
+                }
+            ]
+        },
+        status=200,
+    )
+
+    post = fetch_specific_hadith("bukhari", 858)
+    assert post is not None
+    assert post.id == "hadith:bukhari:858"
+    assert post.content_type == "hadith"
+    assert post.reference_ar == "صحيح البخاري - حديث رقم ٨٥٨"
+    assert post.reference_en == "Sahih al-Bukhari 858"
+    assert post.source_url == "https://sunnah.com/bukhari:858"
