@@ -11,6 +11,12 @@
 
 *Bilingual (Arabic + English) Islamic cards, Al-Minshawi Quran recitation videos, Makkah-style Gemini TTS Hadith & Dua videos, and Moroccan Hijri Calendar alerts — unified in a serene 5-theme glassmorphic aesthetic.*
 
+<br/>
+
+<img src="docs/showcase_3d.gif" alt="Daily Guidance — Three.js 3D Islamic Showcase" width="760" />
+
+<br/>
+
 [Interactive Three.js 3D Islamic Showcase](docs/index.html) • [Configuration](config.yaml) • [Quick Start](#setup)
 
 </div>
