@@ -42,6 +42,8 @@ class ContentConfig(BaseModel):
     quran_video_mode: Literal["alternate", "always", "never"] = "alternate"
     hadith_video_mode: Literal["alternate", "always", "never"] = "alternate"
     dua_video_mode: Literal["alternate", "always", "never"] = "alternate"
+    misconception_video_mode: Literal["alternate", "always", "never"] = "alternate"
+    video_fps: int = 60
     tts_model: str = "gemini-3.8-flash-tts"
     tts_voice: str = "Charon"
     tts_style: str = (
@@ -51,7 +53,9 @@ class ContentConfig(BaseModel):
         "i'rab endings, gentle chest warmth, measured pauses at punctuation, and "
         "calm, natural pacing without theatrical exaggeration."
     )
-    hadith_collections: list[Literal["bukhari", "muslim", "nawawi40", "riyadussalihin"]] = Field(
+    hadith_collections: list[
+        Literal["bukhari", "muslim", "tirmidhi", "abudawud", "nawawi40", "riyadussalihin"]
+    ] = Field(
         default_factory=lambda: ["bukhari", "muslim"]
     )
     quran_translation: str = "en.sahih"

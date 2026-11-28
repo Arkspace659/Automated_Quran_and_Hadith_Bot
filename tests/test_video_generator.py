@@ -19,6 +19,9 @@ from src.sources.tts_client import (
 )
 from src.video_generator import (
     DEFAULT_DURATION_FALLBACK,
+    _compute_frame_durations,
+    _detect_speech_bounds,
+    _write_concat_file,
     build_filter_complex,
     download_audio,
     find_ffmpeg,
@@ -139,15 +142,16 @@ def test_generate_quran_video_signature():
     assert sig.parameters["branding"].default == "Daily Guidance • هداية يومية"
     assert sig.parameters["width"].default == 1080
     assert sig.parameters["height"].default == 1350
-    assert sig.parameters["fps"].default == 24
+    assert sig.parameters["fps"].default == 60
     assert sig.parameters["image_path"].default is None
 
 
 def test_build_filter_complex_progress_bar_only():
-    fc = build_filter_complex(duration=8.0, width=1080, height=1350, fps=24)
+    fc = build_filter_complex(duration=8.0, width=1080, height=1350)
     assert "zoompan" not in fc
     assert "showwaves" not in fc
-    assert "color=c=#e5c158@0.95:s=1080x6:r=24" in fc
+    assert "[0:v]fps=60,format=yuv420p[bg];" in fc
+    assert "color=c=#e5c158@0.95:s=1080x6:r=60" in fc
     assert "overlay=x='min(0,-W+(t/8.000)*W)':y=H-6:shortest=1[vout]" in fc
 
 
@@ -178,7 +182,12 @@ def test_generate_quran_video_command_and_cleanup(tmp_path):
             frames.append(f)
         return frames
 
+    render_cmds: list[list[str]] = []
+
     def fake_run(cmd, **kwargs):
+        if "-af" in cmd and "silencedetect" in cmd[cmd.index("-af") + 1]:
+            return MagicMock(returncode=0, stdout="", stderr="")
+        render_cmds.append(cmd)
         concat_idx = cmd.index("-i") + 1
         concat_contents.append(Path(cmd[concat_idx]).read_text(encoding="utf-8"))
         return MagicMock(returncode=0, stdout="", stderr="")
@@ -192,20 +201,23 @@ def test_generate_quran_video_command_and_cleanup(tmp_path):
             side_effect=fake_frames,
             create=True,
         ),
-        patch("src.video_generator.subprocess.run", side_effect=fake_run) as mock_run,
+        patch("src.video_generator.subprocess.run", side_effect=fake_run),
     ):
         result = generate_quran_video(post=post, output_path=out_mp4)
 
     assert result == out_mp4
     assert len(created_tmp_dirs) == 1
     assert not created_tmp_dirs[0].exists()
+    assert len(render_cmds) == 1
 
-    cmd = mock_run.call_args.args[0]
+    cmd = render_cmds[0]
     assert cmd[0] == "ffmpeg-bin"
     assert "-f" in cmd and cmd[cmd.index("-f") + 1] == "concat"
     assert "-safe" in cmd and cmd[cmd.index("-safe") + 1] == "0"
-    assert "-r" in cmd and cmd[cmd.index("-r") + 1] == "24"
+    assert "-r" in cmd and cmd[cmd.index("-r") + 1] == "60"
     assert "-c:v" in cmd and cmd[cmd.index("-c:v") + 1] == "libx264"
+    assert "-preset" in cmd and cmd[cmd.index("-preset") + 1] == "ultrafast"
+    assert "-crf" in cmd and cmd[cmd.index("-crf") + 1] == "23"
     assert "-pix_fmt" in cmd and cmd[cmd.index("-pix_fmt") + 1] == "yuv420p"
     assert "-c:a" in cmd and cmd[cmd.index("-c:a") + 1] == "aac"
     assert "-b:a" in cmd and cmd[cmd.index("-b:a") + 1] == "192k"
@@ -214,6 +226,8 @@ def test_generate_quran_video_command_and_cleanup(tmp_path):
     fc_val = cmd[cmd.index("-filter_complex") + 1]
     assert "zoompan" not in fc_val
     assert "showwaves" not in fc_val
+    assert "fps=60" in fc_val
+    assert "r=60" in fc_val
     assert "overlay=" in fc_val
     assert str(out_mp4) == cmd[-1]
 
@@ -363,6 +377,7 @@ def _sample_dua_post() -> PostContent:
 
 def test_synthesize_arabic_audio_uses_gemini_tts_and_wraps_pcm_as_wav(tmp_path, monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setenv("TTS_CACHE_DIR", "off")
     dest = tmp_path / "nested" / "tts.wav"
 
     fake_inline = MagicMock(data=b"\x01\x00\x02\x00", mime_type="audio/L16;rate=24000")
@@ -395,6 +410,7 @@ def test_synthesize_arabic_audio_uses_gemini_tts_and_wraps_pcm_as_wav(tmp_path, 
 
 def test_synthesize_arabic_audio_allows_custom_style_and_voice(tmp_path, monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setenv("TTS_CACHE_DIR", "off")
     dest = tmp_path / "custom.wav"
 
     fake_inline = MagicMock(data=b"RIFF\x00\x00\x00\x00WAVE", mime_type="audio/wav")
@@ -423,15 +439,62 @@ def test_synthesize_arabic_audio_allows_custom_style_and_voice(tmp_path, monkeyp
 
 
 def test_synthesize_arabic_audio_requires_api_key(tmp_path, monkeypatch):
+    monkeypatch.setenv("TTS_CACHE_DIR", "off")
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_BACKUP_API_KEYS", raising=False)
     with pytest.raises(RuntimeError, match="GEMINI_API_KEY"):
         synthesize_arabic_audio("السَّلَامُ عَلَيْكُمْ", tmp_path / "no_key.wav")
+
+
+def test_synthesize_arabic_audio_falls_back_to_backup_key(tmp_path, monkeypatch):
+    monkeypatch.setenv("TTS_CACHE_DIR", "off")
+    monkeypatch.setenv("GEMINI_API_KEY", "exhausted-key")
+    monkeypatch.setenv("GEMINI_BACKUP_API_KEYS", "backup-key-1, backup-key-2")
+    dest = tmp_path / "backup.wav"
+
+    fake_inline = MagicMock(data=b"RIFF\x00\x00\x00\x00WAVE", mime_type="audio/wav")
+    fake_resp = MagicMock(candidates=[MagicMock(content=MagicMock(parts=[MagicMock(inline_data=fake_inline)]))])
+
+    client_1 = MagicMock()
+    client_1.models.generate_content.side_effect = RuntimeError("429 RESOURCE_EXHAUSTED")
+    client_2 = MagicMock()
+    client_2.models.generate_content.return_value = fake_resp
+
+    with patch("src.sources.tts_client.genai.Client", side_effect=[client_1, client_2]) as mock_cls:
+        out = synthesize_arabic_audio("بِسْمِ اللَّهِ", dest)
+
+    assert mock_cls.call_args_list[0].kwargs["api_key"] == "exhausted-key"
+    assert mock_cls.call_args_list[1].kwargs["api_key"] == "backup-key-1"
+    assert out == dest
+    assert dest.read_bytes().startswith(b"RIFF")
 
 
 def test_synthesize_arabic_audio_rejects_empty_text(tmp_path):
     with pytest.raises(ValueError, match="text"):
         synthesize_arabic_audio("   ", tmp_path / "empty.wav")
+
+
+def test_synthesize_arabic_audio_uses_and_populates_cache(tmp_path, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    cache_dir = tmp_path / "tts_cache"
+    out_1 = tmp_path / "first.wav"
+    out_2 = tmp_path / "second.wav"
+
+    pcm_payload = b"\x01\x00" * 30  # > 44 bytes after WAV header
+    fake_inline = MagicMock(data=pcm_payload, mime_type="audio/L16;rate=24000")
+    fake_resp = MagicMock(candidates=[MagicMock(content=MagicMock(parts=[MagicMock(inline_data=fake_inline)]))])
+    mock_client = MagicMock()
+    mock_client.models.generate_content.return_value = fake_resp
+
+    with patch("src.sources.tts_client.genai.Client", return_value=mock_client) as mock_cls:
+        synthesize_arabic_audio("سُبْحَانَ اللَّهِ", out_1, cache_dir=cache_dir)
+        synthesize_arabic_audio("سُبْحَانَ اللَّهِ", out_2, cache_dir=cache_dir)
+
+    # Only the first call should hit Gemini TTS; the second is served from cache.
+    assert mock_cls.call_count == 1
+    assert out_1.read_bytes() == out_2.read_bytes()
+    assert len(list(cache_dir.glob("*.wav"))) == 1
 
 
 def test_generate_content_video_signature():
@@ -451,7 +514,8 @@ def test_generate_content_video_signature():
         "tts_model",
         "tts_style",
     ]
-    assert sig.parameters["max_steps"].default == 24
+    assert sig.parameters["fps"].default == 60
+    assert sig.parameters["max_steps"].default == 64
     assert sig.parameters["theme"].default is None
     assert sig.parameters["tts_voice"].default == DEFAULT_ARABIC_VOICE
     assert sig.parameters["tts_model"].default == "gemini-3.8-flash-tts"
@@ -548,3 +612,174 @@ def test_generate_content_video_dua_uses_tts_fallback(tmp_path):
     mock_tts.assert_called_once()
     assert mock_tts.call_args.args[0] == post.arabic_text
     assert mock_tts.call_args.kwargs["voice"] == DEFAULT_ARABIC_VOICE
+
+
+def test_detect_speech_bounds_parses_leading_internal_and_trailing_silence(tmp_path):
+    audio = tmp_path / "speech.wav"
+    audio.write_bytes(b"wav")
+    stderr = "\n".join(
+        [
+            "[silencedetect @ 0x1] silence_start: 0",
+            "[silencedetect @ 0x1] silence_end: 0.45 | silence_duration: 0.45",
+            "[silencedetect @ 0x1] silence_start: 3.10",
+            "[silencedetect @ 0x1] silence_end: 3.65 | silence_duration: 0.55",
+            "[silencedetect @ 0x1] silence_start: 7.40",
+            "[silencedetect @ 0x1] silence_end: 8.00 | silence_duration: 0.60",
+        ]
+    )
+    proc = MagicMock(returncode=0, stdout="", stderr=stderr)
+    with patch("src.video_generator.subprocess.run", return_value=proc) as mock_run:
+        bounds = _detect_speech_bounds(audio, duration=8.0, ffmpeg_bin="ffmpeg-bin")
+
+    cmd = mock_run.call_args.args[0]
+    assert "silencedetect=noise=-30dB:d=0.12" in cmd
+    assert bounds["t_start"] == pytest.approx(0.45)
+    assert bounds["t_end"] == pytest.approx(7.40)
+    assert len(bounds["pauses"]) == 1
+    assert bounds["pauses"][0][0] == pytest.approx(3.10)
+    assert bounds["pauses"][0][1] == pytest.approx(3.65)
+
+
+def test_detect_speech_bounds_fallback_on_failure_or_no_silence(tmp_path):
+    audio = tmp_path / "speech.wav"
+    audio.write_bytes(b"wav")
+
+    with patch("src.video_generator.subprocess.run", side_effect=OSError("boom")):
+        bounds = _detect_speech_bounds(audio, duration=6.5, ffmpeg_bin="ffmpeg-bin")
+    assert bounds == {"t_start": 0.0, "t_end": 6.5, "pauses": []}
+
+    proc_fail = MagicMock(returncode=1, stdout="", stderr="error")
+    with patch("src.video_generator.subprocess.run", return_value=proc_fail):
+        bounds_fail = _detect_speech_bounds(audio, duration=6.5, ffmpeg_bin="ffmpeg-bin")
+    assert bounds_fail == {"t_start": 0.0, "t_end": 6.5, "pauses": []}
+
+    proc_clean = MagicMock(returncode=0, stdout="", stderr="no silence lines")
+    with patch("src.video_generator.subprocess.run", return_value=proc_clean):
+        bounds_clean = _detect_speech_bounds(audio, duration=6.5, ffmpeg_bin="ffmpeg-bin")
+    assert bounds_clean == {"t_start": 0.0, "t_end": 6.5, "pauses": []}
+
+
+def test_compute_frame_durations_respects_silence_and_weights_and_sums_to_total():
+    post = PostContent(
+        id="hadith:1",
+        content_type="hadith",
+        arabic_text="قُلْ خَيْرًا، أَوْ لِيَصْمُتْ.",
+        english_text="Speak good or remain silent.",
+        reference_ar="صحيح البخاري",
+        reference_en="Sahih al-Bukhari",
+    )
+    speech_bounds = {"t_start": 0.6, "t_end": 8.2, "pauses": []}
+    durations = _compute_frame_durations(
+        post=post,
+        num_frames=6,
+        duration=9.0,
+        speech_bounds=speech_bounds,
+    )
+
+    assert len(durations) == 6
+    assert sum(durations) == pytest.approx(9.0)
+    assert all(d >= 0.05 for d in durations)
+    # Frame 0 absorbs leading silence (0.6s) and final frame absorbs trailing silence (0.8s)
+    assert durations[0] > durations[1]
+    assert durations[-1] > durations[-2]
+    # Non-uniform due to punctuation/word weights
+    assert len({round(d, 4) for d in durations[1:-1]}) > 1
+
+
+def test_compute_frame_durations_aligns_misconception_qa_pause():
+    post = PostContent(
+        id="misconception:1",
+        content_type="misconception",
+        question_ar="هل يُكره الإسلام الناس؟",
+        question_en="Does Islam coerce people?",
+        arabic_text="لا إكراه في الدين قد تبين الرشد من الغي.",
+        english_text="There is no compulsion in religion.",
+        reference_ar="سورة البقرة",
+        reference_en="Quran 2:256",
+    )
+    # 4 question words + 9 answer words = 13 words; k_qa = round((4/13)*10) = 3
+    speech_bounds = {"t_start": 0.2, "t_end": 9.8, "pauses": [(2.8, 3.5)]}
+    durations = _compute_frame_durations(
+        post=post,
+        num_frames=10,
+        duration=10.0,
+        speech_bounds=speech_bounds,
+    )
+
+    assert len(durations) == 10
+    assert sum(durations) == pytest.approx(10.0)
+    # Q->A boundary is after frame index 2 (first 3 frames cover t_start..p_end = 3.5s)
+    assert sum(durations[:3]) == pytest.approx(3.5, abs=0.05)
+
+
+def test_compute_frame_durations_aligns_multiple_clauses_to_pauses():
+    post = PostContent(
+        id="hadith:multi:1",
+        content_type="hadith",
+        arabic_text="إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى، فمن كانت هجرته إلى الله.",
+        english_text="Actions are by intentions, each person gets what they intended, so whoever emigrates to Allah.",
+        reference_ar="صحيح البخاري",
+        reference_en="Sahih al-Bukhari",
+    )
+    # 3 clauses (3 + 5 + 5 = 13 words) across 13 frames; boundaries at k=3 and k=8
+    speech_bounds = {
+        "t_start": 0.2,
+        "t_end": 10.2,
+        "pauses": [(2.3, 2.9), (5.8, 6.4)],
+    }
+    durations = _compute_frame_durations(
+        post=post,
+        num_frames=13,
+        duration=10.5,
+        speech_bounds=speech_bounds,
+    )
+
+    assert len(durations) == 13
+    assert sum(durations) == pytest.approx(10.5)
+    assert all(d >= 0.05 for d in durations)
+    # Clause 1 ends at pause 1 end (2.9s), clause 2 ends at pause 2 end (6.4s)
+    assert sum(durations[:3]) == pytest.approx(2.9, abs=0.05)
+    assert sum(durations[:8]) == pytest.approx(6.4, abs=0.05)
+
+
+def test_write_concat_file_explicit_and_uniform_durations(tmp_path):
+    frames = [tmp_path / f"frame_{i:03d}.png" for i in range(3)]
+    for f in frames:
+        f.write_bytes(b"png")
+
+    explicit_concat = tmp_path / "explicit.txt"
+    _write_concat_file(
+        frames=frames,
+        duration=5.0,
+        concat_path=explicit_concat,
+        frame_durations=[1.25, 0.75, 2.5],
+    )
+    explicit_lines = explicit_concat.read_text(encoding="utf-8").splitlines()
+    dur_lines = [ln for ln in explicit_lines if ln.startswith("duration ")]
+    assert dur_lines == [
+        "duration 1.250000",
+        "duration 0.750000",
+        "duration 2.500000",
+    ]
+    file_lines = [ln for ln in explicit_lines if ln.startswith("file ")]
+    assert len(file_lines) == 4
+    assert file_lines[-1] == file_lines[-2]
+
+    uniform_concat = tmp_path / "uniform.txt"
+    _write_concat_file(frames=frames, duration=6.0, concat_path=uniform_concat)
+    uniform_durs = [
+        ln for ln in uniform_concat.read_text(encoding="utf-8").splitlines() if ln.startswith("duration ")
+    ]
+    assert uniform_durs == [
+        "duration 2.000000",
+        "duration 2.000000",
+        "duration 2.000000",
+    ]
+
+    with pytest.raises(ValueError, match="frame_durations length"):
+        _write_concat_file(
+            frames=frames,
+            duration=6.0,
+            concat_path=tmp_path / "bad.txt",
+            frame_durations=[1.0, 2.0],
+        )

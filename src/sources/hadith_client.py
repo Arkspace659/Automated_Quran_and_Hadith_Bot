@@ -17,7 +17,7 @@ from src.sources.quran_client import to_arabic_numerals
 HADITH_CDN_BASE = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions"
 DEFAULT_HADITH_INDEX_PATH = Path("data/valid_hadith_index.json")
 
-HadithCollection = Literal["bukhari", "muslim", "nawawi40", "riyadussalihin"]
+HadithCollection = Literal["bukhari", "muslim", "tirmidhi", "abudawud", "nawawi40", "riyadussalihin"]
 
 # Verified sequential `hadithnumber` ranges in fawazahmed0/hadith-api (and Sunnah.com).
 # Note: Sahih Muslim entries 1..344 belong to Book 0 (Introduction / Muqaddimah)
@@ -25,6 +25,8 @@ HadithCollection = Literal["bukhari", "muslim", "nawawi40", "riyadussalihin"]
 COLLECTION_RANGES: dict[str, tuple[int, int]] = {
     "bukhari": (1, 7563),
     "muslim": (345, 7563),
+    "tirmidhi": (1, 3956),
+    "abudawud": (1, 5274),
     "nawawi40": (1, 42),
     "riyadussalihin": (1, 1896),
 }
@@ -32,6 +34,8 @@ COLLECTION_RANGES: dict[str, tuple[int, int]] = {
 COLLECTION_META: dict[str, tuple[str, str]] = {
     "bukhari": ("صحيح البخاري", "Sahih al-Bukhari"),
     "muslim": ("صحيح مسلم", "Sahih Muslim"),
+    "tirmidhi": ("جامع الترمذي", "Jami' at-Tirmidhi"),
+    "abudawud": ("سنن أبي داود", "Sunan Abi Dawud"),
     "nawawi40": ("الأربعون النووية", "40 Hadith Nawawi"),
     "riyadussalihin": ("رياض الصالحين", "Riyad as-Salihin"),
 }
@@ -40,6 +44,8 @@ COLLECTION_META: dict[str, tuple[str, str]] = {
 COLLECTION_CDN_SLUGS: dict[str, str] = {
     "bukhari": "bukhari",
     "muslim": "muslim",
+    "tirmidhi": "tirmidhi",
+    "abudawud": "abudawud",
     "nawawi40": "nawawi",
     "riyadussalihin": "riyadussalihin",
 }
@@ -101,6 +107,29 @@ def parse_sunnah_reference(arabicnumber: object) -> tuple[int, str] | None:
 def _is_chain_stub(arabic_text: str, english_text: str) -> bool:
     """Return True if the entry is an isnad-only cross-reference without standalone text."""
     return bool(_STUB_EN_RE.search(english_text) or _STUB_AR_END_RE.search(arabic_text))
+
+
+_WEAK_GRADE_RE = re.compile(r"\b(daif|da'if|weak|mawdu|fabricated|munkar|batil)\b", re.IGNORECASE)
+_AUTHENTIC_GRADE_RE = re.compile(r"\b(sahih|hasan)\b", re.IGNORECASE)
+
+
+def _has_authentic_grade(collection: str, en_entry: dict) -> bool:
+    """Ensure Sunan collections (Tirmidhi, Abu Dawud) are graded Sahih/Hasan and not weak."""
+    if collection not in {"tirmidhi", "abudawud"}:
+        return True
+    grades = en_entry.get("grades")
+    if not isinstance(grades, list) or not grades:
+        return False
+    grade_texts = [
+        str(g.get("grade") or "")
+        for g in grades
+        if isinstance(g, dict) and g.get("grade")
+    ]
+    if not grade_texts:
+        return False
+    if any(_WEAK_GRADE_RE.search(text) for text in grade_texts):
+        return False
+    return any(_AUTHENTIC_GRADE_RE.search(text) for text in grade_texts)
 
 
 def _format_references(
@@ -235,6 +264,9 @@ def _validate_and_build_hadith_post(
         return None
 
     if _is_chain_stub(arabic_text, english_text):
+        return None
+
+    if not _has_authentic_grade(collection, en_entry):
         return None
 
     if len(arabic_text) > max_chars_ar or len(english_text) > max_chars_en:

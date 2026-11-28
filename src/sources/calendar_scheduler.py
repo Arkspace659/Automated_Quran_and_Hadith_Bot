@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone, tzinfo
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import requests
-from hijri_converter import Gregorian
+from hijridate import Gregorian
 
 from src.models import PostContent
 

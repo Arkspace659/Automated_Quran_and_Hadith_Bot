@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-    Registers a Windows Task Scheduler job to run the publisher locally every 1 hour (60 minutes).
+    Registers a Windows Task Scheduler job to run the publisher at 4 daily peak times (07:30, 13:15, 19:00, 21:30).
 #>
 param(
-    [int]$IntervalMinutes = 60,
+    [string[]]$DailyTimes = @("07:30", "13:15", "19:00", "21:30"),
     [string]$TaskName = "FacebookQuranHadithPublisher"
 )
 
@@ -21,10 +21,11 @@ $Action = New-ScheduledTaskAction `
     -Argument "-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$RunnerScript`"" `
     -WorkingDirectory $ProjectRoot
 
-$Trigger = New-ScheduledTaskTrigger `
-    -Once `
-    -At (Get-Date).AddMinutes(1) `
-    -RepetitionInterval (New-TimeSpan -Minutes $IntervalMinutes)
+$Triggers = @(
+    foreach ($time in $DailyTimes) {
+        New-ScheduledTaskTrigger -Daily -At $time
+    }
+)
 
 $Settings = New-ScheduledTaskSettingsSet `
     -StartWhenAvailable `
@@ -33,13 +34,14 @@ $Settings = New-ScheduledTaskSettingsSet `
     -MultipleInstances IgnoreNew `
     -ExecutionTimeLimit (New-TimeSpan -Minutes 15)
 
+$TimesLabel = $DailyTimes -join ", "
 Register-ScheduledTask `
     -TaskName $TaskName `
     -Action $Action `
-    -Trigger $Trigger `
+    -Trigger $Triggers `
     -Settings $Settings `
-    -Description "Publishes a verified Quran verse or Sahih Hadith to Facebook every $IntervalMinutes minute(s)." `
+    -Description "Publishes verified Islamic content to Facebook at daily peak times ($TimesLabel)." `
     -Force | Out-Null
 
-Write-Host "[OK] Scheduled task '$TaskName' registered (every $IntervalMinutes minute(s), StartWhenAvailable=True)."
+Write-Host "[OK] Scheduled task '$TaskName' registered (daily at $TimesLabel, StartWhenAvailable=True)."
 Get-ScheduledTask -TaskName $TaskName | Select-Object TaskName, State

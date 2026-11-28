@@ -17,7 +17,7 @@ def test_misconceptions_curated_json_schema_and_limits():
     with open(MISCONCEPTIONS_PATH, "r", encoding="utf-8") as f:
         entries = json.load(f)
 
-    assert len(entries) == 12
+    assert len(entries) >= 20
     required_keys = {
         "id",
         "question_ar",

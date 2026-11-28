@@ -155,14 +155,15 @@ def test_should_use_video_modes_and_calendar_guard():
 
     state = PublishState()
 
-    # Calendar and Misconception are never video regardless of modes
+    # Calendar is never video regardless of modes; misconception follows misconception_video_mode
     cfg_always = ContentConfig(
         quran_video_mode="always",
         hadith_video_mode="always",
         dua_video_mode="always",
+        misconception_video_mode="always",
     )
     assert should_use_video(cfg_always, state, calendar_post) is False
-    assert should_use_video(cfg_always, state, misconception_post) is False
+    assert should_use_video(cfg_always, state, misconception_post) is True
     assert should_use_video(cfg_always, state, quran_post) is True
     assert should_use_video(cfg_always, state, quran_no_audio) is False
     assert should_use_video(cfg_always, state, hadith_post) is True
@@ -172,10 +173,12 @@ def test_should_use_video_modes_and_calendar_guard():
         quran_video_mode="never",
         hadith_video_mode="never",
         dua_video_mode="never",
+        misconception_video_mode="never",
     )
     assert should_use_video(cfg_never, state, quran_post) is False
     assert should_use_video(cfg_never, state, hadith_post) is False
     assert should_use_video(cfg_never, state, dua_post) is False
+    assert should_use_video(cfg_never, state, misconception_post) is False
     assert should_use_video(cfg_never, state, calendar_post) is False
 
 
@@ -240,3 +243,14 @@ def test_should_use_video_independent_50_percent_alternation():
     assert should_use_video(cfg, state, quran_post) is True
     assert should_use_video(cfg, state, hadith_post) is True
     assert should_use_video(cfg, state, dua_post) is True
+
+
+def test_record_publication_caps_published_ids_history():
+    from src.state import MAX_PUBLISHED_HISTORY
+
+    state = PublishState(published_ids=[f"id:{i}" for i in range(MAX_PUBLISHED_HISTORY)])
+    updated = record_publication(state, "id:newest", "hadith", theme_index=0, is_video=False)
+
+    assert len(updated.published_ids) == MAX_PUBLISHED_HISTORY
+    assert updated.published_ids[0] == "id:1"
+    assert updated.published_ids[-1] == "id:newest"

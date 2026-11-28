@@ -651,3 +651,79 @@ def test_fetch_specific_hadith_success():
     assert post.reference_ar == "صحيح البخاري - حديث رقم ٨٥٨"
     assert post.reference_en == "Sahih al-Bukhari 858"
     assert post.source_url == "https://sunnah.com/bukhari:858"
+
+
+@responses.activate
+def test_fetch_specific_hadith_tirmidhi_accepts_sahih_and_rejects_daif():
+    responses.add(
+        responses.GET,
+        "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-tirmidhi/1.json",
+        json={
+            "hadiths": [
+                {
+                    "hadithnumber": 1,
+                    "arabicnumber": 1,
+                    "text": "لَا تُقْبَلُ صَلَاةٌ بِغَيْرِ طُهُورٍ",
+                    "reference": {"book": 1, "hadith": 1},
+                }
+            ]
+        },
+        status=200,
+    )
+    responses.add(
+        responses.GET,
+        "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-tirmidhi/1.json",
+        json={
+            "hadiths": [
+                {
+                    "hadithnumber": 1,
+                    "arabicnumber": 1,
+                    "text": "Prayer is not accepted without purification.",
+                    "reference": {"book": 1, "hadith": 1},
+                    "grades": [{"name": "Al-Albani", "grade": "Sahih"}],
+                }
+            ]
+        },
+        status=200,
+    )
+
+    post = fetch_specific_hadith("tirmidhi", 1)
+    assert post is not None
+    assert post.id == "hadith:tirmidhi:1"
+    assert post.reference_ar == "جامع الترمذي - حديث رقم ١"
+    assert post.reference_en == "Jami' at-Tirmidhi 1"
+    assert post.source_url == "https://sunnah.com/tirmidhi:1"
+
+    responses.add(
+        responses.GET,
+        "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-abudawud/999.json",
+        json={
+            "hadiths": [
+                {
+                    "hadithnumber": 999,
+                    "arabicnumber": 999,
+                    "text": "نص تجريبي",
+                    "reference": {"book": 2, "hadith": 1},
+                }
+            ]
+        },
+        status=200,
+    )
+    responses.add(
+        responses.GET,
+        "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-abudawud/999.json",
+        json={
+            "hadiths": [
+                {
+                    "hadithnumber": 999,
+                    "arabicnumber": 999,
+                    "text": "Weak narration test.",
+                    "reference": {"book": 2, "hadith": 1},
+                    "grades": [{"name": "Al-Albani", "grade": "Da'if"}],
+                }
+            ]
+        },
+        status=200,
+    )
+
+    assert fetch_specific_hadith("abudawud", 999) is None

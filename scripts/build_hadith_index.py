@@ -10,16 +10,17 @@ import requests
 from src.sources.hadith_client import (
     DEFAULT_HADITH_INDEX_PATH,
     HADITH_CDN_BASE,
+    _has_authentic_grade,
     _is_chain_stub,
     parse_sunnah_reference,
 )
 
 
 def build_index(output_path: Path = DEFAULT_HADITH_INDEX_PATH) -> dict[str, list[dict]]:
-    """Download full Bukhari & Muslim editions and index every verified, non-stub entry."""
+    """Download Bukhari, Muslim, Tirmidhi & Abu Dawud and index verified, authentic non-stub entries."""
     index: dict[str, list[dict]] = {}
 
-    for collection in ("bukhari", "muslim"):
+    for collection in ("bukhari", "muslim", "tirmidhi", "abudawud"):
         ar_resp = requests.get(f"{HADITH_CDN_BASE}/ara-{collection}.min.json", timeout=60)
         ar_resp.raise_for_status()
         en_resp = requests.get(f"{HADITH_CDN_BASE}/eng-{collection}.min.json", timeout=60)
@@ -52,6 +53,9 @@ def build_index(output_path: Path = DEFAULT_HADITH_INDEX_PATH) -> dict[str, list
                 continue
 
             if _is_chain_stub(ar_text, en_text):
+                continue
+
+            if not _has_authentic_grade(collection, en_entry):
                 continue
 
             entries.append(

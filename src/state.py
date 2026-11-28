@@ -11,6 +11,8 @@ from pydantic import BaseModel, Field
 
 from src.models import ContentConfig, PostContent
 
+MAX_PUBLISHED_HISTORY = 1000
+
 
 class PublishState(BaseModel):
     published_ids: list[str] = Field(default_factory=list)
@@ -20,6 +22,7 @@ class PublishState(BaseModel):
     last_quran_was_video: bool = False
     last_hadith_was_video: bool = False
     last_dua_was_video: bool = False
+    last_misconception_was_video: bool = False
 
 
 def load_state(path: str | Path) -> PublishState:
@@ -90,26 +93,25 @@ def should_use_video(
     state: PublishState,
     post: PostContent,
 ) -> bool:
-    """Determine whether a post (quran, hadith, or dua) should be published as an MP4 video."""
-    if post.content_type in ("calendar", "misconception"):
+    """Determine whether a post (quran, hadith, dua, or misconception) should be published as an MP4 video."""
+    if post.content_type == "calendar":
         return False
     if post.content_type == "quran":
         return should_use_quran_video(config_content.quran_video_mode, state, post)
-    if post.content_type == "hadith":
-        mode = config_content.hadith_video_mode
-        if mode == "never":
-            return False
-        if mode == "always":
-            return True
-        return not state.last_hadith_was_video
-    if post.content_type == "dua":
-        mode = config_content.dua_video_mode
-        if mode == "never":
-            return False
-        if mode == "always":
-            return True
-        return not state.last_dua_was_video
-    return False
+    video_modes = {
+        "hadith": (config_content.hadith_video_mode, state.last_hadith_was_video),
+        "dua": (config_content.dua_video_mode, state.last_dua_was_video),
+        "misconception": (config_content.misconception_video_mode, state.last_misconception_was_video),
+    }
+    entry = video_modes.get(post.content_type)
+    if entry is None:
+        return False
+    mode, last_was_video = entry
+    if mode == "never":
+        return False
+    if mode == "always":
+        return True
+    return not last_was_video
 
 
 def record_publication(
@@ -123,9 +125,14 @@ def record_publication(
     updated_ids = list(state.published_ids)
     if content_id not in updated_ids:
         updated_ids.append(content_id)
+    if len(updated_ids) > MAX_PUBLISHED_HISTORY:
+        updated_ids = updated_ids[-MAX_PUBLISHED_HISTORY:]
     last_quran_was_video = is_video if content_type == "quran" else state.last_quran_was_video
     last_hadith_was_video = is_video if content_type == "hadith" else state.last_hadith_was_video
     last_dua_was_video = is_video if content_type == "dua" else state.last_dua_was_video
+    last_misconception_was_video = (
+        is_video if content_type == "misconception" else state.last_misconception_was_video
+    )
     return PublishState(
         published_ids=updated_ids,
         last_type=content_type,
@@ -134,4 +141,5 @@ def record_publication(
         last_quran_was_video=last_quran_was_video,
         last_hadith_was_video=last_hadith_was_video,
         last_dua_was_video=last_dua_was_video,
+        last_misconception_was_video=last_misconception_was_video,
     )

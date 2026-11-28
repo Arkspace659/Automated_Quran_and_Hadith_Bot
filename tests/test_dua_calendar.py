@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from hijri_converter import Hijri
+from hijridate import Hijri
 
 from src.sources.calendar_scheduler import (
     OCCASION_HADITHS,

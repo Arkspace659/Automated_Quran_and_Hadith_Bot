@@ -6,18 +6,22 @@ content:
   mode: diversified
   # Quran recitation video mode: alternate (50% MP4 / 50% PNG), always, never
   quran_video_mode: alternate
-  # Hadith & Dua TTS video modes: alternate (50% MP4 / 50% PNG), always, never
+  # Hadith, Dua & Misconception TTS video modes: alternate (50% MP4 / 50% PNG), always, never
   hadith_video_mode: alternate
   dua_video_mode: alternate
+  misconception_video_mode: alternate
+  video_fps: 60
   # Gemini TTS settings for Hadith & Dua recitation videos
   # Recommended warm male voices: Charon (calm baritone scholar), Orus (grounded), Umbriel (warm)
   tts_model: "gemini-3.8-flash-tts"
   tts_voice: "Charon"
   tts_style: "Warm, resonant male Makkah (Masjid al-Haram) Hadith and Dua reciter voice. Dignified, unhurried, and deeply reverent Classical Arabic (Fusha) delivery with Hijazi Haramain spiritual gravitas, crisp makharij, full tashkeel and i'rab endings, gentle chest warmth, measured pauses at punctuation, and calm, natural pacing without theatrical exaggeration."
-  # Trusted Hadith collections to sample from: bukhari, muslim, nawawi40, riyadussalihin
+  # Trusted Hadith collections to sample from: bukhari, muslim, tirmidhi, abudawud, nawawi40, riyadussalihin
   hadith_collections:
     - bukhari
     - muslim
+    - tirmidhi
+    - abudawud
   # Quran translation edition (e.g., en.sahih, en.pickthall, en.yusufali)
   quran_translation: "en.sahih"
   # Quran audio reciter edition (e.g., ar.minshawi, ar.alafasy, ar.husary)

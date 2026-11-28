@@ -14,6 +14,7 @@ ALQURAN_API_URL = "https://api.alquran.cloud/v1/ayah/{ayah_ref}/editions/{editio
 QURAN_COM_TAFSIR_URL = "https://api.quran.com/api/v4/tafsirs/169/by_ayah/{surah}:{ayah}"
 MAX_TAFSIR_EN_CHARS = 550
 
+_HTTP_SESSION = requests.Session()
 _ARABIC_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 
 
@@ -52,7 +53,7 @@ def fetch_tafsir_en(surah: int, ayah: int, timeout: int = 10) -> str:
     """Fetch English Tafsir Ibn Kathir from Quran.com v4 API; return '' on any error."""
     url = QURAN_COM_TAFSIR_URL.format(surah=surah, ayah=ayah)
     try:
-        resp = requests.get(url, timeout=timeout)
+        resp = _HTTP_SESSION.get(url, timeout=timeout)
         resp.raise_for_status()
         payload = resp.json()
         raw_text = (payload.get("tafsir") or {}).get("text") or ""
@@ -151,7 +152,7 @@ def fetch_random_ayah(
         ayah_num = random.randint(1, TOTAL_QURAN_AYAHS)
         url = ALQURAN_API_URL.format(ayah_ref=ayah_num, editions=editions_param)
         try:
-            resp = requests.get(url, timeout=timeout)
+            resp = _HTTP_SESSION.get(url, timeout=timeout)
             resp.raise_for_status()
             payload = resp.json()
         except requests.RequestException:
@@ -188,7 +189,7 @@ def fetch_specific_ayah(
     )
     url = ALQURAN_API_URL.format(ayah_ref=f"{surah}:{ayah}", editions=editions_param)
     try:
-        resp = requests.get(url, timeout=timeout)
+        resp = _HTTP_SESSION.get(url, timeout=timeout)
         resp.raise_for_status()
         payload = resp.json()
     except requests.RequestException:

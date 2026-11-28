@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+import inspect
 import struct
 
 import pytest
 
 from src.image_generator import (
     THEMES,
+    VIDEO_TEMPLATE_PATH,
     generate_post_image,
     generate_video_highlight_frames,
     render_card_html,
+    render_video_card_html,
     select_nature_mood,
     select_theme,
 )
@@ -201,6 +204,11 @@ def test_select_nature_mood_matches_keywords_and_defaults():
     assert select_nature_mood(_post("Indeed, Allah is with the patient.")) == "night_stars"
 
 
+def test_generate_video_highlight_frames_default_max_steps():
+    sig = inspect.signature(generate_video_highlight_frames)
+    assert sig.parameters["max_steps"].default == 64
+
+
 def test_generate_video_highlight_frames_produces_valid_pngs(tmp_path):
     post = PostContent(
         id="quran:94:5",
@@ -226,3 +234,122 @@ def test_generate_video_highlight_frames_produces_valid_pngs(tmp_path):
 
     # Progressive word highlighting should change the rendered pixels between first and last frame
     assert frames[0].read_bytes() != frames[-1].read_bytes()
+
+
+def test_render_video_card_html_wraps_misconception_question_and_answer_words():
+    post = _misconception_post()
+    rendered = render_video_card_html(
+        post=post,
+        mood="night_stars",
+        branding="Daily Guidance • هداية يومية",
+    )
+
+    assert 'class="question-box"' in rendered
+    assert 'class="q-ar-word"' in rendered
+    assert 'class="q-en-word"' in rendered
+    assert 'class="ar-word"' in rendered
+    assert 'class="en-word"' in rendered
+
+
+def test_misconception_video_highlights_question_before_answer(tmp_path):
+    from src.browser_pool import get_browser
+
+    post = _misconception_post()
+    rendered = render_video_card_html(
+        post=post,
+        mood="night_stars",
+        branding="Daily Guidance • هداية يومية",
+    )
+
+    html_file = VIDEO_TEMPLATE_PATH.parent / "_test_misconception_highlight.html"
+    try:
+        html_file.write_text(rendered, encoding="utf-8")
+        browser = get_browser()
+        page = browser.new_page(viewport={"width": 1080, "height": 1350}, device_scale_factor=1)
+        try:
+            page.goto(html_file.as_uri(), wait_until="load")
+
+            counts = page.evaluate(
+                """() => ({
+                    qAr: document.querySelectorAll('.q-ar-word').length,
+                    aAr: document.querySelectorAll('.ar-word').length,
+                    qEn: document.querySelectorAll('.q-en-word').length,
+                    aEn: document.querySelectorAll('.en-word').length,
+                })"""
+            )
+            assert counts["qAr"] == len(post.question_ar.split())
+            assert counts["aAr"] == len(post.arabic_text.split())
+            assert counts["qEn"] == len(post.question_en.split())
+            assert counts["aEn"] == len(post.english_text.split())
+
+            # At mid-fraction where question words are covered, question is highlighted
+            # while the answer is not yet fully highlighted.
+            q_frac = max(
+                counts["qAr"] / (counts["qAr"] + counts["aAr"]),
+                counts["qEn"] / (counts["qEn"] + counts["aEn"]),
+            )
+            page.evaluate(f"window.setHighlightProgress({q_frac:.6f})")
+            mid_state = page.evaluate(
+                """() => ({
+                    qArActive: document.querySelectorAll('.q-ar-word.active').length,
+                    aArActive: document.querySelectorAll('.ar-word.active').length,
+                    qEnActive: document.querySelectorAll('.q-en-word.active').length,
+                    aEnActive: document.querySelectorAll('.en-word.active').length,
+                })"""
+            )
+            assert mid_state["qArActive"] == counts["qAr"]
+            assert mid_state["qEnActive"] == counts["qEn"]
+            assert mid_state["aArActive"] < counts["aAr"]
+            assert mid_state["aEnActive"] < counts["aEn"]
+
+            # At 1.0, both question and answer are fully highlighted.
+            page.evaluate("window.setHighlightProgress(1.0)")
+            end_state = page.evaluate(
+                """() => ({
+                    qArActive: document.querySelectorAll('.q-ar-word.active').length,
+                    aArActive: document.querySelectorAll('.ar-word.active').length,
+                    qEnActive: document.querySelectorAll('.q-en-word.active').length,
+                    aEnActive: document.querySelectorAll('.en-word.active').length,
+                })"""
+            )
+            assert end_state["qArActive"] == counts["qAr"]
+            assert end_state["aArActive"] == counts["aAr"]
+            assert end_state["qEnActive"] == counts["qEn"]
+            assert end_state["aEnActive"] == counts["aEn"]
+        finally:
+            page.close()
+    finally:
+        html_file.unlink(missing_ok=True)
+
+    frames = generate_video_highlight_frames(
+        post=post,
+        output_dir=tmp_path / "misconception_frames",
+        max_steps=6,
+    )
+    assert len(frames) == 6
+    assert frames[0].read_bytes() != frames[2].read_bytes()
+    assert frames[2].read_bytes() != frames[-1].read_bytes()
+
+
+def test_generate_video_highlight_frames_supports_jpeg_format(tmp_path):
+    post = PostContent(
+        id="quran:94:5",
+        content_type="quran",
+        arabic_text="فَإِنَّ مَعَ الْعُسْرِ يُسْرًا",
+        english_text="For indeed, with hardship will be ease.",
+        reference_ar="سورة الشرح - آية ٥",
+        reference_en="Surah Ash-Sharh 94:5",
+    )
+
+    frames = generate_video_highlight_frames(
+        post=post,
+        output_dir=tmp_path / "jpeg_frames",
+        max_steps=3,
+        image_format="jpeg",
+    )
+
+    assert len(frames) == 3
+    for idx, frame in enumerate(frames):
+        assert frame.name == f"frame_{idx:03d}.jpg"
+        assert frame.exists()
+        assert frame.read_bytes().startswith(b"\xff\xd8\xff")

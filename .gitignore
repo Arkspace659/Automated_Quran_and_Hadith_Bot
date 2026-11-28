@@ -7,3 +7,5 @@ output/
 venv/
 *.egg-info/
 logs/
+state/tts_cache/
+src/templates/_render_*.html

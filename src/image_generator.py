@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
 import html
 import re
 import tempfile
 from pathlib import Path
+from typing import Literal
 
-from playwright.sync_api import sync_playwright
-
+from src.browser_pool import get_browser
 from src.models import PostContent
 
 THEMES = ("night_stars", "ocean_calm", "meadow_dawn", "golden_desert", "rose_dusk")
@@ -17,6 +18,21 @@ TEMPLATE_PATH = Path(__file__).resolve().parent / "templates" / "card.html"
 CALENDAR_TEMPLATE_PATH = Path(__file__).resolve().parent / "templates" / "calendar_card.html"
 MISCONCEPTION_TEMPLATE_PATH = Path(__file__).resolve().parent / "templates" / "misconception_card.html"
 VIDEO_TEMPLATE_PATH = Path(__file__).resolve().parent / "templates" / "video_card.html"
+
+
+@lru_cache(maxsize=8)
+def _read_template(path: Path) -> str:
+    """Read and cache an HTML template file in memory."""
+    return path.read_text(encoding="utf-8")
+
+
+def _cleanup_stale_render_files(template_dir: Path) -> None:
+    """Remove any orphaned temporary render HTML files from prior crashed runs."""
+    for stale in template_dir.glob("_render_*.html"):
+        try:
+            stale.unlink(missing_ok=True)
+        except OSError:
+            pass
 
 
 def select_theme(configured_theme: str, last_theme_index: int) -> tuple[str, int]:
@@ -59,7 +75,7 @@ _BADGES: dict[str, tuple[str, str]] = {
 
 def _render_calendar_html(post: PostContent, theme: str, branding: str) -> str:
     """Populate the Moroccan Islamic calendar HTML template with escaped data."""
-    template = CALENDAR_TEMPLATE_PATH.read_text(encoding="utf-8")
+    template = _read_template(CALENDAR_TEMPLATE_PATH)
     data = post.calendar_data or {}
     prayer_times = data.get("prayer_times") or {}
 
@@ -99,7 +115,7 @@ def _render_calendar_html(post: PostContent, theme: str, branding: str) -> str:
 
 def _render_misconception_html(post: PostContent, theme: str, branding: str) -> str:
     """Populate the misconception Q&A HTML template with escaped bilingual content."""
-    template = MISCONCEPTION_TEMPLATE_PATH.read_text(encoding="utf-8")
+    template = _read_template(MISCONCEPTION_TEMPLATE_PATH)
     badge_ar, badge_en = _BADGES["misconception"]
 
     ar_font_size = max(30, _compute_arabic_font_size(post.arabic_text) - 4)
@@ -137,7 +153,7 @@ def render_card_html(
     if post.content_type == "misconception":
         return _render_misconception_html(post=post, theme=theme, branding=branding)
 
-    template = TEMPLATE_PATH.read_text(encoding="utf-8")
+    template = _read_template(TEMPLATE_PATH)
 
     badge_ar, badge_en = _BADGES.get(post.content_type, _BADGES["hadith"])
 
@@ -174,6 +190,7 @@ def generate_post_image(
 
     html_content = render_card_html(post=post, theme=theme, branding=branding)
 
+    _cleanup_stale_render_files(TEMPLATE_PATH.parent)
     # Write temporarily next to card.html so relative local font URLs resolve offline
     tmp_file = tempfile.NamedTemporaryFile(
         mode="w",
@@ -188,13 +205,14 @@ def generate_post_image(
         tmp_file.write(html_content)
         tmp_file.close()
 
-        with sync_playwright() as p:
-            browser = p.chromium.launch()
-            page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
+        browser = get_browser()
+        page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
+        try:
             page.goto(tmp_path.as_uri(), wait_until="load")
             page.evaluate("() => document.fonts.ready")
             page.screenshot(path=str(out_file), type="png")
-            browser.close()
+        finally:
+            page.close()
     finally:
         tmp_path.unlink(missing_ok=True)
 
@@ -307,14 +325,24 @@ def render_video_card_html(
     branding: str,
 ) -> str:
     """Populate the video card HTML template with word-wrapped bilingual text."""
-    template = VIDEO_TEMPLATE_PATH.read_text(encoding="utf-8")
+    template = _read_template(VIDEO_TEMPLATE_PATH)
     badge_ar, badge_en = _BADGES.get(post.content_type, _BADGES["hadith"])
     resolved_mood = mood if mood in NATURE_MOODS else "night_stars"
+
+    question_block = ""
+    if post.content_type == "misconception" and (post.question_ar or post.question_en):
+        question_block = (
+            '<div class="question-box">'
+            f'<p class="question-ar">{_wrap_words_html(post.question_ar, "q-ar-word")}</p>'
+            f'<p class="question-en">{_wrap_words_html(post.question_en, "q-en-word")}</p>'
+            "</div>"
+        )
 
     replacements = {
         "{{MOOD}}": html.escape(resolved_mood),
         "{{BADGE_AR}}": badge_ar,
         "{{BADGE_EN}}": badge_en,
+        "{{QUESTION_BLOCK}}": question_block,
         "{{ARABIC_WORDS}}": _wrap_words_html(post.arabic_text, "ar-word"),
         "{{ENGLISH_WORDS}}": _wrap_words_html(post.english_text, "en-word"),
         "{{AR_FONT_SIZE}}": str(_compute_arabic_font_size(post.arabic_text)),
@@ -336,19 +364,28 @@ def generate_video_highlight_frames(
     branding: str = "Daily Guidance • هداية يومية",
     width: int = 1080,
     height: int = 1350,
-    max_steps: int = 24,
+    max_steps: int = 64,
     mood: str | None = None,
+    image_format: Literal["png", "jpeg"] = "png",
 ) -> list[Path]:
-    """Render progressive word-highlight PNG frames for a bilingual video card."""
+    """Render progressive word-highlight frames (PNG or JPEG) for a bilingual video card."""
     out_dir = Path(output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     resolved_mood = mood if mood in NATURE_MOODS else select_nature_mood(post)
     html_content = render_video_card_html(post=post, mood=resolved_mood, branding=branding)
 
-    word_count = max(len(post.arabic_text.split()), len(post.english_text.split()), 1)
+    if post.content_type == "misconception" and (post.question_ar or post.question_en):
+        ar_count = len(post.question_ar.split()) + len(post.arabic_text.split())
+        en_count = len(post.question_en.split()) + len(post.english_text.split())
+    else:
+        ar_count = len(post.arabic_text.split())
+        en_count = len(post.english_text.split())
+    word_count = max(ar_count, en_count, 1)
     num_steps = min(max(word_count, 1), max(max_steps, 1))
 
+    ext = "jpg" if image_format == "jpeg" else "png"
+    _cleanup_stale_render_files(VIDEO_TEMPLATE_PATH.parent)
     tmp_file = tempfile.NamedTemporaryFile(
         mode="w",
         encoding="utf-8",
@@ -363,18 +400,22 @@ def generate_video_highlight_frames(
         tmp_file.write(html_content)
         tmp_file.close()
 
-        with sync_playwright() as p:
-            browser = p.chromium.launch()
-            page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
+        browser = get_browser()
+        page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
+        try:
             page.goto(tmp_path.as_uri(), wait_until="load")
             page.evaluate("() => document.fonts.ready")
             for step in range(num_steps):
                 frac = (step + 1) / num_steps
                 page.evaluate(f"window.setHighlightProgress({frac:.6f})")
-                frame_path = out_dir / f"frame_{step:03d}.png"
-                page.screenshot(path=str(frame_path), type="png")
+                frame_path = out_dir / f"frame_{step:03d}.{ext}"
+                if image_format == "jpeg":
+                    page.screenshot(path=str(frame_path), type="jpeg", quality=92)
+                else:
+                    page.screenshot(path=str(frame_path), type="png")
                 frame_paths.append(frame_path)
-            browser.close()
+        finally:
+            page.close()
     finally:
         tmp_path.unlink(missing_ok=True)
 

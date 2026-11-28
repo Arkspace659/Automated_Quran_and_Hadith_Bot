@@ -146,18 +146,10 @@ def run_pipeline(
 
     post = fetch_next_content(content_type=content_type, config=config, exclude_ids=exclude_ids)
     theme, theme_idx = select_theme(config.design.theme, state.last_theme_index)
-
-    image_path = generate_post_image(
-        post=post,
-        output_path=config.paths.output_image,
-        theme=theme,
-        branding=config.design.page_branding,
-        width=config.design.width,
-        height=config.design.height,
-    )
     caption = format_caption(post)
 
     use_video = should_use_video(config.content, state, post)
+    image_path: Path | None = None
     video_path: Path | None = None
     if use_video:
         try:
@@ -167,6 +159,7 @@ def run_pipeline(
                 branding=config.design.page_branding,
                 width=config.design.width,
                 height=config.design.height,
+                fps=config.content.video_fps,
                 theme=theme,
                 tts_voice=config.content.tts_voice,
                 tts_model=config.content.tts_model,
@@ -175,6 +168,16 @@ def run_pipeline(
         except Exception as exc:
             print(f"[WARN] Video generation failed ({exc}); falling back to static photo.")
             use_video = False
+
+    if not use_video:
+        image_path = generate_post_image(
+            post=post,
+            output_path=config.paths.output_image,
+            theme=theme,
+            branding=config.design.page_branding,
+            width=config.design.width,
+            height=config.design.height,
+        )
 
     if use_video and video_path is not None:
         result = publish_video_post(
@@ -186,6 +189,7 @@ def run_pipeline(
             caption_output_path=config.paths.output_caption,
         )
     else:
+        assert image_path is not None
         result = publish_photo_post(
             page_id=os.getenv("FB_PAGE_ID", ""),
             access_token=os.getenv("FB_ACCESS_TOKEN", ""),
@@ -210,7 +214,7 @@ def run_pipeline(
         "content_type": post.content_type,
         "media_type": "video" if use_video else "photo",
         "theme": theme,
-        "image_path": str(image_path),
+        "image_path": str(image_path) if image_path is not None else None,
         "video_path": str(video_path) if video_path is not None else None,
         "dry_run": is_dry_run,
         "facebook_response": result,
@@ -245,7 +249,8 @@ def main(argv: list[str] | None = None) -> int:
         f"[OK] Published={not summary['dry_run']} | ID={summary['post_id']} "
         f"| Media={summary['media_type']} | Theme={summary['theme']}"
     )
-    print(f"[OK] Image saved to: {summary['image_path']}")
+    if summary.get("image_path"):
+        print(f"[OK] Image saved to: {summary['image_path']}")
     if summary.get("video_path"):
         print(f"[OK] Video saved to: {summary['video_path']}")
     return 0
