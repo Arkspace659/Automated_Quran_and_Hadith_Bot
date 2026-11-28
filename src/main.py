@@ -24,6 +24,7 @@ from src.sources.calendar_scheduler import (
 )
 from src.sources.dua_client import fetch_curated_dua
 from src.sources.hadith_client import fetch_random_hadith, fetch_specific_hadith, load_fallback_content
+from src.sources.misconception_client import fetch_curated_misconception
 from src.sources.quran_client import fetch_random_ayah, fetch_specific_ayah
 from src.state import (
     choose_next_content_type,
@@ -36,7 +37,7 @@ from src.video_generator import generate_content_video
 
 
 def fetch_next_content(
-    content_type: Literal["quran", "hadith", "dua", "calendar"],
+    content_type: Literal["quran", "hadith", "dua", "calendar", "misconception"],
     config: AppConfig,
     exclude_ids: set[str],
 ) -> PostContent:
@@ -55,6 +56,7 @@ def fetch_next_content(
                         ayah=ayah,
                         translation_edition=config.content.quran_translation,
                         reciter=config.content.quran_reciter,
+                        include_tafsir=config.content.enable_tafsir,
                     )
         if post is None:
             post = fetch_random_ayah(
@@ -64,9 +66,12 @@ def fetch_next_content(
                 max_retries=config.content.max_fetch_retries,
                 translation_edition=config.content.quran_translation,
                 reciter=config.content.quran_reciter,
+                include_tafsir=config.content.enable_tafsir,
             )
     elif content_type == "dua":
         post = fetch_curated_dua(exclude_ids=exclude_ids, category=occasion)
+    elif content_type == "misconception":
+        post = fetch_curated_misconception(exclude_ids=exclude_ids)
     elif content_type == "calendar":
         post = build_calendar_post(
             city=config.content.calendar_city,
@@ -110,7 +115,7 @@ def fetch_next_content(
 def run_pipeline(
     config_path: str | Path = "config.yaml",
     dry_run: bool | None = None,
-    force_type: Literal["quran", "hadith", "dua", "calendar"] | None = None,
+    force_type: Literal["quran", "hadith", "dua", "calendar", "misconception"] | None = None,
 ) -> dict:
     """Execute one full fetch -> render -> publish -> persist cycle."""
     load_dotenv(override=True)
@@ -225,7 +230,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--type",
-        choices=["quran", "hadith", "dua", "calendar"],
+        choices=["quran", "hadith", "dua", "calendar", "misconception"],
         default=None,
         help="Force content type instead of following config.content.mode",
     )

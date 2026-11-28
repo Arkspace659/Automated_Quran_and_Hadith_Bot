@@ -26,6 +26,45 @@ def test_format_caption_contains_bilingual_fields():
     assert "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا" in caption
     assert "For indeed, with hardship [will be] ease." in caption
     assert "Surah Ash-Sharh (94:5)" in caption
+    assert "التفسير الميسر" not in caption
+    assert "Tafsir Ibn Kathir" not in caption
+
+
+def test_format_caption_quran_with_tafsir():
+    post = _sample_post().model_copy(
+        update={
+            "tafsir_ar": "فإن مع الشدة يسرًا، ومع الضيق فرجًا.",
+            "tafsir_en": "Allah promises that with every hardship comes ease.",
+        }
+    )
+    caption = format_caption(post)
+    assert "📜 التفسير الميسر:" in caption
+    assert "فإن مع الشدة يسرًا، ومع الضيق فرجًا." in caption
+    assert "📖 Tafsir Ibn Kathir:" in caption
+    assert "Allah promises that with every hardship comes ease." in caption
+
+
+def test_format_caption_misconception():
+    post = PostContent(
+        id="misconception:islamqa:1",
+        content_type="misconception",
+        question_ar="هل يجوز التأخير في قضاء رمضان؟",
+        question_en="Is it permissible to delay making up missed Ramadan fasts?",
+        arabic_text="الأصل المبادرة بقضاء رمضان قبل دخول رمضان التالي.",
+        english_text="One should make up missed Ramadan fasts before the next Ramadan arrives.",
+        reference_ar="سورة البقرة - آية ١٨٤ | فتاوى اللجنة الدائمة",
+        reference_en="Surah Al-Baqara (2:184) | Al-Lajnah al-Daimah",
+        source_url="https://islamqa.info/en/answers/26865",
+    )
+    caption = format_caption(post)
+    assert "💡 تصحيح المفاهيم | Islamic Q&A & Clarification" in caption
+    assert "❓ السؤال: هل يجوز التأخير في قضاء رمضان؟" in caption
+    assert "❓ Question: Is it permissible to delay making up missed Ramadan fasts?" in caption
+    assert "✅ الجواب:" in caption
+    assert "✅ Verified Answer:" in caption
+    assert "Surah Al-Baqara (2:184)" in caption
+    assert "🔗 https://islamqa.info/en/answers/26865" in caption
+    assert "#IslamicQA" in caption
 
 
 def test_format_caption_dua():

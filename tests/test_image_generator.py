@@ -137,6 +137,20 @@ def test_generate_post_image_renders_exact_dimensions(tmp_path, content_type, th
     assert _read_png_dimensions(rendered) == (1080, 1350)
 
 
+def _misconception_post() -> PostContent:
+    return PostContent(
+        id="misconception:1",
+        content_type="misconception",
+        question_ar="هل يُكره الإسلام الناس على اعتناقه؟",
+        question_en="Does Islam force people to convert?",
+        arabic_text="﴿لَا إِكْرَاهَ فِي الدِّينِ ۖ قَد تَّبَيَّنَ الرُّشْدُ مِنَ الْغَيِّ﴾ — الإيمان في الإسلام يقوم على القناعة والاختيار الحر.",
+        english_text="\"There shall be no compulsion in [acceptance of] the religion. The right course has become clear from the wrong.\" Faith in Islam rests on sincere conviction, not coercion.",
+        reference_ar="سورة البقرة - آية ٢٥٦",
+        reference_en="Quran 2:256 (Al-Baqarah)",
+        source_url="https://quran.com/2/256",
+    )
+
+
 def test_generate_calendar_post_image_renders_exact_dimensions(tmp_path):
     post = _calendar_post()
     for theme in THEMES:
@@ -145,6 +159,24 @@ def test_generate_calendar_post_image_renders_exact_dimensions(tmp_path):
 
     out_path = tmp_path / "test_calendar_card.png"
     rendered = generate_post_image(post=post, output_path=out_path, theme="rose_dusk")
+
+    assert rendered.exists()
+    assert rendered.stat().st_size > 10_000
+    assert _read_png_dimensions(rendered) == (1080, 1350)
+
+
+def test_generate_misconception_post_image_renders_exact_dimensions(tmp_path):
+    post = _misconception_post()
+    for theme in THEMES:
+        rendered_html = render_card_html(post=post, theme=theme, branding="Daily Guidance • هداية يومية")
+        assert f'data-theme="{theme}"' in rendered_html
+        assert "الرد على الشبهات" in rendered_html
+        assert "CLARIFYING MISCONCEPTIONS" in rendered_html
+        assert post.question_ar in rendered_html
+        assert post.question_en in rendered_html
+
+    out_path = tmp_path / "test_misconception_card.png"
+    rendered = generate_post_image(post=post, output_path=out_path, theme="night_stars")
 
     assert rendered.exists()
     assert rendered.stat().st_size > 10_000

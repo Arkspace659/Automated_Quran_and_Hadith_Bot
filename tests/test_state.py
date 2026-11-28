@@ -36,26 +36,35 @@ def test_choose_next_content_type_diversified():
     assert choose_next_content_type("diversified", s2, calendar_due=False) == "dua"
 
     s3 = PublishState(last_type="dua")
-    assert choose_next_content_type("diversified", s3, calendar_due=False) == "quran"
+    assert choose_next_content_type("diversified", s3, calendar_due=False) == "misconception"
 
-    s4 = PublishState(last_type="calendar")
+    s4 = PublishState(last_type="misconception")
     assert choose_next_content_type("diversified", s4, calendar_due=False) == "quran"
+
+    s5 = PublishState(last_type="calendar")
+    assert choose_next_content_type("diversified", s5, calendar_due=False) == "quran"
 
 
 def test_choose_next_content_type_diversified_calendar_due():
-    for last in (None, "quran", "hadith", "dua", "calendar"):
+    for last in (None, "quran", "hadith", "dua", "misconception", "calendar"):
         state = PublishState(last_type=last)
         assert choose_next_content_type("diversified", state, calendar_due=True) == "calendar"
 
 
 def test_choose_next_content_type_dua_only():
-    for last in (None, "quran", "hadith", "dua", "calendar"):
+    for last in (None, "quran", "hadith", "dua", "misconception", "calendar"):
         state = PublishState(last_type=last)
         assert choose_next_content_type("dua_only", state) == "dua"
 
 
+def test_choose_next_content_type_misconception_only():
+    for last in (None, "quran", "hadith", "dua", "misconception", "calendar"):
+        state = PublishState(last_type=last)
+        assert choose_next_content_type("misconception_only", state) == "misconception"
+
+
 def test_choose_next_content_type_calendar_only():
-    for last in (None, "quran", "hadith", "dua", "calendar"):
+    for last in (None, "quran", "hadith", "dua", "misconception", "calendar"):
         state = PublishState(last_type=last)
         assert choose_next_content_type("calendar_only", state) == "calendar"
 
@@ -142,16 +151,18 @@ def test_should_use_video_modes_and_calendar_guard():
     hadith_post = _make_post("hadith", "")
     dua_post = _make_post("dua", "")
     calendar_post = _make_post("calendar", "")
+    misconception_post = _make_post("misconception", "")
 
     state = PublishState()
 
-    # Calendar is never video regardless of modes
+    # Calendar and Misconception are never video regardless of modes
     cfg_always = ContentConfig(
         quran_video_mode="always",
         hadith_video_mode="always",
         dua_video_mode="always",
     )
     assert should_use_video(cfg_always, state, calendar_post) is False
+    assert should_use_video(cfg_always, state, misconception_post) is False
     assert should_use_video(cfg_always, state, quran_post) is True
     assert should_use_video(cfg_always, state, quran_no_audio) is False
     assert should_use_video(cfg_always, state, hadith_post) is True

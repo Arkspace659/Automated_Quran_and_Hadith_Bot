@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+import html
 import random
+import re
 import requests
 
 from src.models import PostContent
 
 TOTAL_QURAN_AYAHS = 6236
 ALQURAN_API_URL = "https://api.alquran.cloud/v1/ayah/{ayah_ref}/editions/{editions}"
+QURAN_COM_TAFSIR_URL = "https://api.quran.com/api/v4/tafsirs/169/by_ayah/{surah}:{ayah}"
+MAX_TAFSIR_EN_CHARS = 550
 
 _ARABIC_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 
@@ -22,11 +26,39 @@ def _build_editions_param(
     translation_edition: str,
     include_audio: bool,
     reciter: str = "ar.minshawi",
+    include_tafsir: bool = True,
 ) -> str:
     """Build the AlQuran Cloud editions path segment."""
+    editions = ["quran-uthmani", translation_edition]
     if include_audio:
-        return f"quran-uthmani,{translation_edition},{reciter}"
-    return f"quran-uthmani,{translation_edition}"
+        editions.append(reciter)
+    if include_tafsir:
+        editions.append("ar.muyassar")
+    return ",".join(editions)
+
+
+def _clean_tafsir_html(raw_html: str, max_chars: int = MAX_TAFSIR_EN_CHARS) -> str:
+    """Strip HTML tags, normalize whitespace, and truncate cleanly at word boundary."""
+    text = re.sub(r"<[^>]+>", " ", raw_html)
+    text = html.unescape(text)
+    text = re.sub(r"\s+", " ", text).strip()
+    if len(text) <= max_chars:
+        return text
+    truncated = text[:max_chars].rsplit(" ", 1)[0].rstrip(" ,;:")
+    return f"{truncated or text[:max_chars]}..."
+
+
+def fetch_tafsir_en(surah: int, ayah: int, timeout: int = 10) -> str:
+    """Fetch English Tafsir Ibn Kathir from Quran.com v4 API; return '' on any error."""
+    url = QURAN_COM_TAFSIR_URL.format(surah=surah, ayah=ayah)
+    try:
+        resp = requests.get(url, timeout=timeout)
+        resp.raise_for_status()
+        payload = resp.json()
+        raw_text = (payload.get("tafsir") or {}).get("text") or ""
+        return _clean_tafsir_html(raw_text) if raw_text else ""
+    except Exception:
+        return ""
 
 
 def _parse_ayah_payload(
@@ -70,8 +102,17 @@ def _parse_ayah_payload(
         return None
 
     audio_url = ""
-    if len(editions) >= 3 and isinstance(editions[2], dict):
-        audio_url = (editions[2].get("audio") or "").strip()
+    tafsir_ar = ""
+    for ed in editions[2:]:
+        if not isinstance(ed, dict):
+            continue
+        edition_id = (ed.get("edition") or {}).get("identifier", "")
+        if edition_id == "ar.muyassar":
+            tafsir_ar = (ed.get("text") or "").strip()
+        elif ed.get("audio"):
+            audio_url = (ed.get("audio") or "").strip()
+        elif not edition_id and not ed.get("audio") and ed.get("text"):
+            tafsir_ar = (ed.get("text") or "").strip()
 
     surah_name_ar = ar_surah.get("name", f"سورة {surah_num}")
     surah_name_en = ar_surah.get("englishName", f"Surah {surah_num}")
@@ -85,6 +126,7 @@ def _parse_ayah_payload(
         reference_en=f"Surah {surah_name_en} ({surah_num}:{ayah_in_surah})",
         source_url=f"https://quran.com/{surah_num}/{ayah_in_surah}?translations=20",
         audio_url=audio_url,
+        tafsir_ar=tafsir_ar,
     )
 
 
@@ -97,10 +139,13 @@ def fetch_random_ayah(
     translation_edition: str = "en.sahih",
     include_audio: bool = True,
     reciter: str = "ar.minshawi",
+    include_tafsir: bool = True,
 ) -> PostContent | None:
-    """Fetch a verified unposted Ayah (Uthmani Arabic + translation + optional audio)."""
+    """Fetch a verified unposted Ayah (Uthmani Arabic + translation + optional audio/tafsir)."""
     excluded = exclude_ids or set()
-    editions_param = _build_editions_param(translation_edition, include_audio, reciter=reciter)
+    editions_param = _build_editions_param(
+        translation_edition, include_audio, reciter=reciter, include_tafsir=include_tafsir
+    )
 
     for _ in range(max_retries):
         ayah_num = random.randint(1, TOTAL_QURAN_AYAHS)
@@ -120,6 +165,9 @@ def fetch_random_ayah(
             reciter=reciter,
         )
         if post is not None:
+            if include_tafsir:
+                _, surah_str, ayah_str = post.id.split(":")
+                post.tafsir_en = fetch_tafsir_en(int(surah_str), int(ayah_str), timeout=timeout)
             return post
 
     return None
@@ -132,9 +180,12 @@ def fetch_specific_ayah(
     include_audio: bool = True,
     timeout: int = 15,
     reciter: str = "ar.minshawi",
+    include_tafsir: bool = True,
 ) -> PostContent | None:
     """Fetch a specific Ayah by (surah, ayah) for calendar-scheduled verses."""
-    editions_param = _build_editions_param(translation_edition, include_audio, reciter=reciter)
+    editions_param = _build_editions_param(
+        translation_edition, include_audio, reciter=reciter, include_tafsir=include_tafsir
+    )
     url = ALQURAN_API_URL.format(ayah_ref=f"{surah}:{ayah}", editions=editions_param)
     try:
         resp = requests.get(url, timeout=timeout)
@@ -143,4 +194,7 @@ def fetch_specific_ayah(
     except requests.RequestException:
         return None
 
-    return _parse_ayah_payload(payload, reciter=reciter)
+    post = _parse_ayah_payload(payload, reciter=reciter)
+    if post is not None and include_tafsir:
+        post.tafsir_en = fetch_tafsir_en(surah, ayah, timeout=timeout)
+    return post

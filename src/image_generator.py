@@ -15,6 +15,7 @@ THEMES = ("night_stars", "ocean_calm", "meadow_dawn", "golden_desert", "rose_dus
 NATURE_MOODS = ("night_stars", "ocean_calm", "meadow_dawn", "golden_desert", "rose_dusk")
 TEMPLATE_PATH = Path(__file__).resolve().parent / "templates" / "card.html"
 CALENDAR_TEMPLATE_PATH = Path(__file__).resolve().parent / "templates" / "calendar_card.html"
+MISCONCEPTION_TEMPLATE_PATH = Path(__file__).resolve().parent / "templates" / "misconception_card.html"
 VIDEO_TEMPLATE_PATH = Path(__file__).resolve().parent / "templates" / "video_card.html"
 
 
@@ -52,6 +53,7 @@ _BADGES: dict[str, tuple[str, str]] = {
     "quran": ("القرآن الكريم", "THE NOBLE QURAN"),
     "hadith": ("حديث شريف", "SAHIH HADITH"),
     "dua": ("أذكار وأدعية", "ADHKAR & DUAS"),
+    "misconception": ("الرد على الشبهات", "CLARIFYING MISCONCEPTIONS"),
 }
 
 
@@ -95,6 +97,35 @@ def _render_calendar_html(post: PostContent, theme: str, branding: str) -> str:
     return rendered
 
 
+def _render_misconception_html(post: PostContent, theme: str, branding: str) -> str:
+    """Populate the misconception Q&A HTML template with escaped bilingual content."""
+    template = MISCONCEPTION_TEMPLATE_PATH.read_text(encoding="utf-8")
+    badge_ar, badge_en = _BADGES["misconception"]
+
+    ar_font_size = max(30, _compute_arabic_font_size(post.arabic_text) - 4)
+    en_font_size = max(21, _compute_english_font_size(post.english_text) - 2)
+
+    replacements = {
+        "{{THEME}}": html.escape(theme),
+        "{{BADGE_AR}}": badge_ar,
+        "{{BADGE_EN}}": badge_en,
+        "{{QUESTION_AR}}": html.escape(post.question_ar),
+        "{{QUESTION_EN}}": html.escape(post.question_en),
+        "{{ARABIC_TEXT}}": html.escape(post.arabic_text),
+        "{{ENGLISH_TEXT}}": html.escape(post.english_text),
+        "{{AR_FONT_SIZE}}": str(ar_font_size),
+        "{{EN_FONT_SIZE}}": str(en_font_size),
+        "{{REF_AR}}": html.escape(post.reference_ar),
+        "{{REF_EN}}": html.escape(post.reference_en),
+        "{{BRANDING}}": html.escape(branding),
+    }
+
+    rendered = template
+    for placeholder, value in replacements.items():
+        rendered = rendered.replace(placeholder, value)
+    return rendered
+
+
 def render_card_html(
     post: PostContent,
     theme: str,
@@ -103,6 +134,8 @@ def render_card_html(
     """Populate the HTML template with escaped bilingual content."""
     if post.content_type == "calendar":
         return _render_calendar_html(post=post, theme=theme, branding=branding)
+    if post.content_type == "misconception":
+        return _render_misconception_html(post=post, theme=theme, branding=branding)
 
     template = TEMPLATE_PATH.read_text(encoding="utf-8")
 

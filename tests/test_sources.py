@@ -38,7 +38,7 @@ def test_fetch_random_ayah_success(monkeypatch):
     monkeypatch.setattr("src.sources.quran_client.random.randint", lambda a, b: 262)
     responses.add(
         responses.GET,
-        "https://api.alquran.cloud/v1/ayah/262/editions/quran-uthmani,en.sahih,ar.minshawi",
+        "https://api.alquran.cloud/v1/ayah/262/editions/quran-uthmani,en.sahih,ar.minshawi,ar.muyassar",
         json={
             "code": 200,
             "data": [
@@ -61,7 +61,24 @@ def test_fetch_random_ayah_success(monkeypatch):
                     "numberInSurah": 255,
                     "surah": {"number": 2, "englishName": "Al-Baqara"},
                 },
+                {
+                    "text": "الله الذي لا معبود بحق إلا هو، الحي الذي له الحياة الكاملة.",
+                    "edition": {"identifier": "ar.muyassar"},
+                    "numberInSurah": 255,
+                    "surah": {"number": 2, "englishName": "Al-Baqara"},
+                },
             ],
+        },
+        status=200,
+    )
+    responses.add(
+        responses.GET,
+        "https://api.quran.com/api/v4/tafsirs/169/by_ayah/2:255",
+        json={
+            "tafsir": {
+                "resource_id": 169,
+                "text": "<p>This is <strong>Ayat al-Kursi</strong>, the greatest Ayah in the Quran.</p>",
+            }
         },
         status=200,
     )
@@ -74,6 +91,8 @@ def test_fetch_random_ayah_success(monkeypatch):
     assert "Al-Baqara (2:255)" in post.reference_en
     assert post.source_url == "https://quran.com/2/255?translations=20"
     assert post.audio_url == "https://cdn.islamic.network/quran/audio/128/ar.minshawi/262.mp3"
+    assert post.tafsir_ar == "الله الذي لا معبود بحق إلا هو، الحي الذي له الحياة الكاملة."
+    assert post.tafsir_en == "This is Ayat al-Kursi , the greatest Ayah in the Quran."
 
 
 @responses.activate
@@ -104,17 +123,21 @@ def test_fetch_random_ayah_two_editions_backward_compat(monkeypatch):
         status=200,
     )
 
-    post = fetch_random_ayah(exclude_ids=set(), max_retries=1, include_audio=False)
+    post = fetch_random_ayah(
+        exclude_ids=set(), max_retries=1, include_audio=False, include_tafsir=False
+    )
     assert post is not None
     assert post.id == "quran:2:255"
     assert post.audio_url == ""
+    assert post.tafsir_ar == ""
+    assert post.tafsir_en == ""
 
 
 @responses.activate
 def test_fetch_specific_ayah_success():
     responses.add(
         responses.GET,
-        "https://api.alquran.cloud/v1/ayah/18:10/editions/quran-uthmani,en.asad,ar.minshawi",
+        "https://api.alquran.cloud/v1/ayah/18:10/editions/quran-uthmani,en.asad,ar.minshawi,ar.muyassar",
         json={
             "code": 200,
             "data": [
@@ -137,8 +160,21 @@ def test_fetch_specific_ayah_success():
                     "numberInSurah": 10,
                     "surah": {"number": 18, "englishName": "Al-Kahf"},
                 },
+                {
+                    "text": "ربنا آتنا من لدنك رحمة وهيئ لنا من أمرنا رشدا.",
+                    "edition": {"identifier": "ar.muyassar"},
+                    "numberInSurah": 10,
+                    "surah": {"number": 18, "englishName": "Al-Kahf"},
+                },
             ],
         },
+        status=200,
+    )
+    long_tafsir = "<p>" + ("word " * 140) + "</p>"
+    responses.add(
+        responses.GET,
+        "https://api.quran.com/api/v4/tafsirs/169/by_ayah/18:10",
+        json={"tafsir": {"text": long_tafsir}},
         status=200,
     )
 
@@ -148,6 +184,57 @@ def test_fetch_specific_ayah_success():
     assert post.content_type == "quran"
     assert "Al-Kahf (18:10)" in post.reference_en
     assert post.audio_url == "https://cdn.islamic.network/quran/audio/128/ar.minshawi/2150.mp3"
+    assert post.tafsir_ar == "ربنا آتنا من لدنك رحمة وهيئ لنا من أمرنا رشدا."
+    assert "<p>" not in post.tafsir_en
+    assert post.tafsir_en.endswith("...")
+    assert len(post.tafsir_en) <= 553
+
+
+@responses.activate
+def test_fetch_specific_ayah_tafsir_en_error_does_not_break_fetch():
+    responses.add(
+        responses.GET,
+        "https://api.alquran.cloud/v1/ayah/94:5/editions/quran-uthmani,en.sahih,ar.minshawi,ar.muyassar",
+        json={
+            "code": 200,
+            "data": [
+                {
+                    "text": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+                    "numberInSurah": 5,
+                    "surah": {"number": 94, "name": "سُورَةُ الشَّرْحِ", "englishName": "Ash-Sharh"},
+                },
+                {
+                    "text": "For indeed, with hardship [will be] ease.",
+                    "numberInSurah": 5,
+                    "surah": {"number": 94, "englishName": "Ash-Sharh"},
+                },
+                {
+                    "audio": "https://cdn.islamic.network/quran/audio/128/ar.minshawi/6095.mp3",
+                    "numberInSurah": 5,
+                    "surah": {"number": 94, "englishName": "Ash-Sharh"},
+                },
+                {
+                    "text": "فإن مع الضيق فرجاً.",
+                    "edition": {"identifier": "ar.muyassar"},
+                    "numberInSurah": 5,
+                    "surah": {"number": 94, "englishName": "Ash-Sharh"},
+                },
+            ],
+        },
+        status=200,
+    )
+    responses.add(
+        responses.GET,
+        "https://api.quran.com/api/v4/tafsirs/169/by_ayah/94:5",
+        json={"error": "upstream error"},
+        status=500,
+    )
+
+    post = fetch_specific_ayah(94, 5)
+    assert post is not None
+    assert post.id == "quran:94:5"
+    assert post.tafsir_ar == "فإن مع الضيق فرجاً."
+    assert post.tafsir_en == ""
 
 
 @responses.activate
@@ -155,7 +242,7 @@ def test_fetch_random_ayah_rejects_mismatch(monkeypatch):
     monkeypatch.setattr("src.sources.quran_client.random.randint", lambda a, b: 262)
     responses.add(
         responses.GET,
-        "https://api.alquran.cloud/v1/ayah/262/editions/quran-uthmani,en.sahih,ar.minshawi",
+        "https://api.alquran.cloud/v1/ayah/262/editions/quran-uthmani,en.sahih,ar.minshawi,ar.muyassar",
         json={
             "code": 200,
             "data": [

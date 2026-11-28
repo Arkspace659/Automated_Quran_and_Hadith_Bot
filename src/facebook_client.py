@@ -29,6 +29,10 @@ _CAPTION_META: dict[str, tuple[str, str]] = {
         "📅 التقويم الهجري ومواقيت الصلاة | Islamic Calendar",
         "#IslamicCalendar #Hijri #Morocco #PrayerTimes #التقويم_الهجري",
     ),
+    "misconception": (
+        "💡 تصحيح المفاهيم | Islamic Q&A & Clarification",
+        "#Islam #IslamicQA #Quran #Sunnah #تصحيح_مفاهيم #إسلام",
+    ),
 }
 
 
@@ -97,10 +101,39 @@ def _format_calendar_caption(post: PostContent) -> str:
     return "\n".join(parts)
 
 
+def _format_misconception_caption(post: PostContent) -> str:
+    """Build a clean bilingual Q&A caption for Islamic misconception clarifications."""
+    header, hashtags = _CAPTION_META["misconception"]
+    parts = [header]
+
+    if post.question_ar:
+        parts.extend(["", f"❓ السؤال: {post.question_ar}"])
+    if post.question_en:
+        if not post.question_ar:
+            parts.append("")
+        parts.append(f"❓ Question: {post.question_en}")
+
+    parts.extend([
+        "",
+        f"✅ الجواب:\n{post.arabic_text}",
+        "",
+        f"✅ Verified Answer:\n{post.english_text}",
+        "",
+        f"📌 {post.reference_ar}",
+        f"📚 {post.reference_en}",
+    ])
+    if post.source_url:
+        parts.append(f"🔗 {post.source_url}")
+    parts.extend(["", hashtags])
+    return "\n".join(parts)
+
+
 def format_caption(post: PostContent) -> str:
     """Build a clean bilingual Facebook post caption with source citation and hashtags."""
     if post.content_type == "calendar":
         return _format_calendar_caption(post)
+    if post.content_type == "misconception":
+        return _format_misconception_caption(post)
 
     header, hashtags = _CAPTION_META.get(post.content_type, _CAPTION_META["hadith"])
 
@@ -110,10 +143,18 @@ def format_caption(post: PostContent) -> str:
         post.arabic_text,
         "",
         f"\"{post.english_text}\"",
+    ]
+    if post.content_type == "quran":
+        if post.tafsir_ar:
+            parts.extend(["", f"📜 التفسير الميسر:\n{post.tafsir_ar}"])
+        if post.tafsir_en:
+            parts.extend(["", f"📖 Tafsir Ibn Kathir:\n{post.tafsir_en}"])
+
+    parts.extend([
         "",
         f"📌 {post.reference_ar}",
         f"📚 {post.reference_en}",
-    ]
+    ])
     if post.source_url:
         parts.append(f"🔗 {post.source_url}")
     parts.extend(["", hashtags])

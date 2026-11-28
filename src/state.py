@@ -14,7 +14,7 @@ from src.models import ContentConfig, PostContent
 
 class PublishState(BaseModel):
     published_ids: list[str] = Field(default_factory=list)
-    last_type: Literal["quran", "hadith", "dua", "calendar"] | None = None
+    last_type: Literal["quran", "hadith", "dua", "calendar", "misconception"] | None = None
     last_theme_index: int = -1
     last_published_at: str | None = None
     last_quran_was_video: bool = False
@@ -40,20 +40,21 @@ def save_state(path: str | Path, state: PublishState) -> None:
         json.dump(state.model_dump(), f, indent=2, ensure_ascii=False)
 
 
-_DIVERSIFIED_NEXT: dict[str, Literal["quran", "hadith", "dua"]] = {
+_DIVERSIFIED_NEXT: dict[str, Literal["quran", "hadith", "dua", "misconception"]] = {
     "quran": "hadith",
     "hadith": "dua",
-    "dua": "quran",
+    "dua": "misconception",
+    "misconception": "quran",
     "calendar": "quran",
 }
 
 
 def choose_next_content_type(
-    mode: Literal["alternate", "diversified", "quran_only", "hadith_only", "dua_only", "calendar_only"],
+    mode: Literal["alternate", "diversified", "quran_only", "hadith_only", "dua_only", "calendar_only", "misconception_only"],
     state: PublishState,
     calendar_due: bool = False,
-) -> Literal["quran", "hadith", "dua", "calendar"]:
-    """Determine whether the next post should be a Quran Ayah, Hadith, Dua, or Calendar."""
+) -> Literal["quran", "hadith", "dua", "calendar", "misconception"]:
+    """Determine whether the next post should be a Quran Ayah, Hadith, Dua, Misconception, or Calendar."""
     if mode == "quran_only":
         return "quran"
     if mode == "hadith_only":
@@ -62,6 +63,8 @@ def choose_next_content_type(
         return "dua"
     if mode == "calendar_only":
         return "calendar"
+    if mode == "misconception_only":
+        return "misconception"
     if mode == "diversified":
         if calendar_due:
             return "calendar"
@@ -88,7 +91,7 @@ def should_use_video(
     post: PostContent,
 ) -> bool:
     """Determine whether a post (quran, hadith, or dua) should be published as an MP4 video."""
-    if post.content_type == "calendar":
+    if post.content_type in ("calendar", "misconception"):
         return False
     if post.content_type == "quran":
         return should_use_quran_video(config_content.quran_video_mode, state, post)
@@ -112,7 +115,7 @@ def should_use_video(
 def record_publication(
     state: PublishState,
     content_id: str,
-    content_type: Literal["quran", "hadith", "dua", "calendar"],
+    content_type: Literal["quran", "hadith", "dua", "calendar", "misconception"],
     theme_index: int,
     is_video: bool = False,
 ) -> PublishState:

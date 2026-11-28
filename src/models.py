@@ -10,24 +10,35 @@ from pydantic import BaseModel, Field
 
 
 class PostContent(BaseModel):
-    """Represents a verified Quranic Ayah, Sahih Hadith, or Dua ready for publishing."""
+    """Represents a verified Quranic Ayah, Sahih Hadith, Dua, Calendar, or Misconception Q&A."""
 
     id: str = Field(..., description="Unique identifier, e.g. quran:2:255 or hadith:bukhari:1")
-    content_type: Literal["quran", "hadith", "dua", "calendar"]
+    content_type: Literal["quran", "hadith", "dua", "calendar", "misconception"]
     arabic_text: str = Field(..., min_length=1)
     english_text: str = Field(..., min_length=1)
     reference_ar: str = Field(..., min_length=1)
     reference_en: str = Field(..., min_length=1)
     source_url: str = ""
     audio_url: str = ""
+    tafsir_ar: str = ""
     tafsir_en: str = ""
+    question_ar: str = ""
+    question_en: str = ""
     narrator_en: str = ""
     occasion_tag: str = ""
     calendar_data: dict[str, Any] | None = None
 
 
 class ContentConfig(BaseModel):
-    mode: Literal["alternate", "diversified", "quran_only", "hadith_only", "dua_only", "calendar_only"] = "alternate"
+    mode: Literal[
+        "alternate",
+        "diversified",
+        "quran_only",
+        "hadith_only",
+        "dua_only",
+        "calendar_only",
+        "misconception_only",
+    ] = "alternate"
     quran_video_mode: Literal["alternate", "always", "never"] = "alternate"
     hadith_video_mode: Literal["alternate", "always", "never"] = "alternate"
     dua_video_mode: Literal["alternate", "always", "never"] = "alternate"
@@ -47,6 +58,7 @@ class ContentConfig(BaseModel):
     quran_reciter: str = "ar.minshawi"
     enable_calendar_awareness: bool = True
     enable_adhkar: bool = True
+    enable_tafsir: bool = True
     calendar_city: str = "Casablanca"
     calendar_country: str = "Morocco"
     calendar_timezone: str = "Africa/Casablanca"

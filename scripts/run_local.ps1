@@ -4,7 +4,7 @@
 #>
 param(
     [switch]$DryRun,
-    [ValidateSet("", "quran", "hadith", "dua", "calendar")]
+    [ValidateSet("", "quran", "hadith", "dua", "calendar", "misconception")]
     [string]$Type = ""
 )
 

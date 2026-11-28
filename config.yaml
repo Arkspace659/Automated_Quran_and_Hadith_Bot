@@ -1,7 +1,7 @@
 # Configuration for Automated Quran & Hadith Facebook Publisher
 
 content:
-  # Options: alternate, diversified, quran_only, hadith_only, dua_only, calendar_only
+  # Options: alternate, diversified, quran_only, hadith_only, dua_only, calendar_only, misconception_only
   # diversified cycles quran -> hadith -> dua
   mode: diversified
   # Quran recitation video mode: alternate (50% MP4 / 50% PNG), always, never
@@ -26,6 +26,8 @@ content:
   enable_calendar_awareness: true
   # Enable curated daily Adhkar & Duas
   enable_adhkar: true
+  # Enable Arabic (Al-Muyassar) and English (Ibn Kathir) Tafsir for Quran captions
+  enable_tafsir: true
   # Location settings for Hijri/prayer calendar cards
   calendar_city: "Casablanca"
   calendar_country: "Morocco"
