@@ -2,10 +2,25 @@
 
 from __future__ import annotations
 
+import json
+from urllib.parse import parse_qs
+
 import pytest
+import requests
 import responses
 
-from src.facebook_client import format_caption, publish_photo_post, publish_video_post
+from src.facebook_client import (
+    DEFAULT_GRAPH_API_VERSION,
+    FacebookGraphError,
+    _request_with_retry,
+    format_caption,
+    publish_carousel_post,
+    publish_photo_post,
+    publish_photo_story,
+    publish_reel_post,
+    publish_video_post,
+    publish_video_story,
+)
 from src.models import PostContent
 
 
@@ -42,6 +57,23 @@ def test_format_caption_quran_with_tafsir():
     assert "فإن مع الشدة يسرًا، ومع الضيق فرجًا." in caption
     assert "📖 Tafsir Ibn Kathir:" in caption
     assert "Allah promises that with every hardship comes ease." in caption
+
+
+def test_format_caption_dynamic_hashtags():
+    post = _sample_post().model_copy(update={"occasion_tag": "friday_jumuah"})
+    caption = format_caption(post)
+    assert "#FridayJumuah" in caption
+
+    # Simulate topic_tag attribute (even if PostContent doesn't declare it yet)
+    object.__setattr__(post, "topic_tag", "patience_gratitude")
+    caption2 = format_caption(post)
+    assert "#FridayJumuah" in caption2
+    assert "#PatienceGratitude" in caption2
+
+    # Deduplication against existing base hashtag
+    dup_post = _sample_post().model_copy(update={"occasion_tag": "quran"})
+    caption3 = format_caption(dup_post)
+    assert caption3.lower().count("#quran") == 1
 
 
 def test_format_caption_misconception():
@@ -82,7 +114,7 @@ def test_format_caption_dua():
     assert "#Dua #Adhkar #أذكار #Islam #DailyReminder" in caption
 
 
-def test_format_caption_calendar():
+def test_format_caption_calendar_no_hardcoded_gmt():
     calendar_post = PostContent(
         id="calendar:2026-03-20",
         content_type="calendar",
@@ -125,6 +157,19 @@ def test_format_caption_calendar():
     assert "Fasting Prohibited (Eid)" in caption
     assert "New Crescent (Hilal)" in caption
     assert "#IslamicCalendar #Hijri #Morocco #PrayerTimes #التقويم_الهجري" in caption
+    assert "GMT+1" not in caption
+    assert "📍 Casablanca, Morocco (08:30)" in caption
+
+    # When timezone_label is explicitly provided, it is rendered
+    calendar_post_tz = calendar_post.model_copy(
+        update={
+            "calendar_data": {
+                **(calendar_post.calendar_data or {}),
+                "timezone_label": "GMT",
+            }
+        }
+    )
+    assert "📍 Casablanca, Morocco (08:30 GMT)" in format_caption(calendar_post_tz)
 
 
 def test_publish_photo_post_dry_run(tmp_path):
@@ -145,13 +190,13 @@ def test_publish_photo_post_dry_run(tmp_path):
 
 
 @responses.activate
-def test_publish_photo_post_live_mock(tmp_path):
+def test_publish_photo_post_live_mock_and_bearer_header(tmp_path):
     img = tmp_path / "card.png"
     img.write_bytes(b"fake-png")
 
     responses.add(
         responses.POST,
-        "https://graph.facebook.com/v21.0/123456/photos",
+        f"https://graph.facebook.com/{DEFAULT_GRAPH_API_VERSION}/123456/photos",
         json={"id": "999", "post_id": "123456_999"},
         status=200,
     )
@@ -164,6 +209,30 @@ def test_publish_photo_post_live_mock(tmp_path):
         dry_run=False,
     )
     assert result["id"] == "999"
+    assert responses.calls[0].request.headers["Authorization"] == "Bearer secret-token"
+
+
+@responses.activate
+def test_publish_photo_post_custom_api_version(tmp_path):
+    img = tmp_path / "card.png"
+    img.write_bytes(b"fake-png")
+
+    responses.add(
+        responses.POST,
+        "https://graph.facebook.com/v24.0/123456/photos",
+        json={"id": "777"},
+        status=200,
+    )
+
+    result = publish_photo_post(
+        page_id="123456",
+        access_token="secret-token",
+        image_path=img,
+        caption="Custom version",
+        dry_run=False,
+        api_version="v24.0",
+    )
+    assert result["id"] == "777"
 
 
 def test_publish_video_post_dry_run(tmp_path):
@@ -194,7 +263,7 @@ def test_publish_video_post_live_mock(tmp_path):
 
     responses.add(
         responses.POST,
-        "https://graph-video.facebook.com/v21.0/123456/videos",
+        f"https://graph-video.facebook.com/{DEFAULT_GRAPH_API_VERSION}/123456/videos",
         json={"id": "888"},
         status=200,
     )
@@ -210,18 +279,26 @@ def test_publish_video_post_live_mock(tmp_path):
 
 
 @responses.activate
-def test_publish_video_post_error_raises(tmp_path):
+def test_publish_video_post_error_190_parsing(tmp_path):
     vid = tmp_path / "reel.mp4"
     vid.write_bytes(b"fake-mp4")
 
     responses.add(
         responses.POST,
-        "https://graph-video.facebook.com/v21.0/123456/videos",
-        json={"error": {"message": "Invalid token"}},
+        f"https://graph-video.facebook.com/{DEFAULT_GRAPH_API_VERSION}/123456/videos",
+        json={
+            "error": {
+                "message": "Error validating access token: Session has expired.",
+                "type": "OAuthException",
+                "code": 190,
+                "error_subcode": 463,
+                "fbtrace_id": "AbCdEf123",
+            }
+        },
         status=400,
     )
 
-    with pytest.raises(RuntimeError, match="Facebook Graph API error \\(400\\)"):
+    with pytest.raises(FacebookGraphError, match="code=190, subcode=463") as exc_info:
         publish_video_post(
             page_id="123456",
             access_token="bad-token",
@@ -229,3 +306,221 @@ def test_publish_video_post_error_raises(tmp_path):
             caption="Video hello",
             dry_run=False,
         )
+
+    err = exc_info.value
+    assert err.status_code == 400
+    assert err.error_code == 190
+    assert err.error_subcode == 463
+    assert err.fbtrace_id == "AbCdEf123"
+    assert err.is_token_error is True
+
+
+@responses.activate
+def test_request_with_retry_5xx_then_success(monkeypatch):
+    sleeps: list[float] = []
+    monkeypatch.setattr("src.facebook_client.time.sleep", sleeps.append)
+
+    url = f"https://graph.facebook.com/{DEFAULT_GRAPH_API_VERSION}/123/feed"
+    responses.add(responses.POST, url, json={"error": {"message": "Temp"}}, status=503)
+    responses.add(responses.POST, url, json={"error": {"message": "Temp2"}}, status=500)
+    responses.add(responses.POST, url, json={"id": "ok-1"}, status=200)
+
+    resp = _request_with_retry("POST", url, max_retries=3, backoff_base=0.5)
+    assert resp.json()["id"] == "ok-1"
+    assert sleeps == [0.5, 1.0]
+
+
+@responses.activate
+def test_request_with_retry_timeout_exhausted(monkeypatch):
+    sleeps: list[float] = []
+    monkeypatch.setattr("src.facebook_client.time.sleep", sleeps.append)
+
+    url = f"https://graph.facebook.com/{DEFAULT_GRAPH_API_VERSION}/123/feed"
+    responses.add(responses.POST, url, body=requests.Timeout("timed out"))
+    responses.add(responses.POST, url, body=requests.Timeout("timed out"))
+
+    with pytest.raises(FacebookGraphError, match="failed after 2 attempts"):
+        _request_with_retry("POST", url, max_retries=2, backoff_base=0.25)
+    assert sleeps == [0.25]
+
+
+def test_publish_reel_post_dry_run(tmp_path):
+    vid = tmp_path / "reel.mp4"
+    vid.write_bytes(b"fake-reel")
+    cap_out = tmp_path / "reel_caption.txt"
+
+    result = publish_reel_post(
+        page_id="",
+        video_path=vid,
+        caption="Reel caption",
+        access_token="",
+        dry_run=True,
+        caption_output_path=cap_out,
+    )
+    assert result["dry_run"] is True
+    assert result["post_format"] == "reel"
+    assert cap_out.read_text(encoding="utf-8") == "Reel caption"
+
+
+@responses.activate
+def test_publish_reel_post_live_3_phase(tmp_path):
+    vid = tmp_path / "reel.mp4"
+    vid.write_bytes(b"reel-bytes-12345")
+
+    reels_url = f"https://graph.facebook.com/{DEFAULT_GRAPH_API_VERSION}/123456/video_reels"
+    rupload_url = f"https://rupload.facebook.com/video-upload/{DEFAULT_GRAPH_API_VERSION}/vid_42"
+
+    responses.add(
+        responses.POST,
+        reels_url,
+        json={"video_id": "vid_42", "upload_url": rupload_url},
+        status=200,
+    )
+    responses.add(
+        responses.POST,
+        rupload_url,
+        json={"success": True},
+        status=200,
+    )
+    responses.add(
+        responses.POST,
+        reels_url,
+        json={"success": True, "post_id": "123456_vid_42"},
+        status=200,
+    )
+
+    result = publish_reel_post(
+        page_id="123456",
+        video_path=vid,
+        caption="My Reel",
+        access_token="tok-123",
+        dry_run=False,
+    )
+    assert result["success"] is True
+    assert result["video_id"] == "vid_42"
+
+    assert len(responses.calls) == 3
+    start_body = parse_qs(responses.calls[0].request.body)
+    assert start_body["upload_phase"] == ["start"]
+    assert responses.calls[0].request.headers["Authorization"] == "Bearer tok-123"
+
+    assert responses.calls[1].request.headers["offset"] == "0"
+    assert responses.calls[1].request.headers["file_size"] == str(len(b"reel-bytes-12345"))
+    assert responses.calls[1].request.body == b"reel-bytes-12345"
+
+    finish_body = parse_qs(responses.calls[2].request.body)
+    assert finish_body["upload_phase"] == ["finish"]
+    assert finish_body["video_id"] == ["vid_42"]
+    assert finish_body["video_state"] == ["PUBLISHED"]
+    assert finish_body["description"] == ["My Reel"]
+
+
+def test_publish_photo_story_dry_run(tmp_path):
+    img = tmp_path / "story.png"
+    img.write_bytes(b"story-png")
+    res = publish_photo_story("123", img, "", dry_run=True)
+    assert res == {"dry_run": True, "image_path": str(img), "post_format": "photo_story"}
+
+
+@responses.activate
+def test_publish_photo_story_live(tmp_path):
+    img = tmp_path / "story.png"
+    img.write_bytes(b"story-png")
+
+    responses.add(
+        responses.POST,
+        f"https://graph.facebook.com/{DEFAULT_GRAPH_API_VERSION}/123456/photos",
+        json={"id": "photo_555"},
+        status=200,
+    )
+    responses.add(
+        responses.POST,
+        f"https://graph.facebook.com/{DEFAULT_GRAPH_API_VERSION}/123456/photo_stories",
+        json={"success": True, "post_id": "123456_555"},
+        status=200,
+    )
+
+    res = publish_photo_story("123456", img, "tok-story", dry_run=False)
+    assert res["success"] is True
+    story_body = parse_qs(responses.calls[1].request.body)
+    assert story_body["photo_id"] == ["photo_555"]
+
+
+def test_publish_video_story_dry_run(tmp_path):
+    vid = tmp_path / "story.mp4"
+    vid.write_bytes(b"story-mp4")
+    res = publish_video_story("123", vid, "", dry_run=True)
+    assert res == {"dry_run": True, "video_path": str(vid), "post_format": "video_story"}
+
+
+@responses.activate
+def test_publish_video_story_live(tmp_path):
+    vid = tmp_path / "story.mp4"
+    vid.write_bytes(b"story-video-bytes")
+
+    stories_url = f"https://graph.facebook.com/{DEFAULT_GRAPH_API_VERSION}/123456/video_stories"
+    rupload_url = f"https://rupload.facebook.com/video-upload/{DEFAULT_GRAPH_API_VERSION}/svid_99"
+
+    responses.add(
+        responses.POST,
+        stories_url,
+        json={"video_id": "svid_99", "upload_url": rupload_url},
+        status=200,
+    )
+    responses.add(responses.POST, rupload_url, json={"success": True}, status=200)
+    responses.add(
+        responses.POST,
+        stories_url,
+        json={"success": True, "post_id": "123456_svid_99"},
+        status=200,
+    )
+
+    res = publish_video_story("123456", vid, "tok-vstory", dry_run=False)
+    assert res["success"] is True
+    assert res["video_id"] == "svid_99"
+    assert len(responses.calls) == 3
+
+
+def test_publish_carousel_post_dry_run_and_empty(tmp_path):
+    with pytest.raises(ValueError, match="at least one image"):
+        publish_carousel_post("123", [], "cap", "tok", dry_run=True)
+
+    imgs = [tmp_path / "s1.png", tmp_path / "s2.png"]
+    for p in imgs:
+        p.write_bytes(b"png")
+
+    res = publish_carousel_post("123", imgs, "Carousel cap", "", dry_run=True)
+    assert res["dry_run"] is True
+    assert res["post_format"] == "carousel"
+    assert len(res["image_paths"]) == 2
+
+
+@responses.activate
+def test_publish_carousel_post_live(tmp_path):
+    imgs = [tmp_path / "s1.png", tmp_path / "s2.png", tmp_path / "s3.png"]
+    for p in imgs:
+        p.write_bytes(b"png")
+
+    photos_url = f"https://graph.facebook.com/{DEFAULT_GRAPH_API_VERSION}/123456/photos"
+    feed_url = f"https://graph.facebook.com/{DEFAULT_GRAPH_API_VERSION}/123456/feed"
+
+    for pid in ("p1", "p2", "p3"):
+        responses.add(responses.POST, photos_url, json={"id": pid}, status=200)
+    responses.add(responses.POST, feed_url, json={"id": "123456_carousel"}, status=200)
+
+    res = publish_carousel_post(
+        page_id="123456",
+        image_paths=imgs,
+        caption="Carousel caption",
+        access_token="tok-car",
+        dry_run=False,
+    )
+    assert res["id"] == "123456_carousel"
+    assert len(responses.calls) == 4
+    feed_payload = json.loads(responses.calls[3].request.body)
+    assert feed_payload["message"] == "Carousel caption"
+    assert feed_payload["attached_media"] == [
+        {"media_fbid": "p1"},
+        {"media_fbid": "p2"},
+        {"media_fbid": "p3"},
+    ]

@@ -727,3 +727,108 @@ def test_fetch_specific_hadith_tirmidhi_accepts_sahih_and_rejects_daif():
     )
 
     assert fetch_specific_hadith("abudawud", 999) is None
+
+
+def test_fetch_curated_seerah_populates_hooks_and_topic_cooldown(tmp_path):
+    import json
+    from src.sources.seerah_client import fetch_curated_seerah
+
+    sample = [
+        {
+            "id": "seerah:t1",
+            "title_ar": "عنوان ١",
+            "title_en": "Title 1",
+            "hook_ar": "خطاف ١",
+            "hook_en": "Hook 1",
+            "arabic_text": "نص عربي ١",
+            "english_text": "English text 1",
+            "lesson_ar": "درس ١",
+            "lesson_en": "Lesson 1",
+            "reference_ar": "البخاري ١",
+            "reference_en": "Bukhari 1",
+            "source_url": "https://sunnah.com/bukhari:1",
+            "topic_tag": "mercy",
+        },
+        {
+            "id": "seerah:t2",
+            "title_ar": "عنوان ٢",
+            "title_en": "Title 2",
+            "hook_ar": "خطاف ٢",
+            "hook_en": "Hook 2",
+            "arabic_text": "نص عربي ٢",
+            "english_text": "English text 2",
+            "lesson_ar": "درس ٢",
+            "lesson_en": "Lesson 2",
+            "reference_ar": "مسلم ٢",
+            "reference_en": "Muslim 2",
+            "source_url": "https://sunnah.com/muslim:2",
+            "topic_tag": "patience",
+        },
+    ]
+    data_file = tmp_path / "seerah.json"
+    data_file.write_text(json.dumps(sample, ensure_ascii=False), encoding="utf-8")
+
+    # Cooldown on "mercy" forces selection of "patience"
+    post = fetch_curated_seerah(data_path=data_file, recent_topics=["charity", "mercy"])
+    assert post is not None
+    assert post.id == "seerah:t2"
+    assert post.hook_ar == "خطاف ٢"
+    assert post.hook_en == "Hook 2"
+    assert post.topic_tag == "patience"
+
+    # If all topics are in recent_topics[-3:], falls back to all candidates instead of returning None
+    fallback = fetch_curated_seerah(
+        data_path=data_file,
+        recent_topics=["old_topic", "mercy", "patience"],
+    )
+    assert fallback is not None
+    assert fallback.id in {"seerah:t1", "seerah:t2"}
+
+
+def test_fetch_curated_seerah_weighted_scoring_and_occasion_fit(tmp_path, monkeypatch):
+    import json
+    from src.sources.seerah_client import fetch_curated_seerah
+
+    sample = [
+        {
+            "id": "seerah:plain",
+            "title_ar": "عادي",
+            "title_en": "Plain",
+            "arabic_text": "نص عادي",
+            "english_text": "Plain text",
+            "reference_ar": "سيرة",
+            "reference_en": "Sirah",
+            "source_url": "",
+            "topic_tag": "history",
+        },
+        {
+            "id": "seerah:boosted",
+            "title_ar": "مميز",
+            "title_en": "Boosted",
+            "hook_ar": "خطاف قوي",
+            "hook_en": "Strong hook",
+            "arabic_text": "نص مميز",
+            "english_text": "Boosted text",
+            "reference_ar": "البخاري",
+            "reference_en": "Bukhari",
+            "source_url": "https://sunnah.com/bukhari:3231",
+            "topic_tag": "mercy",
+        },
+    ]
+    data_file = tmp_path / "seerah_weighted.json"
+    data_file.write_text(json.dumps(sample, ensure_ascii=False), encoding="utf-8")
+
+    captured_weights = []
+
+    def fake_choices(population, weights=None, k=1):
+        captured_weights.append(list(weights))
+        return [population[-1]]
+
+    monkeypatch.setattr("src.sources.seerah_client.random.choices", fake_choices)
+    post = fetch_curated_seerah(data_path=data_file, occasion_tag="jumuah")
+    assert post is not None
+    assert post.id == "seerah:boosted"
+    assert post.hook_ar == "خطاف قوي"
+    assert post.hook_en == "Strong hook"
+    assert len(captured_weights) == 1
+    assert captured_weights[0][1] > captured_weights[0][0]

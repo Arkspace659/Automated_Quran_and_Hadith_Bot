@@ -19,20 +19,28 @@ from src.sources.calendar_scheduler import (
     get_preferred_quran_ayah,
     is_calendar_alert_day,
 )
-from src.sources.dua_client import fetch_curated_dua
+from src.sources.dua_client import fetch_curated_dua, fetch_rabbana_dua
+from src.sources.seerah_client import fetch_curated_seerah
 
 ADHKAR_PATH = Path("data/adhkar_curated.json")
+RABBANA_PATH = Path("data/rabbana_duas.json")
+SEERAH_PATH = Path("data/seerah_curated.json")
 
 
 def test_adhkar_curated_json_schema_and_limits():
     with open(ADHKAR_PATH, "r", encoding="utf-8") as f:
         entries = json.load(f)
 
-    assert 12 <= len(entries) <= 30
+    assert len(entries) >= 60
     valid_categories = {
         "morning_adhkar",
         "evening_adhkar",
         "prophetic_dua",
+        "sleep_waking",
+        "istighfar",
+        "distress_relief",
+        "parents_family",
+        "travel",
         "jumuah",
         "ramadan",
         "arafah",
@@ -79,12 +87,17 @@ def test_fetch_curated_dua_time_of_day_evening():
     assert post.id.startswith("dua:evening:")
 
 
-def test_fetch_curated_dua_time_of_day_prophetic_default():
-    for hour in (13, 23, 2):
-        post = fetch_curated_dua(now=datetime(2025, 1, 15, hour, 0), data_path=ADHKAR_PATH)
-        assert post is not None
-        assert post.content_type == "dua"
-        assert post.id.startswith("dua:prophetic:")
+def test_fetch_curated_dua_time_of_day_istighfar_and_sleep_waking():
+    midday_post = fetch_curated_dua(now=datetime(2025, 1, 15, 13, 0), data_path=ADHKAR_PATH)
+    assert midday_post is not None
+    assert midday_post.content_type == "dua"
+    assert midday_post.id.startswith("dua:istighfar:")
+
+    for hour in (23, 2):
+        night_post = fetch_curated_dua(now=datetime(2025, 1, 15, hour, 0), data_path=ADHKAR_PATH)
+        assert night_post is not None
+        assert night_post.content_type == "dua"
+        assert night_post.id.startswith("dua:sleep_waking:")
 
 
 def test_fetch_curated_dua_explicit_category():
@@ -110,13 +123,14 @@ def test_fetch_curated_dua_deduplication_and_fallback():
     assert fallback_post is not None
     assert fallback_post.id not in morning_ids
 
-    # Exhaust all entries -> returns None
-    exhausted = fetch_curated_dua(
+    # Exhaust all entries -> wraps around and still returns a valid PostContent
+    wrapped = fetch_curated_dua(
         exclude_ids=all_ids,
         now=datetime(2025, 1, 15, 7, 0),
         data_path=ADHKAR_PATH,
     )
-    assert exhausted is None
+    assert wrapped is not None
+    assert wrapped.id in all_ids
 
 
 def test_fetch_curated_dua_missing_file(tmp_path: Path):
@@ -205,7 +219,9 @@ def test_fetch_moroccan_prayer_times_success_and_strips_suffix():
         "Maghrib": "19:45",
         "Isha": "21:05",
     }
-    mock_get.assert_called_once()
+    assert mock_get.call_count == 2
+    assert "habous.gov.ma/data/horaires-2025-01.js" in mock_get.call_args_list[0].args[0]
+    assert "api.aladhan.com" in mock_get.call_args_list[1].args[0]
     call_url = mock_get.call_args.args[0]
     assert "15-01-2025" in call_url
     assert mock_get.call_args.kwargs["params"] == {
@@ -231,7 +247,8 @@ def test_build_calendar_post_white_days_full_moon():
 
     assert post.content_type == "calendar"
     assert post.id == f"calendar:{dt.date().isoformat()}"
-    assert post.source_url == "https://habous.gov.ma"
+    assert post.source_url == "https://www.habous.gov.ma"
+    assert "وزارة الأوقاف والشؤون الإسلامية بالمغرب" in post.reference_ar
     assert post.occasion_tag == "white_days"
     assert post.calendar_data is not None
     assert "Full Moon" in post.calendar_data["moon_phase_en"]
@@ -342,9 +359,10 @@ def test_get_preferred_hadith_and_exclusions():
 
     assert get_preferred_hadith("unknown_occasion") is None
 
-    # Exclude all Dhul-Hijjah hadiths -> returns None
+    # Exclude all Dhul-Hijjah hadiths -> wraps around and returns one from the pool
     dh_all = {f"{col}:{num}" for col, num in OCCASION_HADITHS["dhul_hijjah"]}
-    assert get_preferred_hadith("dhul_hijjah", exclude_ids=dh_all) is None
+    wrapped_hadith = get_preferred_hadith("dhul_hijjah", exclude_ids=dh_all)
+    assert wrapped_hadith in OCCASION_HADITHS["dhul_hijjah"]
 
     # Exclude one of jumuah hadiths -> returns one of the remaining
     first_col, first_num = OCCASION_HADITHS["jumuah"][0]
@@ -426,3 +444,97 @@ def test_is_calendar_alert_day():
     )
     assert is_alert is False
     assert reason is None
+
+
+def test_get_islamic_occasion_new_year_laylatul_qadr_and_timezone():
+    new_year_g = Hijri(1446, 1, 1).to_gregorian()
+    assert get_islamic_occasion(datetime(new_year_g.year, new_year_g.month, new_year_g.day)) == "islamic_new_year"
+
+    qadr_g = Hijri(1446, 9, 27).to_gregorian()
+    assert get_islamic_occasion(datetime(qadr_g.year, qadr_g.month, qadr_g.day)) == "laylatul_qadr"
+
+    # 23:30 UTC on Thursday 2025-01-16 is 00:30 Friday 2025-01-17 in Africa/Casablanca (Jumu'ah)
+    utc_thursday_late = datetime(2025, 1, 16, 23, 30, tzinfo=timezone.utc)
+    assert get_islamic_occasion(utc_thursday_late, tz_name="Africa/Casablanca") == "jumuah"
+
+
+def test_fetch_rabbana_dua_and_wrap_around():
+    with open(RABBANA_PATH, "r", encoding="utf-8") as f:
+        entries = json.load(f)
+    all_ids = {e["id"] for e in entries}
+
+    post = fetch_rabbana_dua(data_path=RABBANA_PATH)
+    assert post is not None
+    assert post.content_type == "rabbana_dua"
+    assert post.id in all_ids
+    assert post.arabic_text
+    assert post.english_text
+
+    wrapped = fetch_rabbana_dua(exclude_ids=all_ids, data_path=RABBANA_PATH)
+    assert wrapped is not None
+    assert wrapped.id in all_ids
+
+
+def test_fetch_curated_seerah_and_wrap_around():
+    with open(SEERAH_PATH, "r", encoding="utf-8") as f:
+        entries = json.load(f)
+    all_ids = {e["id"] for e in entries}
+
+    post = fetch_curated_seerah(data_path=SEERAH_PATH)
+    assert post is not None
+    assert post.content_type == "seerah"
+    assert post.id in all_ids
+    assert post.question_ar
+    assert post.question_en
+    assert post.tafsir_ar
+    assert post.tafsir_en
+
+    wrapped = fetch_curated_seerah(exclude_ids=all_ids, data_path=SEERAH_PATH)
+    assert wrapped is not None
+    assert wrapped.id in all_ids
+
+
+def test_habous_hijri_js_parsing_and_resolution():
+    from datetime import date
+    from src.sources.calendar_scheduler import _parse_habous_hijri_js, resolve_moroccan_hijri_date
+
+    sample_js = """
+    window.HIJRI = {
+      mois: [
+        { debut: '2026-11-11', mois: 6, annee: 1448, duree: 30 },
+        { debut: '2026-12-11', mois: 7, annee: 1448, duree: null }
+      ]
+    };
+    """
+    months = _parse_habous_hijri_js(sample_js)
+    assert len(months) == 2
+    assert resolve_moroccan_hijri_date(date(2026, 12, 18), months) == (1448, 7, 8, True)
+    assert resolve_moroccan_hijri_date(date(2026, 12, 11), months) == (1448, 7, 1, True)
+    assert resolve_moroccan_hijri_date(date(2026, 12, 10), months) == (1448, 6, 30, True)
+
+
+def test_fetch_moroccan_prayer_times_prefers_habous_horaires():
+    sample_horaires = (
+        '(window.HORAIRES_MOIS=window.HORAIRES_MOIS||[]).push('
+        '{"annee":2026,"mois":12,"fuseau":"GMT","cols":["Fajr","Chorouq","Dhuhr","Asr","Maghrib","Ishae"],'
+        '"villes":[{"c":58,"n":"الدار البيضاء","h":'
+        + json.dumps([["05:55", "07:26", "12:32", "15:07", "17:30", "18:49"]] * 31)
+        + '}]});'
+    )
+    mock_resp = MagicMock()
+    mock_resp.status_code = 200
+    mock_resp.text = sample_horaires
+    mock_resp.raise_for_status.return_value = None
+
+    with patch("src.sources.calendar_scheduler.requests.get", return_value=mock_resp) as mock_get:
+        times = fetch_moroccan_prayer_times(city="Casablanca", country="Morocco", now=datetime(2026, 12, 18, 12, 0))
+
+    assert times == {
+        "Fajr": "05:55",
+        "Sunrise": "07:26",
+        "Dhuhr": "12:32",
+        "Asr": "15:07",
+        "Maghrib": "17:30",
+        "Isha": "18:49",
+    }
+    assert "habous.gov.ma/data/horaires-2026-12.js" in mock_get.call_args.args[0]

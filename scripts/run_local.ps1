@@ -4,7 +4,11 @@
 #>
 param(
     [switch]$DryRun,
-    [ValidateSet("", "quran", "hadith", "dua", "calendar", "misconception")]
+    [switch]$Prepare,
+    [int]$LeadMinutes = 15,
+    [switch]$ForceRebuild,
+    [switch]$NoPrepared,
+    [ValidateSet("", "quran", "hadith", "dua", "rabbana_dua", "seerah", "calendar", "misconception")]
     [string]$Type = ""
 )
 
@@ -41,14 +45,25 @@ if (-not (Test-Path $PythonExe)) {
 $env:PYTHONIOENCODING = "utf-8"
 
 $PyArgs = @("-m", "src.main")
-if ($DryRun) {
-    $PyArgs += "--dry-run"
+if ($Prepare) {
+    $PyArgs += @("--prepare", "--lead-minutes", "$LeadMinutes")
+    if ($ForceRebuild) {
+        $PyArgs += "--force-rebuild"
+    }
+} else {
+    if ($DryRun) {
+        $PyArgs += "--dry-run"
+    }
+    if ($NoPrepared) {
+        $PyArgs += "--no-prepared"
+    }
 }
 if ($Type -ne "") {
     $PyArgs += @("--type", $Type)
 }
 
-Write-Log "[START] Running: $PythonExe $($PyArgs -join ' ')"
+$ModeTag = if ($Prepare) { "[PREPARE]" } else { "[PUBLISH]" }
+Write-Log "[START]$ModeTag Running: $PythonExe $($PyArgs -join ' ')"
 
 $Output = & $PythonExe @PyArgs 2>&1
 $ExitCode = $LASTEXITCODE

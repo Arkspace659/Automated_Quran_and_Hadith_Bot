@@ -6,22 +6,33 @@ content:
   mode: diversified
   # Quran recitation video mode: alternate (50% MP4 / 50% PNG), always, never
   quran_video_mode: alternate
-  # Hadith, Dua & Misconception TTS video modes: alternate (50% MP4 / 50% PNG), always, never
+  # Hadith, Dua, Rabbana Dua, Seerah & Misconception video modes: alternate (50% Reel / 50% PNG), always, never
   hadith_video_mode: alternate
   dua_video_mode: alternate
+  rabbana_dua_video_mode: alternate
+  seerah_video_mode: alternate
   misconception_video_mode: alternate
   video_fps: 60
+  # HyperFrames 9:16 Reel settings (used for Quran, Hadith, Dua, Rabbana Dua, and Seerah reels)
+  reel_style: "split_horizon"
+  reel_fps: 30
+  reel_run_check: false
+  reel_quality: "high"
+  reel_min_duration: 6.0
+  reel_max_duration: 60.0
+  reel_pace: "auto"
   # Gemini TTS settings for Hadith & Dua recitation videos
-  # Recommended warm male voices: Charon (calm baritone scholar), Orus (grounded), Umbriel (warm)
+  # Recommended deep bass-baritone voices: Enceladus (deepest scholar), Alnilam (deep), Charon (calm baritone)
   tts_model: "gemini-3.8-flash-tts"
-  tts_voice: "Charon"
-  tts_style: "Warm, resonant male Makkah (Masjid al-Haram) Hadith and Dua reciter voice. Dignified, unhurried, and deeply reverent Classical Arabic (Fusha) delivery with Hijazi Haramain spiritual gravitas, crisp makharij, full tashkeel and i'rab endings, gentle chest warmth, measured pauses at punctuation, and calm, natural pacing without theatrical exaggeration."
+  tts_voice: "Enceladus"
+  tts_style: "Very deep, velvety bass-baritone male senior Islamic scholar voice narrating Sahih Hadith in majestic Classical Arabic (Fusha). Rich low chest resonance, solemn Haramain spiritual gravitas, unhurried dignified cadence, crystal-clear makharij, complete tashkeel and i'rab endings, soft natural breaths at punctuation, and calm heartfelt authority."
   # Trusted Hadith collections to sample from: bukhari, muslim, tirmidhi, abudawud, nawawi40, riyadussalihin
   hadith_collections:
     - bukhari
     - muslim
     - tirmidhi
     - abudawud
+    - nawawi40
   # Quran translation edition (e.g., en.sahih, en.pickthall, en.yusufali)
   quran_translation: "en.sahih"
   # Quran audio reciter edition (e.g., ar.minshawi, ar.alafasy, ar.husary)
@@ -32,6 +43,9 @@ content:
   enable_adhkar: true
   # Enable Arabic (Al-Muyassar) and English (Ibn Kathir) Tafsir for Quran captions
   enable_tafsir: true
+  # Enable Automated Facebook Stories & Carousel posts
+  enable_stories: true
+  enable_carousels: true
   # Location settings for Hijri/prayer calendar cards
   calendar_city: "Casablanca"
   calendar_country: "Morocco"
@@ -53,7 +67,12 @@ design:
 
 paths:
   state_file: "state/published_history.json"
+  prepared_post_file: "state/prepared_post.json"
+  staged_output_dir: "output/staged"
   fallback_file: "data/fallback_content.json"
   output_image: "output/latest_post.png"
   output_video: "output/latest_post.mp4"
   output_caption: "output/latest_caption.txt"
+
+facebook:
+  api_version: "v25.0"

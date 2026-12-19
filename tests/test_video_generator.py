@@ -403,7 +403,7 @@ def test_synthesize_arabic_audio_uses_gemini_tts_and_wraps_pcm_as_wav(tmp_path, 
     assert content.parts[0].speech_metadata.style == DEFAULT_TTS_STYLE
     speech_cfg = call_kwargs["config"].speech_config
     assert speech_cfg.language_code == DEFAULT_TTS_LANGUAGE_CODE
-    assert speech_cfg.voice_config.prebuilt_voice_config.voice_name == "Charon"
+    assert speech_cfg.voice_config.prebuilt_voice_config.voice_name == "Enceladus"
     assert out == dest
     assert dest.read_bytes().startswith(b"RIFF")
 

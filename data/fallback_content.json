@@ -52,5 +52,41 @@
     "reference_ar": "صحيح البخاري - حديث رقم ٦٠١٨",
     "reference_en": "Sahih al-Bukhari 6018",
     "source_url": "https://sunnah.com/bukhari:6018"
+  },
+  {
+    "id": "dua:fallback:1",
+    "content_type": "dua",
+    "arabic_text": "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ.",
+    "english_text": "Our Lord, give us in this world that which is good and in the Hereafter that which is good, and protect us from the punishment of the Fire.",
+    "reference_ar": "صحيح البخاري - حديث رقم ٦٣٨٩",
+    "reference_en": "Sahih al-Bukhari 6389 (Surah Al-Baqarah 2:201)",
+    "source_url": "https://sunnah.com/bukhari:6389"
+  },
+  {
+    "id": "dua:fallback:2",
+    "content_type": "dua",
+    "arabic_text": "يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ.",
+    "english_text": "O Turner of the hearts, keep my heart firm upon Your religion.",
+    "reference_ar": "سنن الترمذي - حديث رقم ٢١٤٠",
+    "reference_en": "Jami` at-Tirmidhi 2140",
+    "source_url": "https://sunnah.com/tirmidhi:2140"
+  },
+  {
+    "id": "dua:fallback:3",
+    "content_type": "dua",
+    "arabic_text": "اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ، وَشُكْرِكَ، وَحُسْنِ عِبَادَتِكَ.",
+    "english_text": "O Allah, help me to remember You, to give thanks to You, and to worship You in the best of manners.",
+    "reference_ar": "سنن أبي داود - حديث رقم ١٥٢٢",
+    "reference_en": "Sunan Abi Dawud 1522",
+    "source_url": "https://sunnah.com/abudawud:1522"
+  },
+  {
+    "id": "dua:fallback:4",
+    "content_type": "dua",
+    "arabic_text": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى.",
+    "english_text": "O Allah, indeed I ask You for guidance, piety, chastity, and self-sufficiency.",
+    "reference_ar": "صحيح مسلم - حديث رقم ٢٧٢١",
+    "reference_en": "Sahih Muslim 2721a",
+    "source_url": "https://sunnah.com/muslim:2721a"
   }
 ]

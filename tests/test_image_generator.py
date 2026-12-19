@@ -8,11 +8,17 @@ import struct
 import pytest
 
 from src.image_generator import (
+    CAROUSEL_TEMPLATE_PATH,
+    STORY_TEMPLATE_PATH,
     THEMES,
     VIDEO_TEMPLATE_PATH,
+    generate_carousel_images,
     generate_post_image,
+    generate_story_image,
     generate_video_highlight_frames,
     render_card_html,
+    render_carousel_slide_html,
+    render_story_html,
     render_video_card_html,
     select_nature_mood,
     select_theme,
@@ -173,8 +179,7 @@ def test_generate_misconception_post_image_renders_exact_dimensions(tmp_path):
     for theme in THEMES:
         rendered_html = render_card_html(post=post, theme=theme, branding="Daily Guidance • هداية يومية")
         assert f'data-theme="{theme}"' in rendered_html
-        assert "الرد على الشبهات" in rendered_html
-        assert "CLARIFYING MISCONCEPTIONS" in rendered_html
+        assert '<div class="badge">' not in rendered_html
         assert post.question_ar in rendered_html
         assert post.question_en in rendered_html
 
@@ -353,3 +358,143 @@ def test_generate_video_highlight_frames_supports_jpeg_format(tmp_path):
         assert frame.name == f"frame_{idx:03d}.jpg"
         assert frame.exists()
         assert frame.read_bytes().startswith(b"\xff\xd8\xff")
+
+
+@pytest.mark.parametrize("theme", ["night_stars", "meadow_dawn", "rose_dusk"])
+def test_generate_story_image_renders_9_16_and_safe_zones(tmp_path, theme):
+    story_template = STORY_TEMPLATE_PATH.read_text(encoding="utf-8")
+    assert "1080px" in story_template
+    assert "1920px" in story_template
+    assert "padding: 250px 66px 280px" in story_template
+
+    posts = [
+        PostContent(
+            id="dua:morning:1",
+            content_type="dua",
+            arabic_text="أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ",
+            english_text="We have reached the morning and at this very time all sovereignty belongs to Allah.",
+            reference_ar="أذكار الصباح",
+            reference_en="Morning Adhkar • Hisn al-Muslim",
+            occasion_tag="morning_adhkar",
+        ),
+        _calendar_post(),
+    ]
+
+    for idx, post in enumerate(posts):
+        rendered_html = render_story_html(
+            post=post,
+            theme=theme,
+            branding="Daily Guidance • هداية يومية",
+        )
+        assert f'data-theme="{theme}"' in rendered_html
+        out_path = tmp_path / f"story_{idx}_{theme}.png"
+        result = generate_story_image(post=post, output_path=out_path, theme=theme)
+        assert result.exists()
+        assert result.stat().st_size > 10_000
+        assert _read_png_dimensions(result) == (1080, 1920)
+
+
+def test_generate_carousel_images_renders_4_5_with_indicators(tmp_path):
+    carousel_template = CAROUSEL_TEMPLATE_PATH.read_text(encoding="utf-8")
+    assert '<div class="badge">' not in carousel_template
+    assert "{{SLIDE_INDICATOR}}" in carousel_template
+    assert "scrollHeight > card.clientHeight" in carousel_template
+
+    post = PostContent(
+        id="quran:94:5",
+        content_type="quran",
+        arabic_text="فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا",
+        english_text="For indeed, with hardship will be ease. Indeed, with hardship will be ease.",
+        reference_ar="سورة الشرح - آية ٥-٦",
+        reference_en="Surah Ash-Sharh 94:5-6",
+        tafsir_ar="تكرار البشارة بأن مع كل ضيق فرجاً ويسراً قريباً.",
+        tafsir_en="Allah repeats the promise twice: ease accompanies hardship, never trailing behind it.",
+        source_url="https://quran.com/94/5",
+    )
+
+    slides = generate_carousel_images(
+        post=post,
+        output_dir=tmp_path / "carousel",
+        theme="ocean_calm",
+    )
+    assert len(slides) == 3
+    for idx, slide_path in enumerate(slides, start=1):
+        assert slide_path.name == f"slide_{idx:02d}.png"
+        assert slide_path.exists()
+        assert slide_path.stat().st_size > 10_000
+        assert _read_png_dimensions(slide_path) == (1080, 1350)
+
+    html_slide_1 = render_carousel_slide_html(
+        slide={
+            "arabic_text": post.arabic_text,
+            "english_text": post.english_text,
+            "reference_ar": post.reference_ar,
+            "reference_en": post.reference_en,
+        },
+        theme="ocean_calm",
+        branding="Daily Guidance • هداية يومية",
+        slide_index=1,
+        total_slides=3,
+        series_badge="Reflections • تدبر",
+    )
+    assert '<div class="badge">' not in html_slide_1
+    assert "1/3" in html_slide_1
+
+
+def test_card_and_misconception_support_optional_occasion_badge():
+    plain_post = PostContent(
+        id="quran:1:1",
+        content_type="quran",
+        arabic_text="بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+        english_text="In the name of Allah, the Entirely Merciful, the Especially Merciful.",
+        reference_ar="سورة الفاتحة - آية ١",
+        reference_en="Surah Al-Fatihah 1:1",
+    )
+    plain_html = render_card_html(plain_post, theme="night_stars", branding="Daily Guidance")
+    assert '<div class="meta-badge">' not in plain_html
+
+    tagged_post = plain_post.model_copy(update={"occasion_tag": "jumuah_mubarak"})
+    tagged_html = render_card_html(tagged_post, theme="night_stars", branding="Daily Guidance")
+    assert '<div class="meta-badge">JUMUAH MUBARAK</div>' in tagged_html
+
+    misc_tagged = _misconception_post().model_copy(update={"occasion_tag": "ramadan_series"})
+    misc_html = render_card_html(misc_tagged, theme="night_stars", branding="Daily Guidance")
+    assert '<div class="meta-badge">RAMADAN SERIES</div>' in misc_html
+
+
+def test_calendar_card_avoids_hardcoded_gmt_plus_1_and_morocco_strings():
+    post = PostContent(
+        id="calendar:2026-05-01",
+        content_type="calendar",
+        arabic_text="١٤ ذو القعدة ١٤٤٧ هـ",
+        english_text="14 Dhul Qi'dah 1447 AH",
+        reference_ar="التقويم الهجري • لندن",
+        reference_en="Islamic Calendar • London, UK",
+        calendar_data={
+            "hijri_ar": "١٤ ذو القعدة ١٤٤٧ هـ",
+            "hijri_en": "14 Dhul Qi'dah 1447 AH",
+            "gregorian_ar": "الجمعة، 1 مايو 2026",
+            "gregorian_en": "Friday, 1 May 2026",
+            "local_time": "09:15",
+            "timezone_label": "BST",
+            "city": "London",
+            "country": "United Kingdom",
+            "country_ar": "المملكة المتحدة",
+            "prayer_times": {
+                "Fajr": "03:45",
+                "Sunrise": "05:31",
+                "Dhuhr": "13:02",
+                "Asr": "17:08",
+                "Maghrib": "20:26",
+                "Isha": "22:02",
+            },
+        },
+    )
+
+    rendered = render_card_html(post, theme="golden_desert", branding="Daily Guidance")
+    assert "(GMT+1)" not in rendered
+    assert "Moroccan Prayer Times" not in rendered
+    assert "ISLAMIC CALENDAR • MOROCCO" not in rendered
+    assert "09:15 (BST)" in rendered
+    assert "London Prayer Times" in rendered
+    assert "ISLAMIC CALENDAR • UNITED KINGDOM" in rendered

@@ -316,7 +316,7 @@ def fetch_random_hadith(
     index_path: str | Path | None = DEFAULT_HADITH_INDEX_PATH,
 ) -> PostContent | None:
     """Fetch a verified Sahih Hadith in Arabic and English with exact Sunnah.com alignment."""
-    active_collections = collections or ["bukhari", "muslim"]
+    active_collections = collections or ["bukhari", "muslim", "tirmidhi", "abudawud", "nawawi40"]
     excluded = exclude_ids or set()
     indexed_candidates = _load_indexed_candidates(
         index_path=index_path,

@@ -2,15 +2,65 @@
 
 from __future__ import annotations
 
+import json
 import random
 import re
-from datetime import datetime, timedelta, timezone, tzinfo
+from datetime import date, datetime, timedelta, timezone, tzinfo
+from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import requests
 from hijridate import Gregorian
 
 from src.models import PostContent
+
+HABOUS_BASE_URL = "https://www.habous.gov.ma"
+HABOUS_HIJRI_JS_URL = f"{HABOUS_BASE_URL}/data/hijri.js"
+HABOUS_HORAIRES_JS_URL = f"{HABOUS_BASE_URL}/data/horaires-{{year:04d}}-{{month:02d}}.js"
+HABOUS_OFFICIAL_SOURCE_AR = "التاريخ الرسمي المعتمد من وزارة الأوقاف والشؤون الإسلامية بالمغرب"
+HABOUS_OFFICIAL_SOURCE_EN = "Official Date • Ministry of Habous & Islamic Affairs (Morocco)"
+_HABOUS_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+    ),
+    "Accept": "*/*",
+    "Accept-Language": "ar,fr;q=0.9,en;q=0.8",
+}
+_HABOUS_HIJRI_ENTRY_RE = re.compile(
+    r"\{\s*debut\s*:\s*['\"](\d{4}-\d{2}-\d{2})['\"]\s*,\s*"
+    r"mois\s*:\s*(\d+)\s*,\s*annee\s*:\s*(\d+)\s*,\s*duree\s*:\s*(null|\d+)\s*\}"
+)
+_HABOUS_HORAIRES_PUSH_RE = re.compile(r"\.push\((\{.*\})\)\s*;?\s*$", re.S)
+_HABOUS_CITY_AR_MAP: dict[str, str] = {
+    "casablanca": "الدار البيضاء",
+    "rabat": "الرباط",
+    "marrakech": "مراكش",
+    "marrakesh": "مراكش",
+    "fes": "فاس",
+    "fez": "فاس",
+    "tangier": "طنجة",
+    "tanger": "طنجة",
+    "agadir": "أكادير",
+    "oujda": "وجدة",
+    "meknes": "مكناس",
+    "tetouan": "تطوان",
+    "kenitra": "القنيطرة",
+    "sale": "سلا",
+    "safi": "آسفي",
+    "el jadida": "الجديدة",
+    "mohammedia": "المحمدية",
+    "laayoune": "العيون",
+    "dakhla": "الداخلة",
+    "essaouira": "الصويرة",
+    "nador": "الناظور",
+    "taza": "تازة",
+    "settat": "سطات",
+    "beni mellal": "بني ملال",
+    "khouribga": "خريبكة",
+    "ouarzazate": "ورزازات",
+    "errachidia": "الرشيدية",
+}
 
 ALADHAN_TIMINGS_URL = "https://api.aladhan.com/v1/timingsByCity/{date_str}"
 MOROCCO_HABOUS_METHOD = 21
@@ -20,9 +70,11 @@ _TZ_SUFFIX_RE = re.compile(r"\s*\([^)]*\)")
 OCCASION_QURAN_AYAHS: dict[str, list[tuple[int, int]]] = {
     "eid_fitr": [(2, 185), (10, 58), (87, 14)],
     "eid_adha": [(108, 1), (108, 2), (22, 37)],
+    "islamic_new_year": [(9, 36), (10, 5)],
     "arafah": [(5, 3), (2, 198)],
     "ashura": [(26, 62), (26, 63)],
     "dhul_hijjah": [(22, 27), (22, 28), (89, 2)],
+    "laylatul_qadr": [(97, 1), (97, 3), (44, 3)],
     "ramadan": [(2, 183), (2, 185), (97, 1)],
     "white_days": [(2, 183), (2, 184), (33, 35)],
     "jumuah": [(18, 10), (18, 110), (62, 9)],
@@ -31,7 +83,9 @@ OCCASION_QURAN_AYAHS: dict[str, list[tuple[int, int]]] = {
 
 OCCASION_HADITHS: dict[str, list[tuple[str, int]]] = {
     "jumuah": [("bukhari", 877), ("bukhari", 935), ("muslim", 1965)],
+    "laylatul_qadr": [("bukhari", 2017), ("bukhari", 2020), ("muslim", 1165)],
     "ramadan": [("bukhari", 1899), ("bukhari", 1901), ("muslim", 1079)],
+    "islamic_new_year": [("bukhari", 1), ("bukhari", 3197)],
     "dhul_hijjah": [("bukhari", 971), ("bukhari", 1655)],
     "arafah": [("bukhari", 1659), ("bukhari", 1667)],
     "ashura": [("bukhari", 2000), ("bukhari", 2001), ("bukhari", 2006)],
@@ -107,15 +161,23 @@ def _get_timezone(tz_name: str) -> tzinfo:
         return timezone.utc
 
 
-def get_islamic_occasion(now: datetime | None = None) -> str | None:
+def get_islamic_occasion(
+    now: datetime | None = None,
+    tz_name: str = "Africa/Casablanca",
+) -> str | None:
     """Detect notable Islamic calendar occasions for the given date.
 
     Checks major Hijri occasions first (Eid al-Fitr, Eid al-Adha, Arafah,
-    Ashura, Dhul-Hijjah first 10 days, Ramadan, White Days 13-15), then weekly
+    Islamic New Year, Ashura, Dhul-Hijjah first 10 days, Laylatul Qadr /
+    last 10 nights of Ramadan, Ramadan, White Days 13-15), then weekly
     Jumu'ah (Friday) and Sunnah fasting days (Monday/Thursday). Returns None on
     ordinary days.
     """
-    current = now if now is not None else datetime.now()
+    tz = _get_timezone(tz_name)
+    if now is None:
+        current = datetime.now(tz)
+    else:
+        current = now.replace(tzinfo=tz) if now.tzinfo is None else now.astimezone(tz)
     hijri = Gregorian(current.year, current.month, current.day).to_hijri()
 
     if (hijri.month, hijri.day) == (10, 1):
@@ -124,10 +186,14 @@ def get_islamic_occasion(now: datetime | None = None) -> str | None:
         return "eid_adha"
     if (hijri.month, hijri.day) == (12, 9):
         return "arafah"
+    if (hijri.month, hijri.day) == (1, 1):
+        return "islamic_new_year"
     if hijri.month == 1 and hijri.day in (9, 10):
         return "ashura"
     if hijri.month == 12 and 1 <= hijri.day <= 10:
         return "dhul_hijjah"
+    if hijri.month == 9 and hijri.day >= 21:
+        return "laylatul_qadr"
     if hijri.month == 9:
         return "ramadan"
     if hijri.day in (13, 14, 15) and hijri.month != 12:
@@ -161,9 +227,8 @@ def get_preferred_hadith(
             for col, num in options
             if f"{col}:{num}" not in exclude_ids and f"hadith:{col}:{num}" not in exclude_ids
         ]
-        if not filtered:
-            return None
-        return random.choice(filtered)
+        if filtered:
+            return random.choice(filtered)
     return random.choice(options)
 
 
@@ -219,14 +284,132 @@ def is_calendar_alert_day(
     return False, None
 
 
+def _parse_habous_hijri_js(js_text: str) -> list[dict[str, Any]]:
+    """Parse official Ministry of Habous Hijri month start entries from data/hijri.js."""
+    entries: list[dict[str, Any]] = []
+    for debut_str, mois_str, annee_str, duree_str in _HABOUS_HIJRI_ENTRY_RE.findall(js_text or ""):
+        try:
+            debut_date = date.fromisoformat(debut_str)
+        except ValueError:
+            continue
+        entries.append(
+            {
+                "debut": debut_date,
+                "mois": int(mois_str),
+                "annee": int(annee_str),
+                "duree": None if duree_str == "null" else int(duree_str),
+            }
+        )
+    entries.sort(key=lambda item: item["debut"])
+    return entries
+
+
+def fetch_habous_hijri_months(timeout: int = 15) -> list[dict[str, Any]]:
+    """Fetch official Moroccan Ministry of Habous announced Hijri month starts."""
+    try:
+        response = requests.get(
+            HABOUS_HIJRI_JS_URL,
+            headers=_HABOUS_HEADERS,
+            timeout=timeout,
+        )
+        response.raise_for_status()
+        response.encoding = "utf-8"
+        return _parse_habous_hijri_js(response.text)
+    except Exception:
+        return []
+
+
+def resolve_moroccan_hijri_date(
+    target_date: date,
+    habous_months: list[dict[str, Any]] | None = None,
+) -> tuple[int, int, int, bool]:
+    """Resolve (hijri_year, hijri_month, hijri_day, is_official_habous) for a Gregorian date.
+
+    Uses official lunar-sighting announcements from habous.gov.ma when available,
+    falling back to Hijri calculation aligned to the latest announced month start
+    for future dates or plain Umm al-Qura calculation for historical dates.
+    """
+    months = habous_months or []
+    for entry in reversed(months):
+        debut = entry["debut"]
+        if target_date >= debut:
+            delta = (target_date - debut).days
+            duree = entry["duree"]
+            max_days = duree if duree is not None else 30
+            if delta < max_days:
+                return entry["annee"], entry["mois"], delta + 1, True
+            break
+
+    # If target_date is beyond the latest active announced month, shift by the latest official delta
+    # so upcoming event countdowns (e.g., White Days, Ramadan) stay consistent with Morocco's calendar.
+    if months:
+        latest = months[-1]
+        if target_date > latest["debut"]:
+            debut = latest["debut"]
+            calc_at_debut = Gregorian(debut.year, debut.month, debut.day).to_hijri()
+            # If calculated Umm al-Qura at official debut was day 2 (i.e. 1 day ahead of Morocco),
+            # shift target_date back by 1 day before converting.
+            if calc_at_debut.month == latest["mois"] and calc_at_debut.day > 1:
+                day_shift = calc_at_debut.day - 1
+                shifted = target_date - timedelta(days=day_shift)
+                h = Gregorian(shifted.year, shifted.month, shifted.day).to_hijri()
+                return h.year, h.month, h.day, False
+
+    h = Gregorian(target_date.year, target_date.month, target_date.day).to_hijri()
+    return h.year, h.month, h.day, False
+
+
+def _fetch_habous_official_prayer_times(
+    city: str,
+    current: datetime,
+    timeout: int = 15,
+) -> dict[str, str]:
+    """Fetch official Moroccan prayer times directly from habous.gov.ma monthly JS data."""
+    url = HABOUS_HORAIRES_JS_URL.format(year=current.year, month=current.month)
+    target_ar = _HABOUS_CITY_AR_MAP.get(city.strip().lower(), city.strip())
+    try:
+        response = requests.get(url, headers=_HABOUS_HEADERS, timeout=timeout)
+        response.raise_for_status()
+        response.encoding = "utf-8"
+        match = _HABOUS_HORAIRES_PUSH_RE.search(response.text)
+        if not match:
+            return {}
+        payload = json.loads(match.group(1))
+        villes = payload.get("villes") or []
+        day_idx = current.day - 1
+        for ville in villes:
+            name = str(ville.get("n") or "").strip()
+            if name == target_ar or target_ar in name:
+                hours = ville.get("h") or []
+                if 0 <= day_idx < len(hours) and len(hours[day_idx]) >= 6:
+                    row = hours[day_idx]
+                    return {
+                        "Fajr": str(row[0]).strip(),
+                        "Sunrise": str(row[1]).strip(),
+                        "Dhuhr": str(row[2]).strip(),
+                        "Asr": str(row[3]).strip(),
+                        "Maghrib": str(row[4]).strip(),
+                        "Isha": str(row[5]).strip(),
+                    }
+        return {}
+    except Exception:
+        return {}
+
+
 def fetch_moroccan_prayer_times(
     city: str = "Casablanca",
     country: str = "Morocco",
     now: datetime | None = None,
     timeout: int = 15,
 ) -> dict[str, str]:
-    """Fetch Moroccan prayer times from AlAdhan API using Habous method 21."""
+    """Fetch Moroccan prayer times from official habous.gov.ma data, falling back to AlAdhan method 21."""
     current = now if now is not None else datetime.now(_get_timezone("Africa/Casablanca"))
+
+    if country.strip().lower() in ("morocco", "maroc", "المغرب"):
+        habous_times = _fetch_habous_official_prayer_times(city=city, current=current, timeout=timeout)
+        if habous_times:
+            return habous_times
+
     date_str = current.strftime("%d-%m-%Y")
     url = ALADHAN_TIMINGS_URL.format(date_str=date_str)
 
@@ -337,26 +520,29 @@ def _detect_moon_phase(hijri_day: int) -> tuple[str, str]:
     return "End of Lunar Month (Dark Moon)", "محاق آخر الشهر"
 
 
-def _find_next_upcoming_event(current: datetime) -> tuple[str, str]:
+def _find_next_upcoming_event(
+    current: datetime,
+    habous_months: list[dict[str, Any]] | None = None,
+) -> tuple[str, str]:
     """Find the nearest upcoming notable Islamic event and days remaining."""
     for offset in range(1, 367):
         candidate = current + timedelta(days=offset)
-        h = Gregorian(candidate.year, candidate.month, candidate.day).to_hijri()
+        _, h_month, h_day, _ = resolve_moroccan_hijri_date(candidate.date(), habous_months)
         event: tuple[str, str] | None = None
 
-        if (h.month, h.day) == (10, 1):
+        if (h_month, h_day) == (10, 1):
             event = ("Eid al-Fitr", "عيد الفطر")
-        elif (h.month, h.day) == (12, 9):
+        elif (h_month, h_day) == (12, 9):
             event = ("Day of Arafah", "يوم عرفة")
-        elif (h.month, h.day) == (12, 10):
+        elif (h_month, h_day) == (12, 10):
             event = ("Eid al-Adha", "عيد الأضحى")
-        elif (h.month, h.day) == (9, 1):
+        elif (h_month, h_day) == (9, 1):
             event = ("Start of Ramadan", "بداية شهر رمضان")
-        elif (h.month, h.day) == (1, 1):
+        elif (h_month, h_day) == (1, 1):
             event = ("Islamic New Year", "رأس السنة الهجرية")
-        elif (h.month, h.day) == (1, 10):
+        elif (h_month, h_day) == (1, 10):
             event = ("Day of Ashura", "يوم عاشوراء")
-        elif h.day == 13 and h.month != 12:
+        elif h_day == 13 and h_month != 12:
             event = ("Ayyam al-Bid (White Days)", "الأيام البيض")
         elif candidate.weekday() == 4:
             event = ("Jumu'ah (Friday)", "يوم الجمعة")
@@ -376,29 +562,30 @@ def build_calendar_post(
     tz_name: str = "Africa/Casablanca",
     now: datetime | None = None,
 ) -> PostContent:
-    """Build a daily Islamic calendar PostContent with Hijri date, highlights, and prayer times."""
+    """Build a daily Islamic calendar PostContent with official Moroccan Habous Hijri date & prayer times."""
     tz = _get_timezone(tz_name)
     if now is None:
         current = datetime.now(tz)
     else:
         current = now.replace(tzinfo=tz) if now.tzinfo is None else now.astimezone(tz)
 
-    hijri = Gregorian(current.year, current.month, current.day).to_hijri()
+    habous_months = fetch_habous_hijri_months() if country.strip().lower() in ("morocco", "maroc", "المغرب") else []
+    h_year, h_month, h_day, is_official_habous = resolve_moroccan_hijri_date(current.date(), habous_months)
     weekday = current.weekday()
     date_iso = current.date().isoformat()
     morocco_time = current.strftime("%H:%M")
 
-    hijri_en = f"{hijri.day} {HIJRI_MONTHS_EN[hijri.month]} {hijri.year} AH"
-    hijri_ar = f"{hijri.day} {HIJRI_MONTHS_AR[hijri.month]} {hijri.year} هـ"
+    hijri_en = f"{h_day} {HIJRI_MONTHS_EN[h_month]} {h_year} AH"
+    hijri_ar = f"{h_day} {HIJRI_MONTHS_AR[h_month]} {h_year} هـ"
     gregorian_en = current.strftime("%A, %d %B %Y")
     gregorian_ar = (
         f"{WEEKDAYS_AR[weekday]}، {current.day} {GREGORIAN_MONTHS_AR[current.month]} {current.year}"
     )
 
-    occasion_tag, occasion_en, occasion_ar = _detect_occasion_details(hijri.month, hijri.day, weekday)
-    fasting_en, fasting_ar = _detect_fasting_details(hijri.month, hijri.day, weekday)
-    moon_phase_en, moon_phase_ar = _detect_moon_phase(hijri.day)
-    upcoming_en, upcoming_ar = _find_next_upcoming_event(current)
+    occasion_tag, occasion_en, occasion_ar = _detect_occasion_details(h_month, h_day, weekday)
+    fasting_en, fasting_ar = _detect_fasting_details(h_month, h_day, weekday)
+    moon_phase_en, moon_phase_ar = _detect_moon_phase(h_day)
+    upcoming_en, upcoming_ar = _find_next_upcoming_event(current, habous_months=habous_months)
     prayer_times = fetch_moroccan_prayer_times(city=city, country=country, now=current)
 
     arabic_text = f"{hijri_ar} • {occasion_ar} • {fasting_ar} • القادم: {upcoming_ar}"
@@ -421,6 +608,10 @@ def build_calendar_post(
         "upcoming_ar": upcoming_ar,
         "upcoming_en": upcoming_en,
         "prayer_times": prayer_times,
+        "official_source_ar": HABOUS_OFFICIAL_SOURCE_AR,
+        "official_source_en": HABOUS_OFFICIAL_SOURCE_EN,
+        "source_url": HABOUS_BASE_URL,
+        "is_official_habous": is_official_habous,
     }
 
     return PostContent(
@@ -428,9 +619,9 @@ def build_calendar_post(
         content_type="calendar",
         arabic_text=arabic_text,
         english_text=english_text,
-        reference_ar=f"التقويم الهجري • {city}، {country}",
-        reference_en=f"Islamic Calendar • {city}, {country}",
-        source_url="https://habous.gov.ma",
+        reference_ar=HABOUS_OFFICIAL_SOURCE_AR,
+        reference_en=HABOUS_OFFICIAL_SOURCE_EN,
+        source_url=HABOUS_BASE_URL,
         occasion_tag=occasion_tag,
         calendar_data=calendar_data,
     )

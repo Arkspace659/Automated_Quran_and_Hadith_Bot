@@ -12,18 +12,19 @@ from google import genai
 from google.genai import types
 
 DEFAULT_GEMINI_TTS_MODEL = "gemini-3.8-flash-tts"
-DEFAULT_GEMINI_TTS_VOICE = "Charon"
+DEFAULT_GEMINI_TTS_VOICE = "Enceladus"
 DEFAULT_ARABIC_VOICE = DEFAULT_GEMINI_TTS_VOICE
 DEFAULT_SAMPLE_RATE = 24000
 DEFAULT_TTS_LANGUAGE_CODE = "ar"
 DEFAULT_TTS_CACHE_DIR = Path("state/tts_cache")
 MAX_TTS_CACHE_FILES = 200
 DEFAULT_TTS_STYLE = (
-    "Warm, resonant male Makkah (Masjid al-Haram) Hadith and Dua reciter voice. "
-    "Dignified, unhurried, and deeply reverent Classical Arabic (Fusha) delivery "
-    "with Hijazi Haramain spiritual gravitas, crisp makharij, full tashkeel and "
-    "i'rab endings, gentle chest warmth, measured pauses at punctuation, and "
-    "calm, natural pacing without theatrical exaggeration."
+    "Very deep, velvety bass-baritone male senior Islamic scholar voice "
+    "narrating Sahih Hadith in majestic Classical Arabic (Fusha). Rich low "
+    "chest resonance, solemn Haramain spiritual gravitas, unhurried "
+    "dignified cadence, crystal-clear makharij, complete tashkeel and "
+    "i'rab endings, soft natural breaths at punctuation, and calm "
+    "heartfelt authority."
 )
 
 

@@ -101,13 +101,83 @@
     "misconception:16",
     "hadith:muslim:305a",
     "quran:14:7",
-    "quran:26:48"
+    "quran:26:48",
+    "hadith:muslim:572m",
+    "dua:white_days:2",
+    "misconception:26",
+    "quran:2:183",
+    "hadith:abudawud:4623",
+    "dua:evening:2",
+    "seerah:4",
+    "dua:prophetic:6",
+    "quran:11:33",
+    "misconception:23",
+    "hadith:abudawud:4026",
+    "rabbana:35",
+    "quran:2:184",
+    "misconception:12",
+    "hadith:bukhari:1",
+    "seerah:21",
+    "rabbana:28",
+    "dua:evening:5",
+    "calendar:2026-12-18"
   ],
-  "last_type": "quran",
-  "last_theme_index": 1,
-  "last_published_at": "2026-11-28T23:05:44.816775+00:00",
+  "last_type": "calendar",
+  "last_theme_index": 0,
+  "last_published_at": "2026-12-18T20:00:23.656223+00:00",
   "last_quran_was_video": true,
-  "last_hadith_was_video": true,
+  "last_hadith_was_video": false,
   "last_dua_was_video": true,
-  "last_misconception_was_video": true
+  "last_misconception_was_video": false,
+  "last_calendar_was_video": false,
+  "last_seerah_was_video": true,
+  "last_rabbana_dua_was_video": false,
+  "recent_types": [
+    "misconception",
+    "hadith",
+    "rabbana_dua",
+    "quran",
+    "misconception",
+    "hadith",
+    "seerah",
+    "rabbana_dua",
+    "dua",
+    "calendar"
+  ],
+  "recent_topics": [
+    "mercy",
+    "guidance",
+    "knowledge",
+    "family"
+  ],
+  "last_format": "photo",
+  "published_by_type": {
+    "seerah": [
+      "seerah:4",
+      "seerah:21"
+    ],
+    "dua": [
+      "dua:prophetic:6",
+      "dua:evening:5"
+    ],
+    "quran": [
+      "quran:11:33",
+      "quran:2:184"
+    ],
+    "misconception": [
+      "misconception:23",
+      "misconception:12"
+    ],
+    "hadith": [
+      "hadith:abudawud:4026",
+      "hadith:bukhari:1"
+    ],
+    "rabbana_dua": [
+      "rabbana:35",
+      "rabbana:28"
+    ],
+    "calendar": [
+      "calendar:2026-12-18"
+    ]
+  }
 }

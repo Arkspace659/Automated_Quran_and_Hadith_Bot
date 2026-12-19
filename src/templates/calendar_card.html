@@ -497,7 +497,7 @@
       line-height: 1.35;
     }
 
-    /* Moroccan Prayer Times Section */
+    /* Prayer Times Section */
     .prayer-section {
       position: relative;
       z-index: 2;
@@ -657,10 +657,19 @@
     }
 
     .ref-en {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 600;
       color: var(--text-muted);
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
+    }
+
+    .ref-source {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--accent-bright);
+      letter-spacing: 0.6px;
+      opacity: 0.94;
+      margin-top: 2px;
     }
 
     .branding-row {
@@ -732,9 +741,9 @@
     <!-- Header Badge -->
     <header class="header">
       <div class="badge">
-        <span class="badge-ar">التقويم الهجري • المغرب</span>
+        <span class="badge-ar">{{CALENDAR_HEADER_AR}}</span>
         <span class="badge-sep">✦</span>
-        <span>ISLAMIC CALENDAR • MOROCCO</span>
+        <span>{{CALENDAR_HEADER_EN}}</span>
       </div>
     </header>
 
@@ -771,7 +780,7 @@
         <div class="location-pill">
           <span>{{CITY}}, {{COUNTRY}}</span>
           <span>•</span>
-          <span>{{MOROCCO_TIME}} (GMT+1)</span>
+          <span>{{LOCAL_TIME}}</span>
         </div>
       </section>
 
@@ -805,12 +814,12 @@
         </div>
       </section>
 
-      <!-- Moroccan Prayer Times 3x2 Grid -->
+      <!-- Prayer Times 3x2 Grid -->
       <section class="prayer-section">
         <div class="section-title">
           <span class="section-title-ar">مواقيت الصلاة</span>
           <span>•</span>
-          <span>Moroccan Prayer Times</span>
+          <span>{{PRAYER_HEADER_EN}}</span>
         </div>
         <div class="prayer-grid">
           <div class="prayer-card">
@@ -871,6 +880,7 @@
       <div class="references">
         <div class="ref-ar">{{REF_AR}}</div>
         <div class="ref-en">{{REF_EN}}</div>
+        <div class="ref-source">🔗 {{SOURCE_URL}}</div>
       </div>
       <div class="branding-row">
         <span class="branding-line"></span>
