@@ -125,7 +125,7 @@ flowchart LR
    ```
    - Ensure `ffmpeg` / `ffprobe` are installed and available on `PATH` (or at `C:\ffmpeg\bin\`).
    - HyperFrames CLI (`hyperframes`) is used for 9:16 Split-Horizon Reels; when absent, the pipeline falls back to `src/video_generator.py`.
-   - `faster-whisper` is optional for word-level caption synchronization; when absent, `audio_mastering.py` falls back to ligature-aware character-weighted timings.
+   - `faster-whisper` (included in `requirements.txt`) provides word-level caption synchronization; if unavailable at runtime, `audio_mastering.py` falls back to ligature-aware character-weighted timings.
 
 2. **Configure `.env`** in the project root:
    ```env

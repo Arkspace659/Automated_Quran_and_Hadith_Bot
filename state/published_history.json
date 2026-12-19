@@ -120,37 +120,47 @@
     "seerah:21",
     "rabbana:28",
     "dua:evening:5",
-    "calendar:2026-12-18"
+    "calendar:2026-12-18",
+    "quran:18:81",
+    "misconception:15",
+    "hadith:abudawud:3940",
+    "quran:53:44",
+    "hadith:abudawud:4179",
+    "hadith:muslim:2261b",
+    "hadith:muslim:2878b",
+    "misconception:22",
+    "rabbana:39"
   ],
-  "last_type": "calendar",
-  "last_theme_index": 0,
-  "last_published_at": "2026-12-18T20:00:23.656223+00:00",
+  "last_type": "rabbana_dua",
+  "last_theme_index": 4,
+  "last_published_at": "2026-12-19T15:46:18.123912+00:00",
   "last_quran_was_video": true,
-  "last_hadith_was_video": false,
+  "last_hadith_was_video": true,
   "last_dua_was_video": true,
   "last_misconception_was_video": false,
   "last_calendar_was_video": false,
   "last_seerah_was_video": true,
-  "last_rabbana_dua_was_video": false,
+  "last_rabbana_dua_was_video": true,
   "recent_types": [
-    "misconception",
-    "hadith",
-    "rabbana_dua",
+    "calendar",
     "quran",
     "misconception",
     "hadith",
-    "seerah",
-    "rabbana_dua",
-    "dua",
-    "calendar"
+    "quran",
+    "hadith",
+    "hadith",
+    "hadith",
+    "misconception",
+    "rabbana_dua"
   ],
   "recent_topics": [
     "mercy",
     "guidance",
     "knowledge",
-    "family"
+    "family",
+    "guidance"
   ],
-  "last_format": "photo",
+  "last_format": "reel",
   "published_by_type": {
     "seerah": [
       "seerah:4",
@@ -162,19 +172,28 @@
     ],
     "quran": [
       "quran:11:33",
-      "quran:2:184"
+      "quran:2:184",
+      "quran:18:81",
+      "quran:53:44"
     ],
     "misconception": [
       "misconception:23",
-      "misconception:12"
+      "misconception:12",
+      "misconception:15",
+      "misconception:22"
     ],
     "hadith": [
       "hadith:abudawud:4026",
-      "hadith:bukhari:1"
+      "hadith:bukhari:1",
+      "hadith:abudawud:3940",
+      "hadith:abudawud:4179",
+      "hadith:muslim:2261b",
+      "hadith:muslim:2878b"
     ],
     "rabbana_dua": [
       "rabbana:35",
-      "rabbana:28"
+      "rabbana:28",
+      "rabbana:39"
     ],
     "calendar": [
       "calendar:2026-12-18"
