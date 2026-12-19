@@ -378,6 +378,7 @@ def _sample_dua_post() -> PostContent:
 def test_synthesize_arabic_audio_uses_gemini_tts_and_wraps_pcm_as_wav(tmp_path, monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setenv("TTS_CACHE_DIR", "off")
+    monkeypatch.setenv("TTS_KEY_HEALTH_PATH", "off")
     dest = tmp_path / "nested" / "tts.wav"
 
     fake_inline = MagicMock(data=b"\x01\x00\x02\x00", mime_type="audio/L16;rate=24000")
@@ -411,6 +412,7 @@ def test_synthesize_arabic_audio_uses_gemini_tts_and_wraps_pcm_as_wav(tmp_path, 
 def test_synthesize_arabic_audio_allows_custom_style_and_voice(tmp_path, monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setenv("TTS_CACHE_DIR", "off")
+    monkeypatch.setenv("TTS_KEY_HEALTH_PATH", "off")
     dest = tmp_path / "custom.wav"
 
     fake_inline = MagicMock(data=b"RIFF\x00\x00\x00\x00WAVE", mime_type="audio/wav")
@@ -449,6 +451,7 @@ def test_synthesize_arabic_audio_requires_api_key(tmp_path, monkeypatch):
 
 def test_synthesize_arabic_audio_falls_back_to_backup_key(tmp_path, monkeypatch):
     monkeypatch.setenv("TTS_CACHE_DIR", "off")
+    monkeypatch.setenv("TTS_KEY_HEALTH_PATH", "off")
     monkeypatch.setenv("GEMINI_API_KEY", "exhausted-key")
     monkeypatch.setenv("GEMINI_BACKUP_API_KEYS", "backup-key-1, backup-key-2")
     dest = tmp_path / "backup.wav"
@@ -477,6 +480,7 @@ def test_synthesize_arabic_audio_rejects_empty_text(tmp_path):
 
 def test_synthesize_arabic_audio_uses_and_populates_cache(tmp_path, monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setenv("TTS_KEY_HEALTH_PATH", "off")
     cache_dir = tmp_path / "tts_cache"
     out_1 = tmp_path / "first.wav"
     out_2 = tmp_path / "second.wav"
