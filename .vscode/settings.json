@@ -1,0 +1,10 @@
+{
+  "github.copilot.chat.commitMessageGeneration.instructions": [
+    {
+      "text": "Always format the commit subject strictly as: vMAJOR.MINOR.PATCH <type>(optional-scope): <short imperative summary>. Check the previous commit version in git history and bump PATCH for fix/docs/test/refactor/chore/style/build/ci/revert, MINOR for feat, and MAJOR for breaking changes (feat!:)."
+    },
+    {
+      "file": "CONTRIBUTING.md"
+    }
+  ]
+}
