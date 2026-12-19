@@ -1,0 +1,3 @@
+{
+  "install": "set -e; if ! command -v ffmpeg >/dev/null 2>&1; then sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y ffmpeg; fi; if ! command -v hyperframes >/dev/null 2>&1; then npm install -g hyperframes; fi; python3 -m pip install --no-input -r requirements.txt && ffmpeg -version >/dev/null && hyperframes --version >/dev/null && python3 -c \"import requests, pydantic, yaml, playwright, dotenv, hijridate, google.genai, faster_whisper\""
+}
