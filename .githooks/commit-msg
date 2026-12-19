@@ -1,25 +1,25 @@
 #!/bin/sh
-# Enforce Conventional Commits format (Option A: Conventional Commits + SemVer tags).
+# Enforce Option B: SemVer prefix + Conventional Commits in every commit subject.
 # See CONTRIBUTING.md for full guidelines.
 
 msg_file="$1"
 subject="$(head -n 1 "$msg_file" | tr -d '\r')"
 
-# Ignore comments and empty lines (git itself will reject empty messages)
+# Ignore comments, empty lines, and git-generated merge/revert/fixup/squash commits
 case "$subject" in
   ""|\#*) exit 0 ;;
   "Merge "*|"Revert "*|"fixup! "*|"squash! "*) exit 0 ;;
 esac
 
-pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9._/-]+\))?!?: .+'
+pattern='^v[0-9]+\.[0-9]+\.[0-9]+ (feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9._/-]+\))?!?: .+'
 
 if ! printf '%s\n' "$subject" | grep -Eq "$pattern"; then
-  echo "ERROR: Commit message does not follow Conventional Commits." >&2
+  echo "ERROR: Commit message does not follow versioned Conventional Commits (Option B)." >&2
   echo "  Got:      $subject" >&2
-  echo "  Expected: <type>(optional-scope): <short summary>" >&2
+  echo "  Expected: vMAJOR.MINOR.PATCH <type>(optional-scope): <short summary>" >&2
   echo "  Types:    feat | fix | docs | style | refactor | perf | test | build | ci | chore | revert" >&2
-  echo "  Example:  feat(tts): add LRU key selection with persisted cooldowns" >&2
-  echo "  Breaking: feat!: rename config option  (or add BREAKING CHANGE: footer)" >&2
-  echo "  See CONTRIBUTING.md for SemVer (vMAJOR.MINOR.PATCH) release tagging rules." >&2
+  echo "  Example:  v1.1.0 feat(tts): add LRU key selection with persisted cooldowns" >&2
+  echo "  Breaking: v2.0.0 feat!: rename config option  (or add BREAKING CHANGE: footer)" >&2
+  echo "  See CONTRIBUTING.md for SemVer bump rules." >&2
   exit 1
 fi

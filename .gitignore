@@ -8,4 +8,5 @@ venv/
 *.egg-info/
 logs/
 state/tts_cache/
+state/tts_key_health.json
 src/templates/_render_*.html
