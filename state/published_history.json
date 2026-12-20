@@ -134,6 +134,7 @@
     "quran:39:53",
     "quran:57:4",
     "quran:29:69",
+    "seerah:11",
     "calendar:2026-12-20"
   ],
   "last_type": "calendar",
@@ -147,7 +148,6 @@
   "last_seerah_was_video": true,
   "last_rabbana_dua_was_video": true,
   "recent_types": [
-    "quran",
     "hadith",
     "hadith",
     "hadith",
@@ -156,6 +156,7 @@
     "quran",
     "quran",
     "quran",
+    "seerah",
     "calendar"
   ],
   "recent_topics": [
@@ -169,7 +170,8 @@
   "published_by_type": {
     "seerah": [
       "seerah:4",
-      "seerah:21"
+      "seerah:21",
+      "seerah:11"
     ],
     "dua": [
       "dua:prophetic:6",
