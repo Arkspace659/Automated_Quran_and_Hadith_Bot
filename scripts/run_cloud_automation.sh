@@ -130,6 +130,27 @@ try:
 except Exception:
     print("unknown")
 ')"
+            NEXT_VERSION="$(python3 -c '
+import re
+import subprocess
+
+try:
+    out = subprocess.check_output(
+        ["git", "log", "-n", "50", "--format=%s"],
+        text=True,
+        stderr=subprocess.DEVNULL,
+    )
+    for line in out.splitlines():
+        m = re.match(r"^v(\d+)\.(\d+)\.(\d+)\s", line)
+        if m:
+            print(f"v{m.group(1)}.{m.group(2)}.{int(m.group(3)) + 1}")
+            raise SystemExit(0)
+except Exception:
+    pass
+print("v1.0.0")
+')"
+            COMMIT_MSG="${NEXT_VERSION} chore(state): record automated post ${LATEST_ID}"
+
             GIT_COMMIT_ARGS=()
             if ! git config user.name >/dev/null 2>&1; then
                 GIT_COMMIT_ARGS+=(-c "user.name=Antigravity Automation")
@@ -142,18 +163,28 @@ except Exception:
                 echo "[ERROR] Failed to stage $STATE_FILE." >&2
                 exit 1
             fi
-            if ! git "${GIT_COMMIT_ARGS[@]}" commit -m "chore(state): record automated post ${LATEST_ID}"; then
-                echo "[ERROR] Failed to commit $STATE_FILE." >&2
+            if ! git "${GIT_COMMIT_ARGS[@]}" commit -m "$COMMIT_MSG"; then
+                echo "[ERROR] Failed to commit $STATE_FILE (message: $COMMIT_MSG)." >&2
                 exit 1
+            fi
+            if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+                gh auth setup-git >/dev/null 2>&1 || true
             fi
             if ! git push origin main; then
                 echo "[WARN] First git push failed; retrying once after git pull --rebase origin main." >&2
-                if ! (git pull --rebase origin main && git push origin main); then
-                    echo "[ERROR] Failed to push updated $STATE_FILE to origin/main." >&2
+                if ! git pull --rebase origin main; then
+                    git rebase --abort >/dev/null 2>&1 || true
+                    echo "[ERROR] git pull --rebase origin main failed; aborting push of $STATE_FILE." >&2
+                    echo "[HINT] Check git credentials (e.g. 'gh auth setup-git'), repo write permissions, or conflicts in $STATE_FILE." >&2
+                    exit 1
+                fi
+                if ! git push origin main; then
+                    echo "[ERROR] Failed to push updated $STATE_FILE to origin/main after rebase." >&2
+                    echo "[HINT] Check git credentials (e.g. 'gh auth setup-git'), repo write permissions, or branch protection on main." >&2
                     exit 1
                 fi
             fi
-            echo "[OK] Committed and pushed $STATE_FILE (latest ID: ${LATEST_ID})."
+            echo "[OK] Committed and pushed $STATE_FILE (${COMMIT_MSG})."
         else
             echo "[INFO] No changes in $STATE_FILE; nothing to commit or push."
         fi

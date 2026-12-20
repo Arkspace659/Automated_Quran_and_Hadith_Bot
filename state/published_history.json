@@ -133,11 +133,12 @@
     "rabbana:39",
     "quran:39:53",
     "quran:57:4",
-    "quran:29:69"
+    "quran:29:69",
+    "calendar:2026-12-20"
   ],
-  "last_type": "quran",
+  "last_type": "calendar",
   "last_theme_index": 4,
-  "last_published_at": "2026-12-19T17:35:59.550175+00:00",
+  "last_published_at": "2026-12-20T08:01:42+00:00",
   "last_quran_was_video": true,
   "last_hadith_was_video": true,
   "last_dua_was_video": true,
@@ -146,7 +147,6 @@
   "last_seerah_was_video": true,
   "last_rabbana_dua_was_video": true,
   "recent_types": [
-    "hadith",
     "quran",
     "hadith",
     "hadith",
@@ -155,7 +155,8 @@
     "rabbana_dua",
     "quran",
     "quran",
-    "quran"
+    "quran",
+    "calendar"
   ],
   "recent_topics": [
     "mercy",
@@ -204,7 +205,8 @@
       "rabbana:39"
     ],
     "calendar": [
-      "calendar:2026-12-18"
+      "calendar:2026-12-18",
+      "calendar:2026-12-20"
     ]
   }
 }
