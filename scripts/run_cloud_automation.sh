@@ -168,7 +168,9 @@ print("v1.0.0")
                 exit 1
             fi
             if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
-                gh auth setup-git >/dev/null 2>&1 || true
+                if ! git config --get-all credential.https://github.com.helper 2>/dev/null | grep -q '[^[:space:]]'; then
+                    gh auth setup-git >/dev/null 2>&1 || true
+                fi
             fi
             if ! git push origin main; then
                 echo "[WARN] First git push failed; retrying once after git pull --rebase origin main." >&2
