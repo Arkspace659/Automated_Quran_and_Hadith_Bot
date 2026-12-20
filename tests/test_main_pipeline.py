@@ -6,9 +6,19 @@ from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
+
 from src.main import fetch_next_content, prepare_next_post, run_pipeline
 from src.models import AppConfig, ContentConfig, FacebookConfig, PathsConfig, PostContent
-from src.state import load_prepared_post, load_state
+from src.state import PublishState, load_prepared_post, load_state, save_state
+
+
+@pytest.fixture(autouse=True)
+def _isolate_dotenv_and_fb_creds(monkeypatch):
+    """Prevent unit tests from loading real .env secrets or hitting live Facebook API."""
+    monkeypatch.setattr("src.main.load_dotenv", lambda *args, **kwargs: False)
+    monkeypatch.delenv("FB_PAGE_ID", raising=False)
+    monkeypatch.delenv("FB_ACCESS_TOKEN", raising=False)
 
 
 def _sample_post(
@@ -481,3 +491,139 @@ def test_prepare_and_fast_path_publish_staged_reel(tmp_path):
     saved = load_state(cfg.paths.state_file)
     assert "hadith:bukhari:999" in saved.published_ids
     assert saved.last_hadith_was_video is True
+
+
+def test_run_pipeline_reconciles_live_before_selecting_and_skips_on_dry_run(tmp_path, monkeypatch):
+    monkeypatch.setenv("FB_PAGE_ID", "123456")
+    monkeypatch.setenv("FB_ACCESS_TOKEN", "live-token")
+    cfg = AppConfig(
+        content=ContentConfig(
+            mode="hadith_only",
+            hadith_video_mode="never",
+            enable_calendar_awareness=False,
+            enable_stories=False,
+        ),
+        paths=_make_paths(tmp_path),
+        facebook=FacebookConfig(api_version="v25.0"),
+    )
+    img_file = tmp_path / "out.png"
+    img_file.write_bytes(b"png")
+
+    def _fake_reconcile(state, **kwargs):
+        updated = state.model_copy(
+            update={"published_ids": [*state.published_ids, "hadith:bukhari:1"]}
+        )
+        return updated, ["hadith:bukhari:1"]
+
+    with (
+        patch("src.main.AppConfig.from_yaml", return_value=cfg),
+        patch("src.main.reconcile_state_from_facebook", side_effect=_fake_reconcile) as mock_rec,
+        patch(
+            "src.main.fetch_next_content",
+            return_value=_sample_post("hadith", post_id="hadith:bukhari:2"),
+        ) as mock_fetch,
+        patch("src.main.generate_post_image", return_value=img_file),
+        patch("src.main.publish_photo_post", return_value={"id": "fb_2"}),
+    ):
+        run_pipeline(dry_run=False)
+
+    mock_rec.assert_called_once()
+    assert "hadith:bukhari:1" in mock_fetch.call_args.kwargs["exclude_ids"]
+    saved = load_state(cfg.paths.state_file)
+    assert "hadith:bukhari:1" in saved.published_ids
+    assert "hadith:bukhari:2" in saved.published_ids
+
+    # Dry-run MUST skip reconciliation even when credentials are present
+    with (
+        patch("src.main.AppConfig.from_yaml", return_value=cfg),
+        patch("src.main.reconcile_state_from_facebook") as mock_rec_dry,
+        patch(
+            "src.main.fetch_next_content",
+            return_value=_sample_post("hadith", post_id="hadith:bukhari:3"),
+        ),
+        patch("src.main.generate_post_image", return_value=img_file),
+        patch("src.main.publish_photo_post", return_value={"dry_run": True}),
+    ):
+        run_pipeline(dry_run=True)
+
+    mock_rec_dry.assert_not_called()
+
+
+def test_prepare_next_post_reconciles_when_credentials_present(tmp_path, monkeypatch):
+    monkeypatch.setenv("FB_PAGE_ID", "123456")
+    monkeypatch.setenv("FB_ACCESS_TOKEN", "live-token")
+    cfg = AppConfig(
+        content=ContentConfig(
+            mode="hadith_only",
+            hadith_video_mode="never",
+            enable_calendar_awareness=False,
+            enable_stories=False,
+        ),
+        paths=_make_paths(tmp_path),
+    )
+    img_file = tmp_path / "staged" / "staged_post.png"
+
+    def _fake_img(**kwargs):
+        img_file.parent.mkdir(parents=True, exist_ok=True)
+        img_file.write_bytes(b"png")
+        return img_file
+
+    def _fake_reconcile(state, **kwargs):
+        updated = state.model_copy(
+            update={"published_ids": [*state.published_ids, "hadith:bukhari:10"]}
+        )
+        return updated, ["hadith:bukhari:10"]
+
+    with (
+        patch("src.main.AppConfig.from_yaml", return_value=cfg),
+        patch("src.main.reconcile_state_from_facebook", side_effect=_fake_reconcile) as mock_rec,
+        patch(
+            "src.main.fetch_next_content",
+            return_value=_sample_post("hadith", post_id="hadith:bukhari:11"),
+        ) as mock_fetch,
+        patch("src.main.generate_post_image", side_effect=_fake_img),
+    ):
+        prepare_next_post(lead_minutes=15)
+
+    mock_rec.assert_called_once()
+    assert "hadith:bukhari:10" in mock_fetch.call_args.kwargs["exclude_ids"]
+    assert "hadith:bukhari:10" in load_state(cfg.paths.state_file).published_ids
+
+
+def test_run_pipeline_saves_state_before_story_upload(tmp_path):
+    cfg = AppConfig(
+        content=ContentConfig(
+            mode="hadith_only",
+            hadith_video_mode="never",
+            enable_calendar_awareness=False,
+            enable_stories=True,
+        ),
+        paths=_make_paths(tmp_path),
+    )
+    save_state(cfg.paths.state_file, PublishState(published_ids=["hadith:bukhari:0"]))
+    img_file = tmp_path / "out.png"
+    story_file = tmp_path / "out_story.png"
+    story_file.write_bytes(b"png")
+    seen_before_story: dict[str, list[str]] = {}
+
+    def _story_crash(**kwargs):
+        # Verify primary post is ALREADY persisted before Story upload executes
+        seen_before_story["ids"] = load_state(cfg.paths.state_file).published_ids
+        raise RuntimeError("story upload timeout")
+
+    with (
+        patch("src.main.AppConfig.from_yaml", return_value=cfg),
+        patch(
+            "src.main.fetch_next_content",
+            return_value=_sample_post("hadith", post_id="hadith:bukhari:77"),
+        ),
+        patch("src.main.generate_post_image", return_value=img_file),
+        patch("src.main.generate_story_image", return_value=story_file),
+        patch("src.main.publish_photo_post", return_value={"id": "feed_77"}),
+        patch("src.main.publish_photo_story", side_effect=_story_crash),
+    ):
+        summary = run_pipeline(dry_run=False)
+
+    assert "hadith:bukhari:77" in seen_before_story["ids"]
+    assert summary["story_response"] is None
+    assert "hadith:bukhari:77" in load_state(cfg.paths.state_file).published_ids

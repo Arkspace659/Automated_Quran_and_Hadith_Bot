@@ -13,6 +13,7 @@ from src.facebook_client import (
     DEFAULT_GRAPH_API_VERSION,
     FacebookGraphError,
     _request_with_retry,
+    fetch_recent_posts,
     format_caption,
     publish_carousel_post,
     publish_photo_post,
@@ -524,3 +525,173 @@ def test_publish_carousel_post_live(tmp_path):
         {"media_fbid": "p2"},
         {"media_fbid": "p3"},
     ]
+
+
+def test_fetch_recent_posts_missing_credentials_returns_empty():
+    assert fetch_recent_posts("", "tok") == []
+    assert fetch_recent_posts("123456", "") == []
+
+
+@responses.activate
+def test_fetch_recent_posts_merges_dedups_and_filters_since():
+    since_iso = "2026-12-20T08:00:00+00:00"
+    # 2026-12-20T08:00:00Z = 1797753600; minus 60s skew buffer = 1797753540
+    expected_since_ts = 1797753540
+
+    responses.add(
+        responses.GET,
+        f"https://graph.facebook.com/{DEFAULT_GRAPH_API_VERSION}/123456/published_posts",
+        json={
+            "data": [
+                {
+                    "id": "p_photo",
+                    "message": "Photo caption",
+                    "created_time": "2026-12-20T08:05:00+0000",
+                    "attachments": {"data": [{"type": "photo", "description": "fallback"}]},
+                },
+                {
+                    "id": "p_carousel",
+                    "message": "",
+                    "created_time": "2026-12-20T08:10:00+0000",
+                    "attachments": {"data": [{"type": "album", "description": "Carousel desc"}]},
+                },
+                {
+                    "id": "shared_id",
+                    "message": "",
+                    "created_time": "2026-12-20T08:15:00+0000",
+                    "attachments": {"data": [{"type": "photo"}]},
+                },
+                {
+                    "id": "p_too_old",
+                    "message": "Old post",
+                    "created_time": "2026-12-20T07:58:00+0000",
+                },
+            ]
+        },
+        status=200,
+    )
+    responses.add(
+        responses.GET,
+        f"https://graph.facebook.com/{DEFAULT_GRAPH_API_VERSION}/123456/video_reels",
+        json={
+            "data": [
+                {
+                    "id": "shared_id",
+                    "description": "Reel caption",
+                    "created_time": "2026-12-20T08:15:00+0000",
+                },
+                {
+                    "id": "r_within_skew",
+                    "description": "Within skew buffer",
+                    "created_time": "2026-12-20T07:59:30+0000",
+                },
+                {
+                    "id": "r_old",
+                    "description": "Before skew buffer",
+                    "created_time": "2026-12-20T07:58:59+0000",
+                },
+            ]
+        },
+        status=200,
+    )
+    responses.add(
+        responses.GET,
+        f"https://graph.facebook.com/{DEFAULT_GRAPH_API_VERSION}/123456/videos",
+        json={
+            "data": [
+                {
+                    "id": "v_1",
+                    "description": "Standard video",
+                    "created_time": "2026-12-20T08:20:00+0000",
+                },
+                {
+                    "id": "shared_id",
+                    "description": "Video duplicate of reel",
+                    "created_time": "2026-12-20T08:15:00+0000",
+                },
+            ]
+        },
+        status=200,
+    )
+
+    posts = fetch_recent_posts("123456", "tok-read", since=since_iso, limit=20)
+    assert [p["id"] for p in posts] == [
+        "r_within_skew",
+        "p_photo",
+        "p_carousel",
+        "shared_id",
+        "v_1",
+    ]
+    assert posts[0]["post_format"] == "reel"
+    assert posts[1]["post_format"] == "photo"
+    assert posts[1]["text"] == "Photo caption"
+    assert posts[2]["post_format"] == "carousel"
+    assert posts[2]["text"] == "Carousel desc"
+    assert posts[3]["post_format"] == "reel"
+    assert posts[3]["text"] == "Reel caption"
+    assert posts[4]["post_format"] == "video"
+
+    first_url = responses.calls[0].request.url
+    assert f"since={expected_since_ts}" in first_url
+    assert "limit=20" in first_url
+    for call in responses.calls:
+        assert call.request.headers["Authorization"] == "Bearer tok-read"
+
+
+@responses.activate
+def test_fetch_recent_posts_fail_open_single_edge_and_no_token_leak(capsys):
+    secret = "super-secret-fb-token-xyz"
+    responses.add(
+        responses.GET,
+        f"https://graph.facebook.com/{DEFAULT_GRAPH_API_VERSION}/123456/published_posts",
+        json={
+            "data": [
+                {
+                    "id": "ok_photo",
+                    "message": "Still returned",
+                    "created_time": "2026-12-20T09:00:00+0000",
+                }
+            ]
+        },
+        status=200,
+    )
+    responses.add(
+        responses.GET,
+        f"https://graph.facebook.com/{DEFAULT_GRAPH_API_VERSION}/123456/video_reels",
+        json={"error": {"message": f"Missing permission for {secret}", "code": 10}},
+        status=403,
+    )
+    responses.add(
+        responses.GET,
+        f"https://graph.facebook.com/{DEFAULT_GRAPH_API_VERSION}/123456/videos",
+        json={"data": []},
+        status=200,
+    )
+
+    posts = fetch_recent_posts("123456", secret)
+    assert len(posts) == 1
+    assert posts[0]["id"] == "ok_photo"
+
+    out = capsys.readouterr().out
+    assert "[WARN]" in out
+    assert "video_reels" in out
+    assert secret not in out
+    assert "[REDACTED]" in out
+
+
+@responses.activate
+def test_fetch_recent_posts_all_edges_fail_returns_empty(capsys, monkeypatch):
+    monkeypatch.setattr("src.facebook_client.time.sleep", lambda *_: None)
+    secret = "tok-all-fail-999"
+    for edge in ("published_posts", "video_reels", "videos"):
+        responses.add(
+            responses.GET,
+            f"https://graph.facebook.com/{DEFAULT_GRAPH_API_VERSION}/123456/{edge}",
+            json={"error": {"message": "Permission denied", "code": 200}},
+            status=403,
+        )
+
+    assert fetch_recent_posts("123456", secret) == []
+    out = capsys.readouterr().out
+    assert out.count("[WARN]") == 3
+    assert secret not in out

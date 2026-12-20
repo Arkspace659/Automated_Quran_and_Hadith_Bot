@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 import os
 import sys
 from pathlib import Path
-from typing import Literal
+from typing import Callable, Literal
 
 from dotenv import load_dotenv
 
@@ -41,6 +41,7 @@ from src.sources.misconception_client import fetch_curated_misconception
 from src.sources.quran_client import fetch_random_ayah, fetch_specific_ayah
 from src.sources.seerah_client import fetch_curated_seerah
 from src.state import (
+    PublishState,
     choose_next_content_type,
     clear_prepared_post,
     is_prepared_post_valid,
@@ -51,6 +52,7 @@ from src.state import (
     save_state,
     should_use_video,
 )
+from src.state_reconciler import reconcile_state_from_facebook
 from src.video_generator import generate_content_video
 
 REEL_ELIGIBLE_TYPES: tuple[ContentType, ...] = (
@@ -265,6 +267,40 @@ def _render_post_assets(
     return post_format, image_path, video_path, carousel_paths, story_path
 
 
+def _maybe_reconcile_state(
+    state: PublishState,
+    config: AppConfig,
+    *,
+    page_id: str,
+    access_token: str,
+    is_dry_run: bool,
+) -> PublishState:
+    """Reconcile state against live Facebook posts when not dry-run and credentials exist."""
+    if is_dry_run or not page_id or not access_token:
+        return state
+    try:
+        reconciled, recovered_ids = reconcile_state_from_facebook(
+            state,
+            page_id=page_id,
+            access_token=access_token,
+            api_version=config.facebook.api_version,
+            calendar_timezone=config.content.calendar_timezone,
+        )
+        if recovered_ids:
+            save_state(config.paths.state_file, reconciled)
+            print(
+                f"[INFO] Reconciled {len(recovered_ids)} post(s) from Facebook: "
+                f"{', '.join(recovered_ids)}"
+            )
+        return reconciled
+    except Exception as exc:
+        msg = str(exc)
+        if access_token and access_token in msg:
+            msg = msg.replace(access_token, "[REDACTED]")
+        print(f"[WARN] Facebook state reconciliation error ({msg}); continuing fail-open.")
+        return state
+
+
 def _publish_rendered_assets(
     *,
     post_format: Literal["photo", "carousel", "video", "reel"],
@@ -277,6 +313,7 @@ def _publish_rendered_assets(
     page_id: str,
     access_token: str,
     is_dry_run: bool,
+    on_primary_published: Callable[[dict], None] | None = None,
 ) -> tuple[dict, dict | None]:
     """Upload rendered primary media and optional companion Story to Facebook."""
     api_version = config.facebook.api_version
@@ -323,6 +360,9 @@ def _publish_rendered_assets(
             api_version=api_version,
         )
 
+    if on_primary_published is not None:
+        on_primary_published(result)
+
     story_response: dict | None = None
     if config.content.enable_stories and story_path is not None and story_path.is_file():
         try:
@@ -351,6 +391,15 @@ def prepare_next_post(
     load_dotenv(override=True)
     config = AppConfig.from_yaml(config_path)
     state = load_state(config.paths.state_file)
+    page_id = os.getenv("FB_PAGE_ID", "")
+    access_token = os.getenv("FB_ACCESS_TOKEN", "")
+    state = _maybe_reconcile_state(
+        state,
+        config,
+        page_id=page_id,
+        access_token=access_token,
+        is_dry_run=False,
+    )
 
     existing = load_prepared_post(config.paths.prepared_post_file)
     if (
@@ -477,6 +526,13 @@ def run_pipeline(
 
     page_id = os.getenv("FB_PAGE_ID", "")
     access_token = os.getenv("FB_ACCESS_TOKEN", "")
+    state = _maybe_reconcile_state(
+        state,
+        config,
+        page_id=page_id,
+        access_token=access_token,
+        is_dry_run=is_dry_run,
+    )
 
     used_prepared = False
     prepared = load_prepared_post(config.paths.prepared_post_file) if (use_prepared and force_type is None) else None
@@ -529,20 +585,12 @@ def run_pipeline(
             output_video=config.paths.output_video,
         )
 
-    result, story_response = _publish_rendered_assets(
-        post_format=post_format,
-        image_path=image_path,
-        video_path=video_path,
-        carousel_paths=carousel_paths,
-        story_path=story_path,
-        caption=caption,
-        config=config,
-        page_id=page_id,
-        access_token=access_token,
-        is_dry_run=is_dry_run,
-    )
+    persisted = False
 
-    if not is_dry_run:
+    def _persist_primary_publication(_result: dict) -> None:
+        nonlocal persisted
+        if is_dry_run or persisted:
+            return
         updated_state = record_publication(
             state=state,
             content_id=post.id,
@@ -555,6 +603,24 @@ def run_pipeline(
         save_state(config.paths.state_file, updated_state)
         if used_prepared:
             clear_prepared_post(config.paths.prepared_post_file)
+        persisted = True
+
+    result, story_response = _publish_rendered_assets(
+        post_format=post_format,
+        image_path=image_path,
+        video_path=video_path,
+        carousel_paths=carousel_paths,
+        story_path=story_path,
+        caption=caption,
+        config=config,
+        page_id=page_id,
+        access_token=access_token,
+        is_dry_run=is_dry_run,
+        on_primary_published=_persist_primary_publication,
+    )
+
+    if not is_dry_run and not persisted:
+        _persist_primary_publication(result)
 
     return {
         "post_id": post.id,

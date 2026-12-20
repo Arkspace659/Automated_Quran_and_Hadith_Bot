@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import json
 import re
 import time
@@ -696,3 +697,216 @@ def delete_post(
         headers=_auth_headers(access_token),
         timeout=timeout,
     ).json()
+
+
+_POST_FORMAT_RANK: dict[str, int] = {
+    "photo": 0,
+    "carousel": 1,
+    "video": 2,
+    "reel": 3,
+}
+
+
+def _parse_iso_datetime(value: str | None) -> datetime | None:
+    """Parse an ISO-8601 timestamp (including Graph API +0000 / Z forms) into UTC datetime."""
+    if not value:
+        return None
+    raw = value.strip()
+    if not raw:
+        return None
+    if raw.endswith("Z"):
+        raw = f"{raw[:-1]}+00:00"
+    raw = re.sub(r"([+-]\d{2})(\d{2})$", r"\1:\2", raw)
+    try:
+        dt = datetime.fromisoformat(raw)
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
+
+
+def _parse_since_timestamp(since: datetime | int | str | None, *, skew_seconds: int = 60) -> int | None:
+    """Convert a since boundary to a Unix timestamp with a clock-skew safety buffer."""
+    if since is None or isinstance(since, bool):
+        return None
+    raw_ts: float | None = None
+    if isinstance(since, int):
+        raw_ts = float(since)
+    elif isinstance(since, datetime):
+        dt = since.replace(tzinfo=timezone.utc) if since.tzinfo is None else since.astimezone(timezone.utc)
+        raw_ts = dt.timestamp()
+    elif isinstance(since, str):
+        dt = _parse_iso_datetime(since)
+        raw_ts = dt.timestamp() if dt is not None else None
+    if raw_ts is None:
+        return None
+    return max(0, int(raw_ts) - max(0, skew_seconds))
+
+
+def _safe_error_summary(exc: Exception, access_token: str) -> str:
+    """Format an exception message without ever leaking the access token."""
+    msg = str(exc)
+    if access_token and access_token in msg:
+        msg = msg.replace(access_token, "[REDACTED]")
+    return msg
+
+
+def _extract_published_post_text(item: dict[str, Any]) -> str:
+    """Extract caption text from a published_posts item, falling back to first attachment description."""
+    message = str(item.get("message") or "").strip()
+    if message:
+        return message
+    attachments = item.get("attachments")
+    if isinstance(attachments, dict):
+        data = attachments.get("data")
+        if isinstance(data, list) and data and isinstance(data[0], dict):
+            return str(data[0].get("description") or "").strip()
+    return ""
+
+
+def _infer_published_post_format(item: dict[str, Any]) -> str:
+    """Infer normalized post_format from a published_posts Graph item."""
+    attachments = item.get("attachments")
+    if isinstance(attachments, dict):
+        data = attachments.get("data")
+        if isinstance(data, list) and data and isinstance(data[0], dict):
+            att_type = str(data[0].get("type") or "").strip().lower()
+            if "album" in att_type or "carousel" in att_type or "multi_photo" in att_type:
+                return "carousel"
+            if "reel" in att_type:
+                return "reel"
+            if "video" in att_type:
+                return "video"
+    return "photo"
+
+
+def _merge_recent_post(
+    existing: dict[str, str],
+    candidate: dict[str, str],
+) -> dict[str, str]:
+    """Merge duplicate Graph items with the same id, keeping richer format and non-empty text."""
+    existing_rank = _POST_FORMAT_RANK.get(existing["post_format"], 0)
+    candidate_rank = _POST_FORMAT_RANK.get(candidate["post_format"], 0)
+    post_format = candidate["post_format"] if candidate_rank > existing_rank else existing["post_format"]
+    text = existing["text"] or candidate["text"]
+    created_time = existing["created_time"] or candidate["created_time"]
+    return {
+        "id": existing["id"],
+        "text": text,
+        "created_time": created_time,
+        "post_format": post_format,
+    }
+
+
+def fetch_recent_posts(
+    page_id: str,
+    access_token: str,
+    *,
+    since: datetime | int | str | None = None,
+    limit: int = 25,
+    api_version: str = DEFAULT_GRAPH_API_VERSION,
+    timeout: int = 15,
+) -> list[dict[str, str]]:
+    """Fetch recent published posts, Reels, and videos from the Page Graph API.
+
+    Fail-open per edge: permission errors or transient failures log a warning
+    (never exposing the access token) and allow remaining edges to proceed.
+    """
+    if not page_id or not access_token:
+        return []
+
+    since_ts = _parse_since_timestamp(since, skew_seconds=60)
+    headers = _auth_headers(access_token)
+    merged: dict[str, dict[str, str]] = {}
+
+    def _record(item: dict[str, str]) -> None:
+        post_id = item["id"]
+        if post_id in merged:
+            merged[post_id] = _merge_recent_post(merged[post_id], item)
+        else:
+            merged[post_id] = item
+
+    edges: tuple[tuple[str, dict[str, Any], bool], ...] = (
+        (
+            "published_posts",
+            {
+                "fields": "id,message,created_time,attachments{type,description}",
+                "limit": limit,
+                **({"since": since_ts} if since_ts is not None else {}),
+            },
+            False,
+        ),
+        (
+            "video_reels",
+            {"fields": "id,description,created_time", "limit": limit},
+            True,
+        ),
+        (
+            "videos",
+            {"fields": "id,description,created_time", "limit": limit},
+            True,
+        ),
+    )
+
+    for edge_name, params, filter_since_client_side in edges:
+        url = _graph_url(f"{page_id}/{edge_name}", api_version=api_version)
+        try:
+            response = _request_with_retry(
+                "GET",
+                url,
+                headers=headers,
+                params=params,
+                max_retries=2,
+                timeout=timeout,
+            )
+            payload = response.json()
+            if not isinstance(payload, dict):
+                raise ValueError(f"Unexpected JSON payload type: {type(payload).__name__}")
+            items = payload.get("data", [])
+            if not isinstance(items, list):
+                raise ValueError("Graph API response field 'data' is not a list.")
+        except (FacebookGraphError, requests.RequestException, ValueError, KeyError) as exc:
+            print(
+                f"[WARN] Failed to fetch Facebook edge '{edge_name}': "
+                f"{_safe_error_summary(exc, access_token)}"
+            )
+            continue
+
+        for raw_item in items:
+            if not isinstance(raw_item, dict):
+                continue
+            post_id = str(raw_item.get("id") or "").strip()
+            if not post_id:
+                continue
+            created_time = str(raw_item.get("created_time") or "").strip()
+            if since_ts is not None and (filter_since_client_side or created_time):
+                dt = _parse_iso_datetime(created_time)
+                if dt is not None and dt.timestamp() < since_ts:
+                    continue
+
+            if edge_name == "published_posts":
+                text = _extract_published_post_text(raw_item)
+                post_format = _infer_published_post_format(raw_item)
+            elif edge_name == "video_reels":
+                text = str(raw_item.get("description") or "").strip()
+                post_format = "reel"
+            else:
+                text = str(raw_item.get("description") or "").strip()
+                post_format = "video"
+
+            _record(
+                {
+                    "id": post_id,
+                    "text": text,
+                    "created_time": created_time,
+                    "post_format": post_format,
+                }
+            )
+
+    def _sort_key(post: dict[str, str]) -> tuple[int, float, int, str]:
+        dt = _parse_iso_datetime(post["created_time"])
+        rank = _POST_FORMAT_RANK.get(post["post_format"], 0)
+        return (0 if dt is not None else 1, dt.timestamp() if dt is not None else 0.0, -rank, post["id"])
+
+    return sorted(merged.values(), key=_sort_key)
