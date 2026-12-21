@@ -1,12 +1,37 @@
+# Environment & Secrets
 .env
+.env.*
+!.env.example
+
+# Python
 __pycache__/
-*.pyc
-.pytest_cache/
-output/
+*.py[cod]
+*.egg-info/
+build/
+dist/
 .venv/
 venv/
-*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# IDE, Hooks & Agent Tooling
+.agents/
+.githooks/
+.vscode/
+
+# Runtime Output, Logs & State
+output/
 logs/
+*.log
 state/tts_cache/
 state/tts_key_health.json
+state/prepared_post.json
+state/*.tmp
 src/templates/_render_*.html
+
+# OS
+.DS_Store
+Thumbs.db
