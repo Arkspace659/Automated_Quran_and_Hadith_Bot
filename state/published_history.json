@@ -148,20 +148,20 @@
     "dua:evening:7",
     "calendar:2026-12-21",
     "quran:23:13",
-    "misconception:18"
+    "misconception:18",
+    "rabbana:22"
   ],
-  "last_type": "misconception",
-  "last_theme_index": 3,
-  "last_published_at": "2026-12-21T13:41:18.045232+00:00",
+  "last_type": "rabbana_dua",
+  "last_theme_index": 4,
+  "last_published_at": "2026-12-21T20:11:00.755740+00:00",
   "last_quran_was_video": false,
   "last_hadith_was_video": false,
   "last_dua_was_video": true,
   "last_misconception_was_video": false,
   "last_calendar_was_video": false,
   "last_seerah_was_video": false,
-  "last_rabbana_dua_was_video": false,
+  "last_rabbana_dua_was_video": true,
   "recent_types": [
-    "dua",
     "hadith",
     "hadith",
     "seerah",
@@ -170,7 +170,8 @@
     "dua",
     "calendar",
     "quran",
-    "misconception"
+    "misconception",
+    "rabbana_dua"
   ],
   "recent_topics": [
     "mercy",
@@ -180,9 +181,10 @@
     "guidance",
     "acceptance",
     "guidance",
-    "steadfastness"
+    "steadfastness",
+    "trust"
   ],
-  "last_format": "carousel",
+  "last_format": "video",
   "published_by_type": {
     "seerah": [
       "seerah:4",
@@ -232,7 +234,8 @@
       "rabbana:28",
       "rabbana:39",
       "rabbana:1",
-      "rabbana:38"
+      "rabbana:38",
+      "rabbana:22"
     ],
     "calendar": [
       "calendar:2026-12-18",
