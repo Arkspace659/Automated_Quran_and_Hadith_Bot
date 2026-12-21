@@ -144,20 +144,20 @@
     "hadith:bukhari:5989",
     "seerah:3",
     "quran:13:24",
-    "misconception:25"
+    "misconception:25",
+    "dua:evening:7"
   ],
-  "last_type": "misconception",
-  "last_theme_index": 4,
-  "last_published_at": "2026-12-20T19:06:38.327816+00:00",
+  "last_type": "dua",
+  "last_theme_index": 0,
+  "last_published_at": "2026-12-20T20:07:33.568416+00:00",
   "last_quran_was_video": false,
   "last_hadith_was_video": false,
-  "last_dua_was_video": false,
+  "last_dua_was_video": true,
   "last_misconception_was_video": false,
   "last_calendar_was_video": false,
   "last_seerah_was_video": false,
   "last_rabbana_dua_was_video": false,
   "recent_types": [
-    "calendar",
     "misconception",
     "rabbana_dua",
     "rabbana_dua",
@@ -166,7 +166,8 @@
     "hadith",
     "seerah",
     "quran",
-    "misconception"
+    "misconception",
+    "dua"
   ],
   "recent_topics": [
     "mercy",
@@ -178,7 +179,7 @@
     "guidance",
     "steadfastness"
   ],
-  "last_format": "carousel",
+  "last_format": "video",
   "published_by_type": {
     "seerah": [
       "seerah:4",
@@ -189,7 +190,8 @@
     "dua": [
       "dua:prophetic:6",
       "dua:evening:5",
-      "dua:evening:6"
+      "dua:evening:6",
+      "dua:evening:7"
     ],
     "quran": [
       "quran:11:33",
