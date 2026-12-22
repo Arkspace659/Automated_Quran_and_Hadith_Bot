@@ -150,20 +150,20 @@
     "quran:23:13",
     "misconception:18",
     "rabbana:22",
-    "calendar:2026-12-22"
+    "calendar:2026-12-22",
+    "hadith:bukhari:4285"
   ],
-  "last_type": "calendar",
-  "last_theme_index": 0,
-  "last_published_at": "2026-12-22T08:09:56.422727+00:00",
+  "last_type": "hadith",
+  "last_theme_index": 1,
+  "last_published_at": "2026-12-22T13:09:06.252102+00:00",
   "last_quran_was_video": false,
-  "last_hadith_was_video": false,
+  "last_hadith_was_video": true,
   "last_dua_was_video": true,
   "last_misconception_was_video": false,
   "last_calendar_was_video": false,
   "last_seerah_was_video": false,
   "last_rabbana_dua_was_video": true,
   "recent_types": [
-    "hadith",
     "seerah",
     "quran",
     "misconception",
@@ -172,7 +172,8 @@
     "quran",
     "misconception",
     "rabbana_dua",
-    "calendar"
+    "calendar",
+    "hadith"
   ],
   "recent_topics": [
     "mercy",
@@ -185,7 +186,7 @@
     "steadfastness",
     "trust"
   ],
-  "last_format": "photo",
+  "last_format": "video",
   "published_by_type": {
     "seerah": [
       "seerah:4",
@@ -228,7 +229,8 @@
       "hadith:muslim:2261b",
       "hadith:muslim:2878b",
       "hadith:muslim:1398b",
-      "hadith:bukhari:5989"
+      "hadith:bukhari:5989",
+      "hadith:bukhari:4285"
     ],
     "rabbana_dua": [
       "rabbana:35",
