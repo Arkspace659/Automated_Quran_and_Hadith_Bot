@@ -154,11 +154,12 @@
     "hadith:bukhari:4285",
     "seerah:14",
     "calendar:2026-12-23",
-    "quran:33:35"
+    "quran:33:35",
+    "misconception:10"
   ],
-  "last_type": "quran",
-  "last_theme_index": 4,
-  "last_published_at": "2026-12-23T13:04:02.449354+00:00",
+  "last_type": "misconception",
+  "last_theme_index": 0,
+  "last_published_at": "2026-12-23T20:07:51.057376+00:00",
   "last_quran_was_video": false,
   "last_hadith_was_video": true,
   "last_dua_was_video": true,
@@ -167,7 +168,6 @@
   "last_seerah_was_video": true,
   "last_rabbana_dua_was_video": true,
   "recent_types": [
-    "dua",
     "calendar",
     "quran",
     "misconception",
@@ -176,7 +176,8 @@
     "hadith",
     "seerah",
     "calendar",
-    "quran"
+    "quran",
+    "misconception"
   ],
   "recent_topics": [
     "mercy",
@@ -225,7 +226,8 @@
       "misconception:22",
       "misconception:1",
       "misconception:25",
-      "misconception:18"
+      "misconception:18",
+      "misconception:10"
     ],
     "hadith": [
       "hadith:abudawud:4026",
