@@ -158,11 +158,12 @@
     "misconception:10",
     "calendar:2026-12-24",
     "hadith:muslim:316d",
-    "dua:evening:4"
+    "dua:evening:4",
+    "calendar:2026-12-25"
   ],
-  "last_type": "dua",
-  "last_theme_index": 3,
-  "last_published_at": "2026-12-24T20:01:48.577865+00:00",
+  "last_type": "calendar",
+  "last_theme_index": 4,
+  "last_published_at": "2026-12-25T08:12:19.479440+00:00",
   "last_quran_was_video": false,
   "last_hadith_was_video": false,
   "last_dua_was_video": false,
@@ -171,7 +172,6 @@
   "last_seerah_was_video": true,
   "last_rabbana_dua_was_video": true,
   "recent_types": [
-    "rabbana_dua",
     "calendar",
     "hadith",
     "seerah",
@@ -180,7 +180,8 @@
     "misconception",
     "calendar",
     "hadith",
-    "dua"
+    "dua",
+    "calendar"
   ],
   "recent_topics": [
     "mercy",
@@ -259,7 +260,8 @@
       "calendar:2026-12-21",
       "calendar:2026-12-22",
       "calendar:2026-12-23",
-      "calendar:2026-12-24"
+      "calendar:2026-12-24",
+      "calendar:2026-12-25"
     ]
   }
 }
