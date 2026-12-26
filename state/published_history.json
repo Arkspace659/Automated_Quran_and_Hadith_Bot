@@ -161,20 +161,20 @@
     "dua:evening:4",
     "calendar:2026-12-25",
     "rabbana:27",
-    "seerah:8"
+    "seerah:8",
+    "dua:morning:1"
   ],
-  "last_type": "seerah",
-  "last_theme_index": 1,
-  "last_published_at": "2026-12-25T20:16:15.297946+00:00",
+  "last_type": "dua",
+  "last_theme_index": 2,
+  "last_published_at": "2026-12-26T08:04:56.795209+00:00",
   "last_quran_was_video": false,
   "last_hadith_was_video": false,
-  "last_dua_was_video": false,
+  "last_dua_was_video": true,
   "last_misconception_was_video": false,
   "last_calendar_was_video": false,
   "last_seerah_was_video": false,
   "last_rabbana_dua_was_video": false,
   "recent_types": [
-    "seerah",
     "calendar",
     "quran",
     "misconception",
@@ -183,7 +183,8 @@
     "dua",
     "calendar",
     "rabbana_dua",
-    "seerah"
+    "seerah",
+    "dua"
   ],
   "recent_topics": [
     "knowledge",
@@ -197,7 +198,7 @@
     "hereafter",
     "loyalty"
   ],
-  "last_format": "carousel",
+  "last_format": "video",
   "published_by_type": {
     "seerah": [
       "seerah:4",
@@ -212,7 +213,8 @@
       "dua:evening:5",
       "dua:evening:6",
       "dua:evening:7",
-      "dua:evening:4"
+      "dua:evening:4",
+      "dua:morning:1"
     ],
     "quran": [
       "quran:11:33",
