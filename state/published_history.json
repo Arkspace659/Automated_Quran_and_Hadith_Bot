@@ -165,20 +165,20 @@
     "dua:morning:1",
     "quran:2:136",
     "misconception:29",
-    "rabbana:29"
+    "rabbana:29",
+    "hadith:muslim:2263b"
   ],
-  "last_type": "rabbana_dua",
-  "last_theme_index": 0,
-  "last_published_at": "2026-12-27T08:14:16.270230+00:00",
+  "last_type": "hadith",
+  "last_theme_index": 1,
+  "last_published_at": "2026-12-27T13:03:07.851250+00:00",
   "last_quran_was_video": false,
-  "last_hadith_was_video": false,
+  "last_hadith_was_video": true,
   "last_dua_was_video": true,
   "last_misconception_was_video": false,
   "last_calendar_was_video": false,
   "last_seerah_was_video": false,
   "last_rabbana_dua_was_video": true,
   "recent_types": [
-    "calendar",
     "hadith",
     "dua",
     "calendar",
@@ -187,7 +187,8 @@
     "dua",
     "quran",
     "misconception",
-    "rabbana_dua"
+    "rabbana_dua",
+    "hadith"
   ],
   "recent_topics": [
     "family",
@@ -254,7 +255,8 @@
       "hadith:muslim:1398b",
       "hadith:bukhari:5989",
       "hadith:bukhari:4285",
-      "hadith:muslim:316d"
+      "hadith:muslim:316d",
+      "hadith:muslim:2263b"
     ],
     "rabbana_dua": [
       "rabbana:35",
