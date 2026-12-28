@@ -169,20 +169,20 @@
     "hadith:muslim:2263b",
     "seerah:16",
     "quran:20:115",
-    "misconception:2"
+    "misconception:2",
+    "dua:prophetic:5"
   ],
-  "last_type": "misconception",
-  "last_theme_index": 4,
-  "last_published_at": "2026-12-28T13:10:51.599945+00:00",
+  "last_type": "dua",
+  "last_theme_index": 0,
+  "last_published_at": "2026-12-28T20:03:48.766665+00:00",
   "last_quran_was_video": false,
   "last_hadith_was_video": true,
-  "last_dua_was_video": true,
+  "last_dua_was_video": false,
   "last_misconception_was_video": false,
   "last_calendar_was_video": false,
   "last_seerah_was_video": true,
   "last_rabbana_dua_was_video": true,
   "recent_types": [
-    "rabbana_dua",
     "seerah",
     "dua",
     "quran",
@@ -191,7 +191,8 @@
     "hadith",
     "seerah",
     "quran",
-    "misconception"
+    "misconception",
+    "dua"
   ],
   "recent_topics": [
     "guidance",
@@ -205,7 +206,7 @@
     "mercy",
     "generosity"
   ],
-  "last_format": "carousel",
+  "last_format": "photo",
   "published_by_type": {
     "seerah": [
       "seerah:4",
@@ -222,7 +223,8 @@
       "dua:evening:6",
       "dua:evening:7",
       "dua:evening:4",
-      "dua:morning:1"
+      "dua:morning:1",
+      "dua:prophetic:5"
     ],
     "quran": [
       "quran:11:33",
