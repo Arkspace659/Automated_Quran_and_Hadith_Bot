@@ -592,11 +592,23 @@ def build_default_carousel_slides(post: PostContent) -> list[dict[str, str]]:
     }
 
     if post.tafsir_ar or post.tafsir_en:
+        if post.content_type == "quran":
+            title_ar = post.tafsir_source_ar.strip() or "تفسير ابن كثير"
+            title_en = post.tafsir_source_en.strip() or "Tafsir Ibn Kathir"
+            slide2_ar = post.tafsir_ar
+            slide2_en = post.tafsir_en
+        else:
+            title_ar = post.tafsir_source_ar.strip() or "التفسير والفائدة"
+            title_en = post.tafsir_source_en.strip() or "Explanation & Reflection"
+            slide2_ar = post.tafsir_ar or post.arabic_text
+            slide2_en = post.tafsir_en or post.english_text
+
         slide2 = {
-            "title_ar": "التفسير والفائدة",
-            "title_en": "Explanation & Reflection",
-            "arabic_text": post.tafsir_ar or post.arabic_text,
-            "english_text": post.tafsir_en or post.english_text,
+            "title_ar": title_ar,
+            "title_en": title_en,
+            "title_layout": "inline",
+            "arabic_text": slide2_ar,
+            "english_text": slide2_en,
             "reference_ar": post.reference_ar,
             "reference_en": post.reference_en,
         }
@@ -638,17 +650,52 @@ def render_carousel_slide_html(
 
     title_ar = str(slide.get("title_ar", "") or "").strip()
     title_en = str(slide.get("title_en", "") or "").strip()
+    source_ar = str(slide.get("source_ar", "") or "").strip()
+    source_en = str(slide.get("source_en", "") or "").strip()
+    inline = str(slide.get("title_layout", "") or "").strip() == "inline"
     title_block = ""
-    if title_ar or title_en:
-        title_block = (
-            '<div class="slide-title-block">'
-            + (f'<div class="slide-title-ar">{html.escape(title_ar)}</div>' if title_ar else "")
-            + (f'<div class="slide-title-en">{html.escape(title_en)}</div>' if title_en else "")
-            + "</div>"
-        )
+    if inline and (title_ar or title_en) and not (source_ar or source_en):
+        inline_parts: list[str] = []
+        if title_en:
+            inline_parts.append(f'<span class="slide-title-en" dir="ltr">{html.escape(title_en)}</span>')
+        if title_ar and title_en:
+            inline_parts.append('<span class="slide-title-sep" aria-hidden="true">•</span>')
+        if title_ar:
+            inline_parts.append(f'<span class="slide-title-ar" dir="rtl">{html.escape(title_ar)}</span>')
+        title_block = '<div class="slide-title-block slide-title-inline">' + "".join(inline_parts) + "</div>"
+    elif title_ar or title_en or source_ar or source_en:
+        title_parts: list[str] = []
+        if title_ar:
+            title_parts.append(f'<div class="slide-title-ar">{html.escape(title_ar)}</div>')
+        if title_en:
+            title_parts.append(f'<div class="slide-title-en">{html.escape(title_en)}</div>')
+        if source_ar or source_en:
+            if title_ar or title_en:
+                title_parts.append('<div class="slide-source-divider"></div>')
+            if source_ar:
+                title_parts.append(f'<div class="slide-source-ar">{html.escape(source_ar)}</div>')
+            if source_en:
+                title_parts.append(f'<div class="slide-source-en">{html.escape(source_en)}</div>')
+        title_block = '<div class="slide-title-block">' + "".join(title_parts) + "</div>"
 
     ar_text = str(slide.get("arabic_text", "") or "")
     en_text = str(slide.get("english_text", "") or "")
+    has_ar = bool(ar_text.strip())
+    has_en = bool(en_text.strip())
+    arabic_block = (
+        f'<p class="arabic-text" id="arabic-text" style="font-size: {_compute_arabic_font_size(ar_text)}px;">'
+        f"{html.escape(ar_text)}</p>"
+        if has_ar
+        else ""
+    )
+    english_block = ""
+    if has_en:
+        divider = '<div class="divider"></div>\n      ' if has_ar else ""
+        english_block = (
+            f"{divider}"
+            f'<p class="english-text" id="english-text" style="font-size: {_compute_english_font_size(en_text)}px;">'
+            f"{html.escape(en_text)}</p>"
+        )
     ref_ar = str(slide.get("reference_ar", "") or "")
     ref_en = str(slide.get("reference_en", "") or "")
     badge_text = series_badge.strip() or "DAILY GUIDANCE"
@@ -658,10 +705,8 @@ def render_carousel_slide_html(
         "{{SERIES_BADGE}}": html.escape(badge_text),
         "{{SLIDE_INDICATOR}}": f"{slide_index}/{total_slides}",
         "{{SLIDE_TITLE_BLOCK}}": title_block,
-        "{{ARABIC_TEXT}}": html.escape(ar_text),
-        "{{ENGLISH_TEXT}}": html.escape(en_text),
-        "{{AR_FONT_SIZE}}": str(_compute_arabic_font_size(ar_text)),
-        "{{EN_FONT_SIZE}}": str(_compute_english_font_size(en_text)),
+        "{{ARABIC_BLOCK}}": arabic_block,
+        "{{ENGLISH_BLOCK}}": english_block,
         "{{REF_AR}}": html.escape(ref_ar),
         "{{REF_EN}}": html.escape(ref_en),
         "{{BRANDING}}": html.escape(branding),

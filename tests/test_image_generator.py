@@ -12,6 +12,7 @@ from src.image_generator import (
     STORY_TEMPLATE_PATH,
     THEMES,
     VIDEO_TEMPLATE_PATH,
+    build_default_carousel_slides,
     generate_carousel_images,
     generate_post_image,
     generate_story_image,
@@ -439,6 +440,197 @@ def test_generate_carousel_images_renders_4_5_with_indicators(tmp_path):
     )
     assert '<div class="badge">' not in html_slide_1
     assert "1/3" in html_slide_1
+
+
+def test_quran_carousel_slide_2_shows_ibn_kathir_source_attribution():
+    post = PostContent(
+        id="quran:2:136",
+        content_type="quran",
+        arabic_text="قُولُوا آمَنَّا بِاللَّهِ",
+        english_text="Say, We have believed in Allah.",
+        reference_ar="سورة البقرة - آية ١٣٦",
+        reference_en="Surah Al-Baqarah 2:136",
+        tafsir_ar="أرشد الله تعالى عباده المؤمنين إلى الإيمان بما أنزل إليهم.",
+        tafsir_en="Allah directs the believers to affirm faith in what was revealed to them.",
+        tafsir_source_ar="تفسير ابن كثير",
+        tafsir_source_en="Tafsir Ibn Kathir",
+        source_url="https://quran.com/2/136",
+    )
+
+    slides = build_default_carousel_slides(post)
+    assert len(slides) == 3
+    slide2 = slides[1]
+    assert slide2["title_layout"] == "inline"
+    assert slide2["title_ar"] == "تفسير ابن كثير"
+    assert slide2["title_en"] == "Tafsir Ibn Kathir"
+    assert "source_ar" not in slide2
+    assert "source_en" not in slide2
+    assert slide2["arabic_text"] == post.tafsir_ar
+    assert slide2["english_text"] == post.tafsir_en
+
+    rendered = render_carousel_slide_html(
+        slide=slide2,
+        theme="night_stars",
+        branding="Daily Guidance • هداية يومية",
+        slide_index=2,
+        total_slides=3,
+    )
+    assert "slide-title-inline" in rendered
+    assert '<span class="slide-title-en" dir="ltr">Tafsir Ibn Kathir</span>' in rendered
+    assert '<span class="slide-title-sep" aria-hidden="true">•</span>' in rendered
+    assert '<span class="slide-title-ar" dir="rtl">تفسير ابن كثير</span>' in rendered
+    assert rendered.index("Tafsir Ibn Kathir") < rendered.index("تفسير ابن كثير")
+    assert "التفسير والفائدة" not in rendered
+    assert "Explanation &amp; Reflection" not in rendered
+    assert "المصدر:" not in rendered
+    assert "Source:" not in rendered
+    assert 'id="arabic-text"' in rendered
+    assert '<div class="divider"></div>' in rendered
+    assert 'id="english-text"' in rendered
+
+
+def test_quran_carousel_slide_2_without_tafsir_en_omits_english_block_and_fallback(tmp_path):
+    post = PostContent(
+        id="quran:94:5",
+        content_type="quran",
+        arabic_text="فَإِنَّ مَعَ الْعُسْرِ يُسْرًا",
+        english_text="VERSE_TRANSLATION_SHOULD_NOT_LEAK",
+        reference_ar="سورة الشرح - آية ٥",
+        reference_en="Surah Ash-Sharh 94:5",
+        tafsir_ar="أخبر تعالى أن مع العسر يوجد اليسر.",
+        tafsir_en="",
+    )
+
+    slides = build_default_carousel_slides(post)
+    slide2 = slides[1]
+    assert slide2["title_layout"] == "inline"
+    assert slide2["title_ar"] == "تفسير ابن كثير"
+    assert slide2["title_en"] == "Tafsir Ibn Kathir"
+    assert slide2["english_text"] == ""
+    assert "VERSE_TRANSLATION_SHOULD_NOT_LEAK" not in slide2["english_text"]
+
+    rendered = render_carousel_slide_html(
+        slide=slide2,
+        theme="ocean_calm",
+        branding="Daily Guidance • هداية يومية",
+        slide_index=2,
+        total_slides=3,
+    )
+    assert "slide-title-inline" in rendered
+    assert "تفسير ابن كثير" in rendered
+    assert "Tafsir Ibn Kathir" in rendered
+    assert "التفسير والفائدة" not in rendered
+    assert "المصدر:" not in rendered
+    assert "Source:" not in rendered
+    assert 'id="arabic-text"' in rendered
+    assert '<div class="divider"></div>' not in rendered
+    assert 'id="english-text"' not in rendered
+    assert "VERSE_TRANSLATION_SHOULD_NOT_LEAK" not in rendered
+
+    # Ensure fitCard() runs cleanly in Chromium without #english-text and produces valid PNGs
+    out_paths = generate_carousel_images(
+        post=post,
+        output_dir=tmp_path / "quran_ar_only_carousel",
+        theme="ocean_calm",
+    )
+    assert len(out_paths) == 3
+    assert _read_png_dimensions(out_paths[1]) == (1080, 1350)
+
+
+def test_quran_carousel_slide_2_without_tafsir_ar_omits_arabic_block_and_fallback(tmp_path):
+    post = PostContent(
+        id="quran:94:5",
+        content_type="quran",
+        arabic_text="VERSE_ARABIC_SHOULD_NOT_LEAK",
+        english_text="For indeed, with hardship will be ease.",
+        reference_ar="سورة الشرح - آية ٥",
+        reference_en="Surah Ash-Sharh 94:5",
+        tafsir_ar="",
+        tafsir_en="Allah informs that with hardship comes ease.",
+    )
+
+    slides = build_default_carousel_slides(post)
+    slide2 = slides[1]
+    assert slide2["title_layout"] == "inline"
+    assert slide2["title_ar"] == "تفسير ابن كثير"
+    assert slide2["title_en"] == "Tafsir Ibn Kathir"
+    assert slide2["arabic_text"] == ""
+    assert "VERSE_ARABIC_SHOULD_NOT_LEAK" not in slide2["arabic_text"]
+
+    rendered = render_carousel_slide_html(
+        slide=slide2,
+        theme="rose_dusk",
+        branding="Daily Guidance • هداية يومية",
+        slide_index=2,
+        total_slides=3,
+    )
+    assert "slide-title-inline" in rendered
+    assert "تفسير ابن كثير" in rendered
+    assert "Tafsir Ibn Kathir" in rendered
+    assert "التفسير والفائدة" not in rendered
+    assert "المصدر:" not in rendered
+    assert "Source:" not in rendered
+    assert 'id="arabic-text"' not in rendered
+    assert '<div class="divider"></div>' not in rendered
+    assert 'id="english-text"' in rendered
+    assert "VERSE_ARABIC_SHOULD_NOT_LEAK" not in rendered
+
+    # Ensure fitCard() runs cleanly in Chromium without #arabic-text and produces valid PNGs
+    out_paths = generate_carousel_images(
+        post=post,
+        output_dir=tmp_path / "quran_en_only_carousel",
+        theme="rose_dusk",
+    )
+    assert len(out_paths) == 3
+    assert _read_png_dimensions(out_paths[1]) == (1080, 1350)
+
+
+def test_misconception_carousel_slide_2_shows_source_and_renders_pngs(tmp_path):
+    post = _misconception_post().model_copy(
+        update={
+            "tafsir_ar": "يوضح التفسير أن الإيمان لا يصح بالإكراه.",
+            "tafsir_en": "The explanation clarifies that genuine faith cannot be coerced.",
+            "tafsir_source_ar": "مستفاد من التفسير الميسر",
+            "tafsir_source_en": "Based on Tafsir Al-Muyassar",
+        }
+    )
+
+    slides = build_default_carousel_slides(post)
+    slide2 = slides[1]
+    assert slide2["title_layout"] == "inline"
+    assert slide2["title_ar"] == "مستفاد من التفسير الميسر"
+    assert slide2["title_en"] == "Based on Tafsir Al-Muyassar"
+    assert "source_ar" not in slide2
+    assert "source_en" not in slide2
+
+    rendered = render_carousel_slide_html(
+        slide=slide2,
+        theme="meadow_dawn",
+        branding="Daily Guidance • هداية يومية",
+        slide_index=2,
+        total_slides=3,
+    )
+    assert "slide-title-inline" in rendered
+    assert '<span class="slide-title-en" dir="ltr">Based on Tafsir Al-Muyassar</span>' in rendered
+    assert '<span class="slide-title-sep" aria-hidden="true">•</span>' in rendered
+    assert '<span class="slide-title-ar" dir="rtl">مستفاد من التفسير الميسر</span>' in rendered
+    assert rendered.index("Based on Tafsir Al-Muyassar") < rendered.index("مستفاد من التفسير الميسر")
+    assert "التفسير والفائدة" not in rendered
+    assert "Explanation &amp; Reflection" not in rendered
+    assert "المصدر:" not in rendered
+    assert "Source:" not in rendered
+
+    out_paths = generate_carousel_images(
+        post=post,
+        output_dir=tmp_path / "misconception_carousel",
+        theme="meadow_dawn",
+    )
+    assert len(out_paths) == 3
+    for idx, slide_path in enumerate(out_paths, start=1):
+        assert slide_path.name == f"slide_{idx:02d}.png"
+        assert slide_path.exists()
+        assert slide_path.stat().st_size > 10_000
+        assert _read_png_dimensions(slide_path) == (1080, 1350)
 
 
 def test_card_and_misconception_support_optional_occasion_badge():

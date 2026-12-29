@@ -228,9 +228,11 @@ def format_caption(post: PostContent) -> str:
     ]
     if post.content_type == "quran":
         if post.tafsir_ar:
-            parts.extend(["", f"📜 التفسير الميسر:\n{post.tafsir_ar}"])
+            src_ar = post.tafsir_source_ar or "تفسير ابن كثير"
+            parts.extend(["", f"📜 {src_ar}:\n{post.tafsir_ar}"])
         if post.tafsir_en:
-            parts.extend(["", f"📖 Tafsir Ibn Kathir:\n{post.tafsir_en}"])
+            src_en = post.tafsir_source_en or "Tafsir Ibn Kathir"
+            parts.extend(["", f"📖 {src_en}:\n{post.tafsir_en}"])
 
     parts.extend([
         "",

@@ -11,6 +11,11 @@ from src.sources.hadith_client import (
     parse_sunnah_reference,
 )
 from src.sources.quran_client import (
+    MAX_TAFSIR_AR_CHARS,
+    MAX_TAFSIR_EN_CHARS,
+    TAFSIR_SOURCE_AR,
+    TAFSIR_SOURCE_EN,
+    _clean_tafsir_html,
     fetch_random_ayah,
     fetch_specific_ayah,
     to_arabic_numerals,
@@ -20,6 +25,28 @@ from src.sources.quran_client import (
 def test_to_arabic_numerals():
     assert to_arabic_numerals(255) == "٢٥٥"
     assert to_arabic_numerals(1) == "١"
+
+
+def test_clean_tafsir_html_headings_punctuation_and_truncation():
+    raw = (
+        "<h2>The Virtue of Ayat al-Kursi</h2>"
+        "<p>This is <strong>Ayat al-Kursi</strong> , the greatest Ayah ! "
+        "It affirms Allah&#x27;s sovereignty .</p>"
+    )
+    assert (
+        _clean_tafsir_html(raw)
+        == "The Virtue of Ayat al-Kursi — This is Ayat al-Kursi, the greatest Ayah! It affirms Allah's sovereignty."
+    )
+    ar_raw = "<h3>فضل آية الكرسي</h3><p>هذه أعظم آية في كتاب الله ، وفيها التوحيد الخالص ؛</p>"
+    assert _clean_tafsir_html(ar_raw) == "فضل آية الكرسي — هذه أعظم آية في كتاب الله، وفيها التوحيد الخالص؛"
+    assert _clean_tafsir_html("<h2>Heading Only</h2>") == "Heading Only"
+    assert _clean_tafsir_html("") == ""
+
+    long_html = "<p>" + ("word " * 140) + "</p>"
+    cleaned = _clean_tafsir_html(long_html, max_chars=MAX_TAFSIR_EN_CHARS)
+    assert "<p>" not in cleaned
+    assert cleaned.endswith("...")
+    assert len(cleaned) <= MAX_TAFSIR_EN_CHARS + 3
 
 
 def test_parse_sunnah_reference():
@@ -38,7 +65,7 @@ def test_fetch_random_ayah_success(monkeypatch):
     monkeypatch.setattr("src.sources.quran_client.random.randint", lambda a, b: 262)
     responses.add(
         responses.GET,
-        "https://api.alquran.cloud/v1/ayah/262/editions/quran-uthmani,en.sahih,ar.minshawi,ar.muyassar",
+        "https://api.alquran.cloud/v1/ayah/262/editions/quran-uthmani,en.sahih,ar.minshawi",
         json={
             "code": 200,
             "data": [
@@ -61,13 +88,18 @@ def test_fetch_random_ayah_success(monkeypatch):
                     "numberInSurah": 255,
                     "surah": {"number": 2, "englishName": "Al-Baqara"},
                 },
-                {
-                    "text": "الله الذي لا معبود بحق إلا هو، الحي الذي له الحياة الكاملة.",
-                    "edition": {"identifier": "ar.muyassar"},
-                    "numberInSurah": 255,
-                    "surah": {"number": 2, "englishName": "Al-Baqara"},
-                },
             ],
+        },
+        status=200,
+    )
+    responses.add(
+        responses.GET,
+        "https://api.quran.com/api/v4/tafsirs/14/by_ayah/2:255",
+        json={
+            "tafsir": {
+                "resource_id": 14,
+                "text": "<h2>آية الكرسي</h2><p>هذه آية الكرسي ، ولها شأن عظيم .</p>",
+            }
         },
         status=200,
     )
@@ -77,7 +109,7 @@ def test_fetch_random_ayah_success(monkeypatch):
         json={
             "tafsir": {
                 "resource_id": 169,
-                "text": "<p>This is <strong>Ayat al-Kursi</strong>, the greatest Ayah in the Quran.</p>",
+                "text": "<h2>Ayat al-Kursi</h2><p>This is <strong>Ayat al-Kursi</strong> , the greatest Ayah in the Quran.</p>",
             }
         },
         status=200,
@@ -91,8 +123,11 @@ def test_fetch_random_ayah_success(monkeypatch):
     assert "Al-Baqara (2:255)" in post.reference_en
     assert post.source_url == "https://quran.com/2/255?translations=20"
     assert post.audio_url == "https://cdn.islamic.network/quran/audio/128/ar.minshawi/262.mp3"
-    assert post.tafsir_ar == "الله الذي لا معبود بحق إلا هو، الحي الذي له الحياة الكاملة."
-    assert post.tafsir_en == "This is Ayat al-Kursi , the greatest Ayah in the Quran."
+    assert post.tafsir_ar == "آية الكرسي — هذه آية الكرسي، ولها شأن عظيم."
+    assert post.tafsir_en == "Ayat al-Kursi — This is Ayat al-Kursi, the greatest Ayah in the Quran."
+    assert post.tafsir_source_ar == TAFSIR_SOURCE_AR == "تفسير ابن كثير"
+    assert post.tafsir_source_en == TAFSIR_SOURCE_EN == "Tafsir Ibn Kathir"
+    assert all("ar.muyassar" not in call.request.url for call in responses.calls)
 
 
 @responses.activate
@@ -131,13 +166,15 @@ def test_fetch_random_ayah_two_editions_backward_compat(monkeypatch):
     assert post.audio_url == ""
     assert post.tafsir_ar == ""
     assert post.tafsir_en == ""
+    assert post.tafsir_source_ar == ""
+    assert post.tafsir_source_en == ""
 
 
 @responses.activate
 def test_fetch_specific_ayah_success():
     responses.add(
         responses.GET,
-        "https://api.alquran.cloud/v1/ayah/18:10/editions/quran-uthmani,en.asad,ar.minshawi,ar.muyassar",
+        "https://api.alquran.cloud/v1/ayah/18:10/editions/quran-uthmani,en.asad,ar.minshawi",
         json={
             "code": 200,
             "data": [
@@ -160,21 +197,22 @@ def test_fetch_specific_ayah_success():
                     "numberInSurah": 10,
                     "surah": {"number": 18, "englishName": "Al-Kahf"},
                 },
-                {
-                    "text": "ربنا آتنا من لدنك رحمة وهيئ لنا من أمرنا رشدا.",
-                    "edition": {"identifier": "ar.muyassar"},
-                    "numberInSurah": 10,
-                    "surah": {"number": 18, "englishName": "Al-Kahf"},
-                },
             ],
         },
         status=200,
     )
-    long_tafsir = "<p>" + ("word " * 140) + "</p>"
+    long_ar_tafsir = "<p>" + ("كلمة " * 140) + "</p>"
+    long_en_tafsir = "<p>" + ("word " * 140) + "</p>"
+    responses.add(
+        responses.GET,
+        "https://api.quran.com/api/v4/tafsirs/14/by_ayah/18:10",
+        json={"tafsir": {"text": long_ar_tafsir}},
+        status=200,
+    )
     responses.add(
         responses.GET,
         "https://api.quran.com/api/v4/tafsirs/169/by_ayah/18:10",
-        json={"tafsir": {"text": long_tafsir}},
+        json={"tafsir": {"text": long_en_tafsir}},
         status=200,
     )
 
@@ -184,17 +222,21 @@ def test_fetch_specific_ayah_success():
     assert post.content_type == "quran"
     assert "Al-Kahf (18:10)" in post.reference_en
     assert post.audio_url == "https://cdn.islamic.network/quran/audio/128/ar.minshawi/2150.mp3"
-    assert post.tafsir_ar == "ربنا آتنا من لدنك رحمة وهيئ لنا من أمرنا رشدا."
+    assert "<p>" not in post.tafsir_ar
+    assert post.tafsir_ar.endswith("...")
+    assert len(post.tafsir_ar) <= MAX_TAFSIR_AR_CHARS + 3
     assert "<p>" not in post.tafsir_en
     assert post.tafsir_en.endswith("...")
-    assert len(post.tafsir_en) <= 553
+    assert len(post.tafsir_en) <= MAX_TAFSIR_EN_CHARS + 3
+    assert post.tafsir_source_ar == "تفسير ابن كثير"
+    assert post.tafsir_source_en == "Tafsir Ibn Kathir"
 
 
 @responses.activate
-def test_fetch_specific_ayah_tafsir_en_error_does_not_break_fetch():
+def test_fetch_specific_ayah_tafsir_errors_do_not_break_fetch():
     responses.add(
         responses.GET,
-        "https://api.alquran.cloud/v1/ayah/94:5/editions/quran-uthmani,en.sahih,ar.minshawi,ar.muyassar",
+        "https://api.alquran.cloud/v1/ayah/94:5/editions/quran-uthmani,en.sahih,ar.minshawi",
         json={
             "code": 200,
             "data": [
@@ -213,15 +255,15 @@ def test_fetch_specific_ayah_tafsir_en_error_does_not_break_fetch():
                     "numberInSurah": 5,
                     "surah": {"number": 94, "englishName": "Ash-Sharh"},
                 },
-                {
-                    "text": "فإن مع الضيق فرجاً.",
-                    "edition": {"identifier": "ar.muyassar"},
-                    "numberInSurah": 5,
-                    "surah": {"number": 94, "englishName": "Ash-Sharh"},
-                },
             ],
         },
         status=200,
+    )
+    responses.add(
+        responses.GET,
+        "https://api.quran.com/api/v4/tafsirs/14/by_ayah/94:5",
+        json={"error": "upstream error"},
+        status=500,
     )
     responses.add(
         responses.GET,
@@ -233,8 +275,58 @@ def test_fetch_specific_ayah_tafsir_en_error_does_not_break_fetch():
     post = fetch_specific_ayah(94, 5)
     assert post is not None
     assert post.id == "quran:94:5"
-    assert post.tafsir_ar == "فإن مع الضيق فرجاً."
+    assert post.tafsir_ar == ""
     assert post.tafsir_en == ""
+    assert post.tafsir_source_ar == ""
+    assert post.tafsir_source_en == ""
+
+
+@responses.activate
+def test_fetch_specific_ayah_partial_tafsir_sets_source_labels():
+    responses.add(
+        responses.GET,
+        "https://api.alquran.cloud/v1/ayah/94:6/editions/quran-uthmani,en.sahih,ar.minshawi",
+        json={
+            "code": 200,
+            "data": [
+                {
+                    "text": "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+                    "numberInSurah": 6,
+                    "surah": {"number": 94, "name": "سُورَةُ الشَّرْحِ", "englishName": "Ash-Sharh"},
+                },
+                {
+                    "text": "Indeed, with hardship [will be] ease.",
+                    "numberInSurah": 6,
+                    "surah": {"number": 94, "englishName": "Ash-Sharh"},
+                },
+                {
+                    "audio": "https://cdn.islamic.network/quran/audio/128/ar.minshawi/6096.mp3",
+                    "numberInSurah": 6,
+                    "surah": {"number": 94, "englishName": "Ash-Sharh"},
+                },
+            ],
+        },
+        status=200,
+    )
+    responses.add(
+        responses.GET,
+        "https://api.quran.com/api/v4/tafsirs/14/by_ayah/94:6",
+        json={"tafsir": {"text": "<p>تأكيد أن مع العسر يسراً.</p>"}},
+        status=200,
+    )
+    responses.add(
+        responses.GET,
+        "https://api.quran.com/api/v4/tafsirs/169/by_ayah/94:6",
+        json={"error": "upstream error"},
+        status=500,
+    )
+
+    post = fetch_specific_ayah(94, 6)
+    assert post is not None
+    assert post.tafsir_ar == "تأكيد أن مع العسر يسراً."
+    assert post.tafsir_en == ""
+    assert post.tafsir_source_ar == "تفسير ابن كثير"
+    assert post.tafsir_source_en == "Tafsir Ibn Kathir"
 
 
 @responses.activate
@@ -242,7 +334,7 @@ def test_fetch_random_ayah_rejects_mismatch(monkeypatch):
     monkeypatch.setattr("src.sources.quran_client.random.randint", lambda a, b: 262)
     responses.add(
         responses.GET,
-        "https://api.alquran.cloud/v1/ayah/262/editions/quran-uthmani,en.sahih,ar.minshawi,ar.muyassar",
+        "https://api.alquran.cloud/v1/ayah/262/editions/quran-uthmani,en.sahih,ar.minshawi",
         json={
             "code": 200,
             "data": [

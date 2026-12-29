@@ -33,6 +33,8 @@ class PostContent(BaseModel):
     audio_url: str = ""
     tafsir_ar: str = ""
     tafsir_en: str = ""
+    tafsir_source_ar: str = ""
+    tafsir_source_en: str = ""
     question_ar: str = ""
     question_en: str = ""
     hook_ar: str = ""

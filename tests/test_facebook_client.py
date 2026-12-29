@@ -42,7 +42,7 @@ def test_format_caption_contains_bilingual_fields():
     assert "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا" in caption
     assert "For indeed, with hardship [will be] ease." in caption
     assert "Surah Ash-Sharh (94:5)" in caption
-    assert "التفسير الميسر" not in caption
+    assert "تفسير ابن كثير" not in caption
     assert "Tafsir Ibn Kathir" not in caption
 
 
@@ -54,7 +54,7 @@ def test_format_caption_quran_with_tafsir():
         }
     )
     caption = format_caption(post)
-    assert "📜 التفسير الميسر:" in caption
+    assert "📜 تفسير ابن كثير:" in caption
     assert "فإن مع الشدة يسرًا، ومع الضيق فرجًا." in caption
     assert "📖 Tafsir Ibn Kathir:" in caption
     assert "Allah promises that with every hardship comes ease." in caption

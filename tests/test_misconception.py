@@ -29,6 +29,8 @@ def test_misconceptions_curated_json_schema_and_limits():
         "source_url",
         "tafsir_ar",
         "tafsir_en",
+        "tafsir_source_ar",
+        "tafsir_source_en",
     }
 
     seen_ids: set[str] = set()
@@ -46,6 +48,8 @@ def test_misconceptions_curated_json_schema_and_limits():
         assert item["source_url"].startswith(("https://quran.com/", "https://sunnah.com/"))
         assert item["tafsir_ar"].strip()
         assert item["tafsir_en"].strip()
+        assert item["tafsir_source_ar"].strip()
+        assert item["tafsir_source_en"].strip()
 
 
 def test_fetch_curated_misconception_returns_post_content():
@@ -62,6 +66,8 @@ def test_fetch_curated_misconception_returns_post_content():
     assert post.source_url.startswith(("https://quran.com/", "https://sunnah.com/"))
     assert post.tafsir_ar
     assert post.tafsir_en
+    assert post.tafsir_source_ar
+    assert post.tafsir_source_en
 
 
 def test_fetch_curated_misconception_deduplication_and_wrap_around():

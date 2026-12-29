@@ -57,4 +57,6 @@ def fetch_curated_misconception(
         source_url=chosen.get("source_url", ""),
         tafsir_ar=chosen.get("tafsir_ar", ""),
         tafsir_en=chosen.get("tafsir_en", ""),
+        tafsir_source_ar=chosen.get("tafsir_source_ar", ""),
+        tafsir_source_en=chosen.get("tafsir_source_en", ""),
     )

@@ -123,6 +123,39 @@ def test_parse_quran_and_hadith_and_calendar():
     ) == ("calendar:2026-12-20", "calendar", False, None)
 
 
+def test_parse_quran_with_ibn_kathir_tafsir_footer():
+    quran_post = PostContent(
+        id="quran:94:5",
+        content_type="quran",
+        arabic_text="فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+        english_text="For indeed, with hardship [will be] ease.",
+        reference_ar="سورة الشرح - آية ٥",
+        reference_en="Surah Ash-Sharh (94:5)",
+        source_url="https://quran.com/94/5?translations=20",
+        tafsir_ar="يخبر تعالى أن مع العسر يوجد اليسر.",
+        tafsir_en="Allah informs us that with hardship comes ease.",
+        tafsir_source_ar="تفسير ابن كثير",
+        tafsir_source_en="Tafsir Ibn Kathir",
+    )
+    cap = format_caption(quran_post)
+    assert "📜 تفسير ابن كثير:" in cap
+    assert "📖 Tafsir Ibn Kathir:" in cap
+    assert parse_canonical_post_from_caption(cap, post_format="carousel") == (
+        "quran:94:5",
+        "quran",
+        False,
+        None,
+    )
+    # Without URL line, footer stripping must still isolate the ayah cleanly
+    cap_no_url = "\n".join(line for line in cap.splitlines() if not line.startswith("🔗"))
+    assert parse_canonical_post_from_caption(cap_no_url, post_format="photo") == (
+        "quran:94:5",
+        "quran",
+        False,
+        None,
+    )
+
+
 def test_parse_seerah_and_misconception_url_and_fallbacks():
     seerah_post = _post_from_data("seerah_curated.json", "seerah:1", "seerah")
     assert parse_canonical_post_from_caption(format_caption(seerah_post), post_format="carousel") == (

@@ -238,6 +238,59 @@
       opacity: 0.94;
     }
 
+    .slide-title-block.slide-title-inline {
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px 16px;
+      padding: 12px 24px;
+    }
+
+    .slide-title-block.slide-title-inline .slide-title-ar {
+      font-size: 24px;
+      line-height: 1.3;
+    }
+
+    .slide-title-block.slide-title-inline .slide-title-en {
+      font-size: 17px;
+      line-height: 1.3;
+    }
+
+    .slide-title-sep {
+      color: var(--divider-color);
+      font-size: 18px;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .slide-source-divider {
+      width: 60%;
+      height: 1px;
+      margin: 6px 0 4px;
+      background: linear-gradient(90deg, transparent, var(--divider-color), transparent);
+    }
+
+    .slide-source-ar {
+      direction: rtl;
+      unicode-bidi: isolate;
+      font-family: "Amiri", serif;
+      font-size: 21px;
+      font-weight: 400;
+      line-height: 1.4;
+      color: var(--gold-active);
+      opacity: 0.92;
+    }
+
+    .slide-source-en {
+      font-family: "Inter", sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      line-height: 1.35;
+      color: var(--text-muted);
+    }
+
     .arabic-text {
       direction: rtl;
       unicode-bidi: isolate;
@@ -309,9 +362,8 @@
 
     <main class="glass-card" id="glass-card">
       {{SLIDE_TITLE_BLOCK}}
-      <p class="arabic-text" id="arabic-text" style="font-size: {{AR_FONT_SIZE}}px;">{{ARABIC_TEXT}}</p>
-      <div class="divider"></div>
-      <p class="english-text" id="english-text" style="font-size: {{EN_FONT_SIZE}}px;">{{ENGLISH_TEXT}}</p>
+      {{ARABIC_BLOCK}}
+      {{ENGLISH_BLOCK}}
     </main>
 
     <footer class="footer">
@@ -326,15 +378,19 @@
         var card = document.getElementById("glass-card");
         var ar = document.getElementById("arabic-text");
         var en = document.getElementById("english-text");
-        if (!card || !ar || !en) return;
-        var arSize = parseFloat(getComputedStyle(ar).fontSize) || 44;
-        var enSize = parseFloat(getComputedStyle(en).fontSize) || 28;
+        if (!card || (!ar && !en)) return;
+        var arSize = ar ? (parseFloat(getComputedStyle(ar).fontSize) || 44) : 0;
+        var enSize = en ? (parseFloat(getComputedStyle(en).fontSize) || 28) : 0;
         var guard = 0;
         while (card.scrollHeight > card.clientHeight && guard < 30) {
-          arSize = Math.max(22, arSize - 2);
-          enSize = Math.max(15, enSize - 1.5);
-          ar.style.fontSize = arSize + "px";
-          en.style.fontSize = enSize + "px";
+          if (ar) {
+            arSize = Math.max(22, arSize - 2);
+            ar.style.fontSize = arSize + "px";
+          }
+          if (en) {
+            enSize = Math.max(15, enSize - 1.5);
+            en.style.fontSize = enSize + "px";
+          }
           guard++;
         }
       }

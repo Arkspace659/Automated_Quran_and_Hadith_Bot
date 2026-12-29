@@ -11,7 +11,11 @@ from src.models import PostContent
 
 TOTAL_QURAN_AYAHS = 6236
 ALQURAN_API_URL = "https://api.alquran.cloud/v1/ayah/{ayah_ref}/editions/{editions}"
-QURAN_COM_TAFSIR_URL = "https://api.quran.com/api/v4/tafsirs/169/by_ayah/{surah}:{ayah}"
+QURAN_COM_TAFSIR_AR_URL = "https://api.quran.com/api/v4/tafsirs/14/by_ayah/{surah}:{ayah}"
+QURAN_COM_TAFSIR_EN_URL = "https://api.quran.com/api/v4/tafsirs/169/by_ayah/{surah}:{ayah}"
+TAFSIR_SOURCE_AR = "تفسير ابن كثير"
+TAFSIR_SOURCE_EN = "Tafsir Ibn Kathir"
+MAX_TAFSIR_AR_CHARS = 550
 MAX_TAFSIR_EN_CHARS = 550
 
 _HTTP_SESSION = requests.Session()
@@ -30,36 +34,69 @@ def _build_editions_param(
     include_tafsir: bool = True,
 ) -> str:
     """Build the AlQuran Cloud editions path segment."""
+    _ = include_tafsir  # Tafsir is fetched from Quran.com v4 (Ibn Kathir AR/EN).
     editions = ["quran-uthmani", translation_edition]
     if include_audio:
         editions.append(reciter)
-    if include_tafsir:
-        editions.append("ar.muyassar")
     return ",".join(editions)
 
 
 def _clean_tafsir_html(raw_html: str, max_chars: int = MAX_TAFSIR_EN_CHARS) -> str:
-    """Strip HTML tags, normalize whitespace, and truncate cleanly at word boundary."""
-    text = re.sub(r"<[^>]+>", " ", raw_html)
+    """Strip HTML tags, separate headings cleanly, fix punctuation spacing, and truncate."""
+    if not raw_html:
+        return ""
+    text = re.sub(r"</h[1-6]\s*>", " — ", raw_html, flags=re.IGNORECASE)
+    text = re.sub(r"<[^>]+>", " ", text)
     text = html.unescape(text)
     text = re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"\s+([,.;:!?،؛])", r"\1", text)
+    text = re.sub(r"\s*—\s*$", "", text).strip()
     if len(text) <= max_chars:
         return text
-    truncated = text[:max_chars].rsplit(" ", 1)[0].rstrip(" ,;:")
+    truncated = text[:max_chars].rsplit(" ", 1)[0].rstrip(" ,;:،؛—")
     return f"{truncated or text[:max_chars]}..."
 
 
-def fetch_tafsir_en(surah: int, ayah: int, timeout: int = 10) -> str:
-    """Fetch English Tafsir Ibn Kathir from Quran.com v4 API; return '' on any error."""
-    url = QURAN_COM_TAFSIR_URL.format(surah=surah, ayah=ayah)
+def _fetch_quran_com_tafsir(
+    url_template: str,
+    surah: int,
+    ayah: int,
+    *,
+    max_chars: int,
+    timeout: int = 10,
+) -> str:
+    """Fetch and clean a Quran.com v4 tafsir payload; return '' on any error."""
+    url = url_template.format(surah=surah, ayah=ayah)
     try:
         resp = _HTTP_SESSION.get(url, timeout=timeout)
         resp.raise_for_status()
         payload = resp.json()
         raw_text = (payload.get("tafsir") or {}).get("text") or ""
-        return _clean_tafsir_html(raw_text) if raw_text else ""
+        return _clean_tafsir_html(raw_text, max_chars=max_chars) if raw_text else ""
     except Exception:
         return ""
+
+
+def fetch_tafsir_ar(surah: int, ayah: int, timeout: int = 10) -> str:
+    """Fetch Arabic Tafsir Ibn Kathir from Quran.com v4 API; return '' on any error."""
+    return _fetch_quran_com_tafsir(
+        QURAN_COM_TAFSIR_AR_URL,
+        surah,
+        ayah,
+        max_chars=MAX_TAFSIR_AR_CHARS,
+        timeout=timeout,
+    )
+
+
+def fetch_tafsir_en(surah: int, ayah: int, timeout: int = 10) -> str:
+    """Fetch English Tafsir Ibn Kathir from Quran.com v4 API; return '' on any error."""
+    return _fetch_quran_com_tafsir(
+        QURAN_COM_TAFSIR_EN_URL,
+        surah,
+        ayah,
+        max_chars=MAX_TAFSIR_EN_CHARS,
+        timeout=timeout,
+    )
 
 
 def _parse_ayah_payload(
@@ -103,17 +140,12 @@ def _parse_ayah_payload(
         return None
 
     audio_url = ""
-    tafsir_ar = ""
     for ed in editions[2:]:
         if not isinstance(ed, dict):
             continue
-        edition_id = (ed.get("edition") or {}).get("identifier", "")
-        if edition_id == "ar.muyassar":
-            tafsir_ar = (ed.get("text") or "").strip()
-        elif ed.get("audio"):
+        if ed.get("audio"):
             audio_url = (ed.get("audio") or "").strip()
-        elif not edition_id and not ed.get("audio") and ed.get("text"):
-            tafsir_ar = (ed.get("text") or "").strip()
+            break
 
     surah_name_ar = ar_surah.get("name", f"سورة {surah_num}")
     surah_name_en = ar_surah.get("englishName", f"Surah {surah_num}")
@@ -127,8 +159,16 @@ def _parse_ayah_payload(
         reference_en=f"Surah {surah_name_en} ({surah_num}:{ayah_in_surah})",
         source_url=f"https://quran.com/{surah_num}/{ayah_in_surah}?translations=20",
         audio_url=audio_url,
-        tafsir_ar=tafsir_ar,
     )
+
+
+def _attach_ibn_kathir_tafsir(post: PostContent, surah: int, ayah: int, timeout: int) -> None:
+    """Fetch Arabic and English Tafsir Ibn Kathir and set source attribution when present."""
+    post.tafsir_ar = fetch_tafsir_ar(surah, ayah, timeout=timeout)
+    post.tafsir_en = fetch_tafsir_en(surah, ayah, timeout=timeout)
+    if post.tafsir_ar or post.tafsir_en:
+        post.tafsir_source_ar = TAFSIR_SOURCE_AR
+        post.tafsir_source_en = TAFSIR_SOURCE_EN
 
 
 def fetch_random_ayah(
@@ -168,7 +208,7 @@ def fetch_random_ayah(
         if post is not None:
             if include_tafsir:
                 _, surah_str, ayah_str = post.id.split(":")
-                post.tafsir_en = fetch_tafsir_en(int(surah_str), int(ayah_str), timeout=timeout)
+                _attach_ibn_kathir_tafsir(post, int(surah_str), int(ayah_str), timeout=timeout)
             return post
 
     return None
@@ -197,5 +237,5 @@ def fetch_specific_ayah(
 
     post = _parse_ayah_payload(payload, reciter=reciter)
     if post is not None and include_tafsir:
-        post.tafsir_en = fetch_tafsir_en(surah, ayah, timeout=timeout)
+        _attach_ibn_kathir_tafsir(post, surah, ayah, timeout=timeout)
     return post

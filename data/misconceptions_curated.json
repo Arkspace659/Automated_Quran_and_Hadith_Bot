@@ -9,7 +9,9 @@
     "reference_en": "Surah Al-Baqarah (2:256)",
     "source_url": "https://quran.com/2/256?translations=20",
     "tafsir_ar": "يقرّر القرآن الكريم مبدأ حرية الاعتقاد بوضوح تام؛ فالإيمان يقوم على القناعة والبيان لا على الإكراه، لأن دلائل الحق والهدى بيّنة.",
-    "tafsir_en": "The Quran explicitly establishes freedom of belief: faith must come from conviction and clear evidence rather than coercion, because truth and guidance stand distinct from error."
+    "tafsir_en": "The Quran explicitly establishes freedom of belief: faith must come from conviction and clear evidence rather than coercion, because truth and guidance stand distinct from error.",
+    "tafsir_source_ar": "مستفاد من التفسير الميسر",
+    "tafsir_source_en": "Based on Tafsir Al-Muyassar"
   },
   {
     "id": "misconception:2",
@@ -21,7 +23,9 @@
     "reference_en": "Surah Al-Ma'idah (5:32)",
     "source_url": "https://quran.com/5/32?translations=20",
     "tafsir_ar": "يعظّم الإسلام حرمة النفس البشرية؛ فالاعتداء على إنسان بريء واحد كالاعتداء على البشرية كلها، وإنقاذ نفس واحدة كإحياء الناس جميعًا.",
-    "tafsir_en": "Islam upholds the absolute sanctity of human life: unjustly taking a single innocent life is equated with killing all of humanity, while saving one life is equated with saving all of humanity."
+    "tafsir_en": "Islam upholds the absolute sanctity of human life: unjustly taking a single innocent life is equated with killing all of humanity, while saving one life is equated with saving all of humanity.",
+    "tafsir_source_ar": "مستفاد من التفسير الميسر",
+    "tafsir_source_en": "Based on Tafsir Al-Muyassar"
   },
   {
     "id": "misconception:3",
@@ -33,7 +37,9 @@
     "reference_en": "Surah An-Nisa (4:19)",
     "source_url": "https://quran.com/4/19?translations=20",
     "tafsir_ar": "أمر الله تعالى بمعاشرة النساء بالمعروف والإحسان وحفظ حقوقهن وكرامتهن، كما أوصى النبي ﷺ بهنّ خيرًا في صحيح البخاري (٥١٨٥).",
-    "tafsir_en": "Allah commands treating women with kindness, fairness, and dignity, reinforced by the Prophet's counsel in Sahih al-Bukhari (5185) to always care for and honor women."
+    "tafsir_en": "Allah commands treating women with kindness, fairness, and dignity, reinforced by the Prophet's counsel in Sahih al-Bukhari (5185) to always care for and honor women.",
+    "tafsir_source_ar": "مستفاد من التفسير الميسر",
+    "tafsir_source_en": "Based on Tafsir Al-Muyassar"
   },
   {
     "id": "misconception:4",
@@ -45,7 +51,9 @@
     "reference_en": "Surah Al-Hujurat (49:13)",
     "source_url": "https://quran.com/49/13?translations=20",
     "tafsir_ar": "تؤكد الآية وحدة الأصل الإنساني وتنوّع الشعوب للتعارف والتعاون لا للتفاخر، وأن معيار التفاضل الوحيد عند الله هو التقوى والعمل الصالح.",
-    "tafsir_en": "This verse affirms shared human origin and states that diversity exists for mutual understanding, not superiority; honor before Allah rests solely on righteousness."
+    "tafsir_en": "This verse affirms shared human origin and states that diversity exists for mutual understanding, not superiority; honor before Allah rests solely on righteousness.",
+    "tafsir_source_ar": "مستفاد من التفسير الميسر",
+    "tafsir_source_en": "Based on Tafsir Al-Muyassar"
   },
   {
     "id": "misconception:5",
@@ -57,7 +65,9 @@
     "reference_en": "Surah Al-Ma'idah (5:8)",
     "source_url": "https://quran.com/5/8?translations=20",
     "tafsir_ar": "يوجب القرآن العدل المطلق مع الأعداء والأحبّاء على السواء، وينهى عن أن يحمل البغض أو الخلاف على الجور والظلم.",
-    "tafsir_en": "The Quran mandates unwavering justice toward friend and foe alike, forbidding personal hostility or disagreement from ever justifying unfairness."
+    "tafsir_en": "The Quran mandates unwavering justice toward friend and foe alike, forbidding personal hostility or disagreement from ever justifying unfairness.",
+    "tafsir_source_ar": "مستفاد من التفسير الميسر",
+    "tafsir_source_en": "Based on Tafsir Al-Muyassar"
   },
   {
     "id": "misconception:6",
@@ -69,7 +79,9 @@
     "reference_en": "Sahih al-Bukhari 2363",
     "source_url": "https://sunnah.com/bukhari:2363",
     "tafsir_ar": "يبيّن الحديث النبوي أن الإحسان إلى الحيوان وسقيه سبب للمغفرة والأجر العظيم، فالإسلام دين رحمة يشمل كل كائن حي.",
-    "tafsir_en": "This authentic Hadith shows that even a simple act of kindness to a thirsty animal earns Allah's forgiveness, highlighting Islam's universal mercy toward all living beings."
+    "tafsir_en": "This authentic Hadith shows that even a simple act of kindness to a thirsty animal earns Allah's forgiveness, highlighting Islam's universal mercy toward all living beings.",
+    "tafsir_source_ar": "فتح الباري — ابن حجر العسقلاني",
+    "tafsir_source_en": "Fath al-Bari — Ibn Hajar"
   },
   {
     "id": "misconception:7",
@@ -81,7 +93,9 @@
     "reference_en": "Surah Ta-Ha (20:114)",
     "source_url": "https://quran.com/20/114?translations=20",
     "tafsir_ar": "أمر الله نبيه ﷺ أن يدعو بالازدياد من العلم وحده دون سواه من متاع الدنيا، مما يرسّخ مكانة العلم والتعلّم والتدبّر في الإسلام.",
-    "tafsir_en": "Allah instructed His Prophet to pray specifically for an increase in knowledge, underscoring Islam's deep encouragement of learning, reflection, and intellectual growth."
+    "tafsir_en": "Allah instructed His Prophet to pray specifically for an increase in knowledge, underscoring Islam's deep encouragement of learning, reflection, and intellectual growth.",
+    "tafsir_source_ar": "مستفاد من التفسير الميسر",
+    "tafsir_source_en": "Based on Tafsir Al-Muyassar"
   },
   {
     "id": "misconception:8",
@@ -93,7 +107,9 @@
     "reference_en": "Surah Az-Zumar (39:53)",
     "source_url": "https://quran.com/39/53?translations=20",
     "tafsir_ar": "تفتح الآية باب الأمل واسعًا لكل تائب مهما عظمت ذنوبه، وتنهى عن اليأس من رحمة الله الواسعة ومغفرته.",
-    "tafsir_en": "This verse opens the door of hope to everyone regardless of past mistakes, forbidding despair and affirming Allah's boundless mercy and forgiveness for those who repent."
+    "tafsir_en": "This verse opens the door of hope to everyone regardless of past mistakes, forbidding despair and affirming Allah's boundless mercy and forgiveness for those who repent.",
+    "tafsir_source_ar": "مستفاد من التفسير الميسر",
+    "tafsir_source_en": "Based on Tafsir Al-Muyassar"
   },
   {
     "id": "misconception:9",
@@ -105,7 +121,9 @@
     "reference_en": "Surah Al-Baqarah (2:261)",
     "source_url": "https://quran.com/2/261?translations=20",
     "tafsir_ar": "يشجّع الإسلام على الإنفاق والصدقة والتكافل، ويضاعف الله أجر المنفقين المخلصين أضعافًا مضاعفة لما فيه من نفع للمجتمع.",
-    "tafsir_en": "Islam deeply encourages generosity and social solidarity, promising immense multiplication of reward for sincere charity that uplifts others."
+    "tafsir_en": "Islam deeply encourages generosity and social solidarity, promising immense multiplication of reward for sincere charity that uplifts others.",
+    "tafsir_source_ar": "مستفاد من التفسير الميسر",
+    "tafsir_source_en": "Based on Tafsir Al-Muyassar"
   },
   {
     "id": "misconception:10",
@@ -117,7 +135,9 @@
     "reference_en": "Surah Al-Isra (17:23)",
     "source_url": "https://quran.com/17/23?translations=20",
     "tafsir_ar": "قرن الله الإحسان إلى الوالدين بتوحيده، ونهى عن أدنى كلمة تضجّر عند كبرهما، وأمر بالرفق والقول اللين الكريم لهما.",
-    "tafsir_en": "Allah links kindness to parents directly with worshipping Him alone, forbidding even the slightest expression of impatience in their old age and commanding gentle, respectful speech."
+    "tafsir_en": "Allah links kindness to parents directly with worshipping Him alone, forbidding even the slightest expression of impatience in their old age and commanding gentle, respectful speech.",
+    "tafsir_source_ar": "مستفاد من التفسير الميسر",
+    "tafsir_source_en": "Based on Tafsir Al-Muyassar"
   },
   {
     "id": "misconception:11",
@@ -129,7 +149,9 @@
     "reference_en": "Surah Al-Anfal (8:61)",
     "source_url": "https://quran.com/8/61?translations=20",
     "tafsir_ar": "يوجّه القرآن إلى قبول السلم متى مال الطرف الآخر إليه، ويجعل السلام والأمان أصلًا في العلاقات الإنسانية.",
-    "tafsir_en": "The Quran instructs Muslims to reciprocate whenever the other side inclines toward peace, establishing peace and trust as the guiding principle of human relations."
+    "tafsir_en": "The Quran instructs Muslims to reciprocate whenever the other side inclines toward peace, establishing peace and trust as the guiding principle of human relations.",
+    "tafsir_source_ar": "مستفاد من التفسير الميسر",
+    "tafsir_source_en": "Based on Tafsir Al-Muyassar"
   },
   {
     "id": "misconception:12",
@@ -141,7 +163,9 @@
     "reference_en": "Surah Al-Baqarah (2:143)",
     "source_url": "https://quran.com/2/143?translations=20",
     "tafsir_ar": "وصف الله أمة الإسلام بأنها أمة وسط؛ أي عدل وخيار وتوازن بعيدًا عن الغلو والتفريط في الاعتقاد والسلوك.",
-    "tafsir_en": "Allah describes the Muslim community as a balanced, just nation (Ummatan Wasatan), calling for moderation and fairness in belief and conduct while rejecting extremism."
+    "tafsir_en": "Allah describes the Muslim community as a balanced, just nation (Ummatan Wasatan), calling for moderation and fairness in belief and conduct while rejecting extremism.",
+    "tafsir_source_ar": "مستفاد من التفسير الميسر",
+    "tafsir_source_en": "Based on Tafsir Al-Muyassar"
   },
   {
     "id": "misconception:13",
@@ -153,7 +177,9 @@
     "reference_en": "Sahih al-Bukhari 304",
     "source_url": "https://sunnah.com/bukhari:304",
     "tafsir_ar": "أوضح ابن حجر في «فتح الباري» والنووي في «شرح صحيح مسلم» أن المراد بالحديث بيان أحكامٍ تشريعية خاصة كالشهادة في بعض المعاملات وإسقاط الصلاة والصيام وقت الحيض تخفيفًا، وليس ذمًّا ولا انتقاصًا من أهلية المرأة أو كرامتها.",
-    "tafsir_en": "Ibn Hajar (Fath al-Bari) and Al-Nawawi (Sharh Sahih Muslim) explain that the Prophet (ﷺ) immediately defined these terms as specific legal provisions—shared financial testimony and merciful exemption from prayer and fasting during menstruation—not moral or intellectual inferiority."
+    "tafsir_en": "Ibn Hajar (Fath al-Bari) and Al-Nawawi (Sharh Sahih Muslim) explain that the Prophet (ﷺ) immediately defined these terms as specific legal provisions—shared financial testimony and merciful exemption from prayer and fasting during menstruation—not moral or intellectual inferiority.",
+    "tafsir_source_ar": "فتح الباري وشرح صحيح مسلم",
+    "tafsir_source_en": "Fath al-Bari & Sharh Sahih Muslim"
   },
   {
     "id": "misconception:14",
@@ -165,7 +191,9 @@
     "reference_en": "Sahih al-Bukhari 5185",
     "source_url": "https://sunnah.com/bukhari:5185",
     "tafsir_ar": "بيّن ابن حجر في «فتح الباري» والنووي في «شرح صحيح مسلم» أن التشبيه بالضلع مجازٌ يأمر بالرفق والصبر ومراعاة الفطرة، ويحذّر الزوج من القسوة ومحاولة الإكراه التي تؤدي إلى «الكسر» أي الطلاق والقطيعة.",
-    "tafsir_en": "Ibn Hajar (Fath al-Bari) and Al-Nawawi (Sharh Sahih Muslim) clarify that the rib metaphor is an idiom commanding patience, kindness, and understanding of differences, warning husbands that harshness or forceful 'straightening' leads to 'breaking'—meaning divorce or emotional harm."
+    "tafsir_en": "Ibn Hajar (Fath al-Bari) and Al-Nawawi (Sharh Sahih Muslim) clarify that the rib metaphor is an idiom commanding patience, kindness, and understanding of differences, warning husbands that harshness or forceful 'straightening' leads to 'breaking'—meaning divorce or emotional harm.",
+    "tafsir_source_ar": "فتح الباري وشرح صحيح مسلم",
+    "tafsir_source_en": "Fath al-Bari & Sharh Sahih Muslim"
   },
   {
     "id": "misconception:15",
@@ -177,7 +205,9 @@
     "reference_en": "Sahih al-Bukhari 5754",
     "source_url": "https://sunnah.com/bukhari:5754",
     "tafsir_ar": "أوضح ابن حجر في «فتح الباري» أن النبي ﷺ أبطل التشاؤم والتطيّر الجاهلي تمامًا لأنه تعلّق بغير الله، ورغّب في الفأل الحسن وهو التفاؤل بالكلمة الطيبة وحسن الظن بالله.",
-    "tafsir_en": "Ibn Hajar explains in Fath al-Bari that the Prophet (ﷺ) categorically abolished pre-Islamic superstitions and bad omens (Tiyarah), replacing fatalistic fear with Fal—optimism, good words, and positive trust in Allah."
+    "tafsir_en": "Ibn Hajar explains in Fath al-Bari that the Prophet (ﷺ) categorically abolished pre-Islamic superstitions and bad omens (Tiyarah), replacing fatalistic fear with Fal—optimism, good words, and positive trust in Allah.",
+    "tafsir_source_ar": "فتح الباري — ابن حجر العسقلاني",
+    "tafsir_source_en": "Fath al-Bari — Ibn Hajar"
   },
   {
     "id": "misconception:16",
@@ -189,7 +219,9 @@
     "reference_en": "Sahih al-Bukhari 1312",
     "source_url": "https://sunnah.com/bukhari:1312",
     "tafsir_ar": "قال النووي في «شرح صحيح مسلم» وابن حجر في «فتح الباري» إن قول النبي ﷺ «أليست نفسًا؟» يرسّخ حرمة النفس الإنسانية وكرامة الإنسان في الموت والحياة بغضّ النظر عن دينه.",
-    "tafsir_en": "Al-Nawawi (Sharh Sahih Muslim) and Ibn Hajar (Fath al-Bari) note that the Prophet's rhetorical question—'Is it not a soul?'—establishes universal human dignity and respect for every human life regardless of faith."
+    "tafsir_en": "Al-Nawawi (Sharh Sahih Muslim) and Ibn Hajar (Fath al-Bari) note that the Prophet's rhetorical question—'Is it not a soul?'—establishes universal human dignity and respect for every human life regardless of faith.",
+    "tafsir_source_ar": "فتح الباري وشرح صحيح مسلم",
+    "tafsir_source_en": "Fath al-Bari & Sharh Sahih Muslim"
   },
   {
     "id": "misconception:17",
@@ -201,7 +233,9 @@
     "reference_en": "Sahih al-Bukhari 952",
     "source_url": "https://sunnah.com/bukhari:952",
     "tafsir_ar": "بيّن ابن حجر في «فتح الباري» أن الحديث يدل على مشروعية التوسعة وإظهار الفرح والسرور المباح في الأعياد، وأن الدين يجمع بين العبادة والبهجة الاجتماعية المنضبطة.",
-    "tafsir_en": "Ibn Hajar notes in Fath al-Bari that this Hadith affirms the permissibility of wholesome joy, celebration, and cultural expression on Eid, showing that Islam balances devotion with communal happiness."
+    "tafsir_en": "Ibn Hajar notes in Fath al-Bari that this Hadith affirms the permissibility of wholesome joy, celebration, and cultural expression on Eid, showing that Islam balances devotion with communal happiness.",
+    "tafsir_source_ar": "فتح الباري — ابن حجر العسقلاني",
+    "tafsir_source_en": "Fath al-Bari — Ibn Hajar"
   },
   {
     "id": "misconception:18",
@@ -213,7 +247,9 @@
     "reference_en": "Sahih al-Bukhari 5678",
     "source_url": "https://sunnah.com/bukhari:5678",
     "tafsir_ar": "أشار ابن حجر في «فتح الباري» إلى أن الحديث يثبت مشروعية التداوي والبحث العلمي عن العلاج، وأن الأخذ بالأسباب الطبية لا ينافي التوكّل على الله بل هو من تمامه.",
-    "tafsir_en": "Ibn Hajar explains in Fath al-Bari that this Hadith encourages seeking medical care and discovering remedies; taking practical medical means does not contradict reliance on Allah (Tawakkul), but fulfills it."
+    "tafsir_en": "Ibn Hajar explains in Fath al-Bari that this Hadith encourages seeking medical care and discovering remedies; taking practical medical means does not contradict reliance on Allah (Tawakkul), but fulfills it.",
+    "tafsir_source_ar": "فتح الباري — ابن حجر العسقلاني",
+    "tafsir_source_en": "Fath al-Bari — Ibn Hajar"
   },
   {
     "id": "misconception:19",
@@ -225,7 +261,9 @@
     "reference_en": "Sahih al-Bukhari 2322",
     "source_url": "https://sunnah.com/bukhari:2322",
     "tafsir_ar": "أوضح ابن حجر في «فتح الباري» والنووي في «شرح صحيح مسلم» أن الإسلام يجيز اقتناء الكلاب لمنافع الحراسة والرعي والصيد ونحوها من الحاجات، مع وجوب الرفق بها وإحسان معاملتها كما في صحيح البخاري (٢٣٦٣).",
-    "tafsir_en": "Ibn Hajar (Fath al-Bari) and Al-Nawawi (Sharh Sahih Muslim) clarify that Islam permits keeping dogs for practical needs like guarding, herding, and hunting, while strictly mandating kindness and care toward them (as in Sahih al-Bukhari 2363)."
+    "tafsir_en": "Ibn Hajar (Fath al-Bari) and Al-Nawawi (Sharh Sahih Muslim) clarify that Islam permits keeping dogs for practical needs like guarding, herding, and hunting, while strictly mandating kindness and care toward them (as in Sahih al-Bukhari 2363).",
+    "tafsir_source_ar": "فتح الباري وشرح صحيح مسلم",
+    "tafsir_source_en": "Fath al-Bari & Sharh Sahih Muslim"
   },
   {
     "id": "misconception:20",
@@ -237,7 +275,9 @@
     "reference_en": "Sahih Muslim 1840",
     "source_url": "https://sunnah.com/muslim:1840",
     "tafsir_ar": "قرّر النووي في «شرح صحيح مسلم» أن طاعة أولي الأمر مقيّدة بالمعروف والعدل، وتحرم طاعتهم إذا أمروا بمعصية أو ظلم، مما يؤسّس مبدأ المسؤولية الفردية والأخلاقية.",
-    "tafsir_en": "Al-Nawawi explains in Sharh Sahih Muslim that obedience to leaders is strictly bounded by justice and righteousness; obeying an unlawful or oppressive order is forbidden, establishing individual moral accountability."
+    "tafsir_en": "Al-Nawawi explains in Sharh Sahih Muslim that obedience to leaders is strictly bounded by justice and righteousness; obeying an unlawful or oppressive order is forbidden, establishing individual moral accountability.",
+    "tafsir_source_ar": "شرح صحيح مسلم — الإمام النووي",
+    "tafsir_source_en": "Sharh Sahih Muslim — Al-Nawawi"
   },
   {
     "id": "misconception:21",
@@ -249,7 +289,9 @@
     "reference_en": "Sahih al-Bukhari 912",
     "source_url": "https://sunnah.com/bukhari:912",
     "tafsir_ar": "أوضح ابن حجر في «فتح الباري» أن المقصود بـ«الأذان الثالث» هو النداء الأول في السوق؛ وسُمّي ثالثًا باعتبار الأذان الأصلي والإقامة (إذ تُسمّى الإقامة أذانًا لغةً)، فأُضيف لتنبيه الناس مع اتساع المدينة، لا أن هناك ثلاثة أذانات متتالية.",
-    "tafsir_en": "Ibn Hajar explains in Fath al-Bari that the 'third call' refers to the early call in the marketplace; it was called 'third' because the original Adhan and the Iqamah were counted as two calls in Arabic idiom, and Uthman added an early reminder as Madinah expanded."
+    "tafsir_en": "Ibn Hajar explains in Fath al-Bari that the 'third call' refers to the early call in the marketplace; it was called 'third' because the original Adhan and the Iqamah were counted as two calls in Arabic idiom, and Uthman added an early reminder as Madinah expanded.",
+    "tafsir_source_ar": "فتح الباري — ابن حجر العسقلاني",
+    "tafsir_source_en": "Fath al-Bari — Ibn Hajar"
   },
   {
     "id": "misconception:22",
@@ -261,7 +303,9 @@
     "reference_en": "Surah Al-A'raf (7:188)",
     "source_url": "https://quran.com/7/188?translations=20",
     "tafsir_ar": "يقرّر القرآن الكريم أن علم الغيب المطلق مختص بالله وحده، وأن النبي ﷺ لا يعلم من الغيب إلا ما أوحى الله به إليه رحمةً وهدايةً للناس.",
-    "tafsir_en": "The Quran clearly establishes that absolute knowledge of the unseen belongs to Allah alone; the Prophet (ﷺ) only knows what Allah chooses to reveal to him."
+    "tafsir_en": "The Quran clearly establishes that absolute knowledge of the unseen belongs to Allah alone; the Prophet (ﷺ) only knows what Allah chooses to reveal to him.",
+    "tafsir_source_ar": "مستفاد من التفسير الميسر",
+    "tafsir_source_en": "Based on Tafsir Al-Muyassar"
   },
   {
     "id": "misconception:23",
@@ -273,7 +317,9 @@
     "reference_en": "Sahih al-Bukhari 627",
     "source_url": "https://sunnah.com/bukhari:627",
     "tafsir_ar": "بيّن النووي وابن حجر أن «الأذانين» هما الأذان والإقامة على سبيل التغليب في اللغة العربية، والمقصود استحباب صلاة النافلة بين الأذان والإقامة لمن شاء.",
-    "tafsir_en": "Al-Nawawi and Ibn Hajar explain that 'the two Adhans' is a classical Arabic idiom for the Adhan and the Iqamah, encouraging voluntary prayer between them for whoever wishes."
+    "tafsir_en": "Al-Nawawi and Ibn Hajar explain that 'the two Adhans' is a classical Arabic idiom for the Adhan and the Iqamah, encouraging voluntary prayer between them for whoever wishes.",
+    "tafsir_source_ar": "فتح الباري وشرح صحيح مسلم",
+    "tafsir_source_en": "Fath al-Bari & Sharh Sahih Muslim"
   },
   {
     "id": "misconception:24",
@@ -285,7 +331,9 @@
     "reference_en": "Sahih Muslim 442",
     "source_url": "https://sunnah.com/muslim:442",
     "tafsir_ar": "يُصحّح هذا الحديث الصحيح خطأً شائعًا في بعض الأعراف، ويؤكد حق المرأة المشروع في حضور المسجد والصلاة وتلقّي العلم متى التزمت بالآداب الشرعية.",
-    "tafsir_en": "This authentic Hadith corrects a common cultural misconception, affirming women's clear right to attend the mosque for prayer and learning."
+    "tafsir_en": "This authentic Hadith corrects a common cultural misconception, affirming women's clear right to attend the mosque for prayer and learning.",
+    "tafsir_source_ar": "شرح صحيح مسلم — الإمام النووي",
+    "tafsir_source_en": "Sharh Sahih Muslim — Al-Nawawi"
   },
   {
     "id": "misconception:25",
@@ -297,7 +345,9 @@
     "reference_en": "Sahih al-Bukhari 1933",
     "source_url": "https://sunnah.com/bukhari:1933",
     "tafsir_ar": "يظن كثيرون أن الأكل ناسيًا يُفسد الصيام فيفطرون بقية اليوم، بينما يبيّن الحديث أن الصوم صحيح تمامًا ولا قضاء فيه ولا كفارة.",
-    "tafsir_en": "Many people mistakenly believe eating out of forgetfulness ruins their fast and stop fasting for the rest of the day, whereas the Prophet (ﷺ) affirmed the fast remains completely valid."
+    "tafsir_en": "Many people mistakenly believe eating out of forgetfulness ruins their fast and stop fasting for the rest of the day, whereas the Prophet (ﷺ) affirmed the fast remains completely valid.",
+    "tafsir_source_ar": "فتح الباري — ابن حجر العسقلاني",
+    "tafsir_source_en": "Fath al-Bari — Ibn Hajar"
   },
   {
     "id": "misconception:26",
@@ -309,7 +359,9 @@
     "reference_en": "Sahih al-Bukhari 5269",
     "source_url": "https://sunnah.com/bukhari:5269",
     "tafsir_ar": "يطمئن هذا الحديث من يعانون من الوساوس القهرية أو الخواطر العابرة؛ فلا إثم على ما يخطر بالبال دون عزمٍ أو قولٍ أو فعل.",
-    "tafsir_en": "This Hadith relieves anxiety over intrusive thoughts: passing mental whispers carry no sin as long as a person does not act on them or voice them."
+    "tafsir_en": "This Hadith relieves anxiety over intrusive thoughts: passing mental whispers carry no sin as long as a person does not act on them or voice them.",
+    "tafsir_source_ar": "فتح الباري — ابن حجر العسقلاني",
+    "tafsir_source_en": "Fath al-Bari — Ibn Hajar"
   },
   {
     "id": "misconception:27",
@@ -321,7 +373,9 @@
     "reference_en": "Sahih al-Bukhari 305",
     "source_url": "https://sunnah.com/bukhari:305",
     "tafsir_ar": "يُبيّن الحديث أن الحائض تُعفى فقط من الصلاة والطواف والصيام، بينما يظل باب الذكر والدعاء والاستغفار والتدبّر والصدقة مفتوحًا لها في كل وقت.",
-    "tafsir_en": "This Hadith shows that menstruation only exempts a woman from prayer, fasting, and Tawaf; Dhikr, Du'a, seeking forgiveness, and charity remain fully open to her."
+    "tafsir_en": "This Hadith shows that menstruation only exempts a woman from prayer, fasting, and Tawaf; Dhikr, Du'a, seeking forgiveness, and charity remain fully open to her.",
+    "tafsir_source_ar": "فتح الباري — ابن حجر العسقلاني",
+    "tafsir_source_en": "Fath al-Bari — Ibn Hajar"
   },
   {
     "id": "misconception:28",
@@ -333,7 +387,9 @@
     "reference_en": "Sahih al-Bukhari 73",
     "source_url": "https://sunnah.com/bukhari:73",
     "tafsir_ar": "فرّق العلماء بين الحسد المذموم (تمنّي زوال النعمة عن الغير) وبين «الغبطة» المحمودة في الحديث، وهي تمنّي مثل الخير الذي عند غيرك مع بقائه له.",
-    "tafsir_en": "Scholars distinguish destructive Hasad (wishing another loses their blessing) from noble Ghibtah praised here: aspiring to match someone's generosity or wisdom while wishing them continued good."
+    "tafsir_en": "Scholars distinguish destructive Hasad (wishing another loses their blessing) from noble Ghibtah praised here: aspiring to match someone's generosity or wisdom while wishing them continued good.",
+    "tafsir_source_ar": "فتح الباري — ابن حجر العسقلاني",
+    "tafsir_source_en": "Fath al-Bari — Ibn Hajar"
   },
   {
     "id": "misconception:29",
@@ -345,7 +401,9 @@
     "reference_en": "Sahih Muslim 2626",
     "source_url": "https://sunnah.com/muslim:2626",
     "tafsir_ar": "يرفع الإسلام قيمة اللطف والبشاشة وإدخال السرور على الناس إلى مرتبة العمل الصالح المأجور، مهما بدا بسيطًا في أعين الناس.",
-    "tafsir_en": "Islam elevates everyday warmth, kindness, and a welcoming smile into rewarded acts of righteousness, reminding believers never to underestimate small good deeds."
+    "tafsir_en": "Islam elevates everyday warmth, kindness, and a welcoming smile into rewarded acts of righteousness, reminding believers never to underestimate small good deeds.",
+    "tafsir_source_ar": "شرح صحيح مسلم — الإمام النووي",
+    "tafsir_source_en": "Sharh Sahih Muslim — Al-Nawawi"
   },
   {
     "id": "misconception:30",
@@ -357,7 +415,9 @@
     "reference_en": "Sahih Muslim 2699",
     "source_url": "https://sunnah.com/muslim:2699",
     "tafsir_ar": "جعل النبي ﷺ السعي في طلب العلم النافع عبادةً موصلة إلى الجنة لكل مسلم ومسلمة، بلا احتكار ولا تمييز.",
-    "tafsir_en": "The Prophet (ﷺ) made the pursuit of beneficial knowledge an act of worship leading to Paradise for every man and woman without restriction."
+    "tafsir_en": "The Prophet (ﷺ) made the pursuit of beneficial knowledge an act of worship leading to Paradise for every man and woman without restriction.",
+    "tafsir_source_ar": "شرح صحيح مسلم — الإمام النووي",
+    "tafsir_source_en": "Sharh Sahih Muslim — Al-Nawawi"
   },
   {
     "id": "misconception:31",
@@ -369,6 +429,8 @@
     "reference_en": "Sahih al-Bukhari 172",
     "source_url": "https://sunnah.com/bukhari:172",
     "tafsir_ar": "يخلط كثيرون بين حكم لعاب الكلب في الإناء وبين الوضوء؛ فإجماع الفقهاء أن لمس الكلب لا ينقض الوضوء أبدًا، وإنما يُغسل الموضع إذا أصابه بللُ لعابه.",
-    "tafsir_en": "Many people confuse the rule on a dog's saliva in a dish with breaking Wudu; touching a dog never invalidates Wudu, and washing applies specifically to saliva contact."
+    "tafsir_en": "Many people confuse the rule on a dog's saliva in a dish with breaking Wudu; touching a dog never invalidates Wudu, and washing applies specifically to saliva contact.",
+    "tafsir_source_ar": "فتح الباري وشرح صحيح مسلم",
+    "tafsir_source_en": "Fath al-Bari & Sharh Sahih Muslim"
   }
 ]

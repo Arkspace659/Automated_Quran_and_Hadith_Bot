@@ -41,7 +41,7 @@ content:
   enable_calendar_awareness: true
   # Enable curated daily Adhkar & Duas
   enable_adhkar: true
-  # Enable Arabic (Al-Muyassar) and English (Ibn Kathir) Tafsir for Quran captions
+  # Enable Arabic and English Tafsir Ibn Kathir for Quran captions & carousels
   enable_tafsir: true
   # Enable Automated Facebook Stories & Carousel posts
   enable_stories: true
