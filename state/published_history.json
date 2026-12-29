@@ -172,32 +172,34 @@
     "misconception:2",
     "dua:prophetic:5",
     "rabbana:14",
-    "hadith:bukhari:1416"
+    "hadith:bukhari:1416",
+    "misconception:5",
+    "quran:14:4",
+    "seerah:5"
   ],
-  "last_type": "hadith",
-  "last_theme_index": 2,
-  "last_published_at": "2026-12-29T13:01:02.574471+00:00",
+  "last_type": "seerah",
+  "last_theme_index": 3,
+  "last_published_at": "2026-12-29T20:13:07.975397+00:00",
   "last_quran_was_video": false,
   "last_hadith_was_video": false,
   "last_dua_was_video": false,
   "last_misconception_was_video": false,
   "last_calendar_was_video": false,
-  "last_seerah_was_video": true,
+  "last_seerah_was_video": false,
   "last_rabbana_dua_was_video": false,
   "recent_types": [
-    "quran",
-    "misconception",
-    "rabbana_dua",
     "hadith",
     "seerah",
     "quran",
     "misconception",
     "dua",
     "rabbana_dua",
-    "hadith"
+    "hadith",
+    "misconception",
+    "quran",
+    "seerah"
   ],
   "recent_topics": [
-    "acceptance",
     "guidance",
     "steadfastness",
     "trust",
@@ -206,9 +208,10 @@
     "loyalty",
     "mercy",
     "generosity",
-    "hereafter"
+    "hereafter",
+    "trust"
   ],
-  "last_format": "photo",
+  "last_format": "carousel",
   "published_by_type": {
     "seerah": [
       "seerah:4",
@@ -217,7 +220,8 @@
       "seerah:3",
       "seerah:14",
       "seerah:8",
-      "seerah:16"
+      "seerah:16",
+      "seerah:5"
     ],
     "dua": [
       "dua:prophetic:6",
@@ -241,7 +245,8 @@
       "quran:23:13",
       "quran:33:35",
       "quran:2:136",
-      "quran:20:115"
+      "quran:20:115",
+      "quran:14:4"
     ],
     "misconception": [
       "misconception:23",
@@ -253,7 +258,8 @@
       "misconception:18",
       "misconception:10",
       "misconception:29",
-      "misconception:2"
+      "misconception:2",
+      "misconception:5"
     ],
     "hadith": [
       "hadith:abudawud:4026",
