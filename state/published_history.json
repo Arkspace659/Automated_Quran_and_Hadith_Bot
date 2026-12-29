@@ -171,20 +171,20 @@
     "quran:20:115",
     "misconception:2",
     "dua:prophetic:5",
-    "rabbana:14"
+    "rabbana:14",
+    "hadith:bukhari:1416"
   ],
-  "last_type": "rabbana_dua",
-  "last_theme_index": 1,
-  "last_published_at": "2026-12-29T08:04:20.198423+00:00",
+  "last_type": "hadith",
+  "last_theme_index": 2,
+  "last_published_at": "2026-12-29T13:01:02.574471+00:00",
   "last_quran_was_video": false,
-  "last_hadith_was_video": true,
+  "last_hadith_was_video": false,
   "last_dua_was_video": false,
   "last_misconception_was_video": false,
   "last_calendar_was_video": false,
   "last_seerah_was_video": true,
   "last_rabbana_dua_was_video": false,
   "recent_types": [
-    "dua",
     "quran",
     "misconception",
     "rabbana_dua",
@@ -193,7 +193,8 @@
     "quran",
     "misconception",
     "dua",
-    "rabbana_dua"
+    "rabbana_dua",
+    "hadith"
   ],
   "recent_topics": [
     "acceptance",
@@ -265,7 +266,8 @@
       "hadith:bukhari:5989",
       "hadith:bukhari:4285",
       "hadith:muslim:316d",
-      "hadith:muslim:2263b"
+      "hadith:muslim:2263b",
+      "hadith:bukhari:1416"
     ],
     "rabbana_dua": [
       "rabbana:35",
