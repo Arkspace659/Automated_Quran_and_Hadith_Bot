@@ -901,6 +901,7 @@ def render_split_horizon_index_html(
     audio_envelope: Sequence[float] | None = None,
     sfx_cues: Sequence[SfxCue] | None = None,
     scene_plan: ScenePlan | None = None,
+    gsap_src: str = "https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js",
 ) -> str:
     """Render a complete, richly detailed split_horizon 9:16 HyperFrames index.html composition."""
     vo_start = (
@@ -1020,7 +1021,7 @@ def render_split_horizon_index_html(
   <head>
     <meta charset="utf-8" />
     <title>Split Horizon Reel</title>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+    <script src="{html.escape(gsap_src, quote=True)}"></script>
     <style>
       @font-face {{
         font-family: 'Thmanyah Sans';

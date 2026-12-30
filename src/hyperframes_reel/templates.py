@@ -54,6 +54,7 @@ class ReelRenderContext:
     bg_dawn: str = "#3d2c4a"
     figurative_svg: str = ""
     figurative_tweens: str = ""
+    gsap_src: str = "https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"
 
 
 _SHARED_FONT_FACES = """
@@ -295,7 +296,7 @@ def render_index_html(ctx: ReelRenderContext) -> str:
   <head>
     <meta charset="utf-8" />
     <title>{html.escape(ctx.badge_label)}</title>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+    <script src="{html.escape(ctx.gsap_src, quote=True)}"></script>
     <style>
       html, body {{
         margin: 0;

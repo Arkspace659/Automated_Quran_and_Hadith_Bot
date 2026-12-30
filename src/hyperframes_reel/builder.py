@@ -38,6 +38,9 @@ from src.sources.audio_mastering import (
 )
 
 DEFAULT_FONTS_DIR = Path(__file__).resolve().parent.parent / "templates" / "fonts"
+DEFAULT_GSAP_PATH = Path(__file__).resolve().parent.parent.parent / "assets" / "vendor" / "gsap.min.js"
+LOCAL_GSAP_REL_SRC = "assets/vendor/gsap.min.js"
+CDN_GSAP_SRC = "https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"
 DEFAULT_WIDTH = 1080
 DEFAULT_HEIGHT = 1920
 DEFAULT_FPS = 30
@@ -179,6 +182,18 @@ def _copy_fonts(project_dir: Path, fonts_dir: Path = DEFAULT_FONTS_DIR) -> None:
             shutil.copy2(font_file, dest_dir / font_file.name)
 
 
+def _copy_gsap(project_dir: Path, gsap_path: Path = DEFAULT_GSAP_PATH) -> str:
+    """Copy bundled gsap.min.js into <project_dir>/assets/vendor/ and return script src."""
+    if not gsap_path.is_file():
+        return CDN_GSAP_SRC
+    dest_dir = project_dir / "assets" / "vendor"
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    dest_file = dest_dir / "gsap.min.js"
+    if gsap_path.resolve() != dest_file.resolve():
+        shutil.copy2(gsap_path, dest_file)
+    return LOCAL_GSAP_REL_SRC
+
+
 def _first_clause(text: str, max_chars: int) -> str:
     cleaned = " ".join((text or "").split())
     if len(cleaned) <= max_chars:
@@ -235,6 +250,7 @@ def build_reel_project(
     audio_dir.mkdir(parents=True, exist_ok=True)
 
     _copy_fonts(root, fonts_dir=fonts_dir)
+    gsap_src = _copy_gsap(root)
 
     copied_vo: Path | None = None
     audio_dur: float | None = None
@@ -326,6 +342,7 @@ def build_reel_project(
                 audio_envelope=audio_envelope,
                 sfx_cues=sfx_cues,
                 scene_plan=scene_plan,
+                gsap_src=gsap_src,
             ),
             encoding="utf-8",
         )
@@ -384,6 +401,7 @@ def build_reel_project(
         accent_color=style["accent"],
         figurative_svg=figurative_svg,
         figurative_tweens=figurative_tweens,
+        gsap_src=gsap_src,
     )
 
     (root / "index.html").write_text(render_index_html(ctx), encoding="utf-8")

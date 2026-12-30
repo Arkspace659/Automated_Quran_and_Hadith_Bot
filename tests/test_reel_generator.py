@@ -853,3 +853,88 @@ def test_snapshot_hyperframes_reel_empty_times_raises(tmp_path: Path) -> None:
     ):
         snapshot_hyperframes_reel(tmp_path, tmp_path / "snaps", times=())
 
+
+def test_has_cached_headless_shell(tmp_path: Path) -> None:
+    from src.reel_generator import _has_cached_headless_shell
+
+    missing = tmp_path / "missing"
+    assert _has_cached_headless_shell(missing) is False
+
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    assert _has_cached_headless_shell(empty) is False
+
+    shell_bin = empty / "linux-158" / "chrome-headless-shell-linux64" / "chrome-headless-shell"
+    shell_bin.parent.mkdir(parents=True)
+    shell_bin.write_bytes(b"fake")
+    assert _has_cached_headless_shell(empty) is True
+
+
+def test_build_hyperframes_env_browser_resolution(monkeypatch: pytest.MonkeyPatch) -> None:
+    from src.reel_generator import _build_hyperframes_env
+
+    # 1. Explicit HYPERFRAMES_BROWSER_PATH is preserved
+    monkeypatch.setenv("HYPERFRAMES_BROWSER_PATH", "/custom/chrome")
+    monkeypatch.setattr("src.reel_generator._has_cached_headless_shell", lambda: False)
+    monkeypatch.setattr("src.reel_generator._resolve_system_browser_path", lambda: "/usr/bin/google-chrome")
+    assert _build_hyperframes_env()["HYPERFRAMES_BROWSER_PATH"] == "/custom/chrome"
+
+    # 2. Cached chrome-headless-shell leaves env var unset
+    monkeypatch.delenv("HYPERFRAMES_BROWSER_PATH", raising=False)
+    monkeypatch.setattr("src.reel_generator._has_cached_headless_shell", lambda: True)
+    assert "HYPERFRAMES_BROWSER_PATH" not in _build_hyperframes_env()
+
+    # 3. Missing cache auto-selects system Chrome
+    monkeypatch.setattr("src.reel_generator._has_cached_headless_shell", lambda: False)
+    assert _build_hyperframes_env()["HYPERFRAMES_BROWSER_PATH"] == "/usr/bin/google-chrome"
+
+    # 4. Missing cache and no system Chrome leaves env var unset
+    monkeypatch.setattr("src.reel_generator._resolve_system_browser_path", lambda: None)
+    assert "HYPERFRAMES_BROWSER_PATH" not in _build_hyperframes_env()
+
+
+def test_render_hyperframes_reel_retries_with_system_chrome_on_stale_cache(tmp_path: Path) -> None:
+    from src.reel_generator import render_hyperframes_reel
+
+    proj = tmp_path / "proj"
+    proj.mkdir()
+    out_mp4 = tmp_path / "out.mp4"
+    seen_envs: list[str | None] = []
+
+    def fake_run(cmd, **kwargs):
+        env = kwargs.get("env") or {}
+        seen_envs.append(env.get("HYPERFRAMES_BROWSER_PATH"))
+        if len(seen_envs) == 1:
+            return subprocess.CompletedProcess(
+                cmd,
+                1,
+                stdout="",
+                stderr="export HYPERFRAMES_BROWSER_PATH=/usr/bin/google-chrome",
+            )
+        Path(cmd[cmd.index("--output") + 1]).write_bytes(b"\x00\x00\x00\x18ftypmp42")
+        return subprocess.CompletedProcess(cmd, 0, stdout="ok", stderr="")
+
+    with (
+        patch("src.reel_generator.get_hyperframes_status", return_value=(True, "ok")),
+        patch("src.reel_generator._resolve_hyperframes_cmd", return_value=["hyperframes"]),
+        patch("src.reel_generator._build_hyperframes_env", return_value={}),
+        patch("src.reel_generator._resolve_system_browser_path", return_value="/usr/bin/google-chrome"),
+        patch("src.reel_generator.subprocess.run", side_effect=fake_run),
+    ):
+        result = render_hyperframes_reel(proj, output_path=out_mp4, quality="standard")
+
+    assert result == out_mp4.resolve()
+    assert seen_envs == [None, "/usr/bin/google-chrome"]
+
+
+@pytest.mark.parametrize("style", ["split_horizon", "default"])
+def test_build_reel_project_bundles_local_gsap(tmp_path: Path, style: str) -> None:
+    post = _make_post("seerah")
+    project_dir = tmp_path / f"gsap_{style}"
+    build_reel_project(post=post, project_dir=project_dir, style=style, min_duration=6.0, max_duration=12.0)
+
+    gsap_copy = project_dir / "assets" / "vendor" / "gsap.min.js"
+    assert gsap_copy.is_file() and gsap_copy.stat().st_size > 10_000
+    index_html = (project_dir / "index.html").read_text(encoding="utf-8")
+    assert 'src="assets/vendor/gsap.min.js"' in index_html
+    assert "cdn.jsdelivr.net" not in index_html

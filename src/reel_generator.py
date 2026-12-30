@@ -30,6 +30,19 @@ DEFAULT_REEL_OUTPUT = Path("output/latest_reel.mp4")
 _NODE_VERSION_RE = re.compile(r"v?(\d+)\.(\d+)\.(\d+)")
 _QURAN_ID_RE = re.compile(r"^quran:(\d+):(\d+)$")
 _BGM_EXTENSIONS = frozenset({".mp3", ".wav"})
+_SYSTEM_BROWSER_CANDIDATES: tuple[str, ...] = (
+    "google-chrome",
+    "google-chrome-stable",
+    "chromium",
+    "chromium-browser",
+    "msedge",
+)
+_LINUX_BROWSER_FALLBACK_PATHS: tuple[str, ...] = (
+    "/usr/bin/google-chrome",
+    "/usr/bin/google-chrome-stable",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+)
 
 
 def _parse_semver(raw: str) -> tuple[int, int, int] | None:
@@ -148,6 +161,43 @@ def _resolve_render_workers() -> int | None:
     return None
 
 
+def _has_cached_headless_shell(cache_dir: Path | None = None) -> bool:
+    """Return True if HyperFrames' cached chrome-headless-shell binary exists locally."""
+    target_dir = cache_dir if cache_dir is not None else Path.home() / ".cache" / "puppeteer" / "chrome-headless-shell"
+    if not target_dir.is_dir():
+        return False
+    return any(
+        p.is_file() and p.name in ("chrome-headless-shell", "chrome-headless-shell.exe")
+        for p in target_dir.rglob("chrome-headless-shell*")
+    )
+
+
+def _resolve_system_browser_path() -> str | None:
+    """Locate an installed system Chrome/Chromium binary, or return None."""
+    for name in _SYSTEM_BROWSER_CANDIDATES:
+        found = shutil.which(name)
+        if found:
+            return found
+    if sys.platform == "linux":
+        for path_str in _LINUX_BROWSER_FALLBACK_PATHS:
+            if Path(path_str).is_file():
+                return path_str
+    return None
+
+
+def _build_hyperframes_env() -> dict[str, str]:
+    """Build subprocess env for HyperFrames, auto-setting HYPERFRAMES_BROWSER_PATH if needed."""
+    env = os.environ.copy()
+    if (env.get("HYPERFRAMES_BROWSER_PATH") or "").strip():
+        return env
+    if _has_cached_headless_shell():
+        return env
+    browser_path = _resolve_system_browser_path()
+    if browser_path:
+        env["HYPERFRAMES_BROWSER_PATH"] = browser_path
+    return env
+
+
 def find_bgm_track(bgm_dir: str | Path = DEFAULT_BGM_DIR) -> Path | None:
     """Return the first halal nasheed/ambient audio file in bgm_dir, if any."""
     directory = Path(bgm_dir)
@@ -175,6 +225,7 @@ def run_hyperframes_check(project_dir: str | Path) -> dict[str, Any]:
     res = subprocess.run(
         [*cmd, "check", "--json"],
         cwd=str(Path(project_dir).resolve()),
+        env=_build_hyperframes_env(),
         stdin=subprocess.DEVNULL,
         capture_output=True,
         text=True,
@@ -217,6 +268,7 @@ def snapshot_hyperframes_reel(
     res = subprocess.run(
         [*cmd, "snapshot", "--at", at_arg, "--output", str(out_dir)],
         cwd=str(Path(project_dir).resolve()),
+        env=_build_hyperframes_env(),
         stdin=subprocess.DEVNULL,
         capture_output=True,
         text=True,
@@ -254,15 +306,32 @@ def render_hyperframes_reel(
         render_cmd.extend(["--workers", str(workers)])
     render_cmd.extend(["--output", str(out)])
 
+    env = _build_hyperframes_env()
     started = time.monotonic()
     res = subprocess.run(
         render_cmd,
         cwd=str(Path(project_dir).resolve()),
+        env=env,
         stdin=subprocess.DEVNULL,
         capture_output=True,
         text=True,
         timeout=timeout,
     )
+    if res.returncode != 0 and not (env.get("HYPERFRAMES_BROWSER_PATH") or "").strip():
+        combined_out = f"{res.stderr or ''}\n{res.stdout or ''}"
+        if "HYPERFRAMES_BROWSER_PATH" in combined_out:
+            fallback_browser = _resolve_system_browser_path()
+            if fallback_browser:
+                retry_env = {**env, "HYPERFRAMES_BROWSER_PATH": fallback_browser}
+                res = subprocess.run(
+                    render_cmd,
+                    cwd=str(Path(project_dir).resolve()),
+                    env=retry_env,
+                    stdin=subprocess.DEVNULL,
+                    capture_output=True,
+                    text=True,
+                    timeout=timeout,
+                )
     elapsed = time.monotonic() - started
     if res.returncode != 0:
         err = (res.stderr or res.stdout or "").strip()
