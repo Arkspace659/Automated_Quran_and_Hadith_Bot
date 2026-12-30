@@ -178,20 +178,20 @@
     "seerah:5",
     "dua:morning:8",
     "hadith:bukhari:2200",
-    "quran:8:73"
+    "quran:8:73",
+    "seerah:1"
   ],
-  "last_type": "quran",
-  "last_theme_index": 1,
-  "last_published_at": "2026-12-30T16:32:12.001308+00:00",
+  "last_type": "seerah",
+  "last_theme_index": 2,
+  "last_published_at": "2026-12-30T20:03:40.173383+00:00",
   "last_quran_was_video": true,
   "last_hadith_was_video": true,
   "last_dua_was_video": true,
   "last_misconception_was_video": false,
   "last_calendar_was_video": false,
-  "last_seerah_was_video": false,
+  "last_seerah_was_video": true,
   "last_rabbana_dua_was_video": false,
   "recent_types": [
-    "misconception",
     "dua",
     "rabbana_dua",
     "hadith",
@@ -200,10 +200,10 @@
     "seerah",
     "dua",
     "hadith",
-    "quran"
+    "quran",
+    "seerah"
   ],
   "recent_topics": [
-    "guidance",
     "steadfastness",
     "trust",
     "character",
@@ -212,9 +212,10 @@
     "mercy",
     "generosity",
     "hereafter",
-    "trust"
+    "trust",
+    "trustworthiness"
   ],
-  "last_format": "reel",
+  "last_format": "video",
   "published_by_type": {
     "seerah": [
       "seerah:4",
@@ -224,7 +225,8 @@
       "seerah:14",
       "seerah:8",
       "seerah:16",
-      "seerah:5"
+      "seerah:5",
+      "seerah:1"
     ],
     "dua": [
       "dua:prophetic:6",
