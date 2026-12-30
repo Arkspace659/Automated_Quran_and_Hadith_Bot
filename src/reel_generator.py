@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
+import time
 from pathlib import Path
 from typing import Any, Callable
 
@@ -100,6 +103,51 @@ def is_hyperframes_available() -> bool:
     return ok
 
 
+def _has_hardware_gpu() -> bool:
+    """Return True when a hardware GPU is likely available for headless Chromium capture."""
+    if sys.platform != "linux":
+        return True
+    dri_dir = Path("/dev/dri")
+    if dri_dir.is_dir() and any(dri_dir.glob("renderD*")):
+        return True
+    if Path("/dev/nvidia0").exists() or shutil.which("nvidia-smi"):
+        return True
+    return False
+
+
+def _read_total_ram_gib() -> float | None:
+    """Return total system RAM in GiB from /proc/meminfo on Linux, or None if unavailable."""
+    meminfo = Path("/proc/meminfo")
+    try:
+        for line in meminfo.read_text(encoding="utf-8").splitlines():
+            if line.startswith("MemTotal:"):
+                parts = line.split()
+                if len(parts) >= 2:
+                    return int(parts[1]) / (1024.0 * 1024.0)
+    except (OSError, ValueError):
+        return None
+    return None
+
+
+def _resolve_render_workers() -> int | None:
+    """Resolve HyperFrames render worker count, honoring HYPERFRAMES_WORKERS override."""
+    env_raw = (os.getenv("HYPERFRAMES_WORKERS") or "").strip()
+    if env_raw:
+        try:
+            parsed = int(env_raw)
+            if parsed > 0:
+                return parsed
+        except ValueError:
+            pass
+    if not _has_hardware_gpu():
+        ram_gib = _read_total_ram_gib()
+        if ram_gib is not None and ram_gib < 6.0:
+            return 1
+        cpu_count = os.cpu_count() or 2
+        return min(4, max(2, cpu_count))
+    return None
+
+
 def find_bgm_track(bgm_dir: str | Path = DEFAULT_BGM_DIR) -> Path | None:
     """Return the first halal nasheed/ambient audio file in bgm_dir, if any."""
     directory = Path(bgm_dir)
@@ -184,30 +232,44 @@ def render_hyperframes_reel(
     project_dir: str | Path,
     output_path: str | Path = DEFAULT_REEL_OUTPUT,
     quality: str = "high",
+    timeout: int = 900,
+    _skip_status_check: bool = False,
 ) -> Path:
     """Run `hyperframes render` in project_dir to produce the output MP4."""
-    ok, detail = get_hyperframes_status()
-    if not ok:
-        raise RuntimeError(f"HyperFrames unavailable: {detail}")
+    if not _skip_status_check:
+        ok, detail = get_hyperframes_status()
+        if not ok:
+            raise RuntimeError(f"HyperFrames unavailable: {detail}")
 
     cmd = _resolve_hyperframes_cmd()
     assert cmd is not None
     out = Path(output_path).resolve()
     out.parent.mkdir(parents=True, exist_ok=True)
 
+    render_cmd = [*cmd, "render", "--quality", quality]
+    if not _has_hardware_gpu():
+        render_cmd.append("--no-browser-gpu")
+    workers = _resolve_render_workers()
+    if workers is not None:
+        render_cmd.extend(["--workers", str(workers)])
+    render_cmd.extend(["--output", str(out)])
+
+    started = time.monotonic()
     res = subprocess.run(
-        [*cmd, "render", "--quality", quality, "--output", str(out)],
+        render_cmd,
         cwd=str(Path(project_dir).resolve()),
         stdin=subprocess.DEVNULL,
         capture_output=True,
         text=True,
-        timeout=600,
+        timeout=timeout,
     )
+    elapsed = time.monotonic() - started
     if res.returncode != 0:
         err = (res.stderr or res.stdout or "").strip()
         raise RuntimeError(f"hyperframes render failed (exit {res.returncode}): {err[-500:]}")
     if not out.is_file() or out.stat().st_size == 0:
         raise RuntimeError(f"hyperframes render did not produce a non-empty file at {out}")
+    print(f"[INFO] HyperFrames reel rendered in {elapsed:.1f}s ({out.stat().st_size // 1024} KB, quality={quality}).")
     return out
 
 
@@ -314,7 +376,12 @@ def generate_hyperframes_reel(
         )
         if run_check:
             run_hyperframes_check(work_dir)
-        return render_hyperframes_reel(work_dir, output_path=out, quality=quality)
+        return render_hyperframes_reel(
+            work_dir,
+            output_path=out,
+            quality=quality,
+            _skip_status_check=True,
+        )
 
     if project_dir is not None:
         target_dir = Path(project_dir)

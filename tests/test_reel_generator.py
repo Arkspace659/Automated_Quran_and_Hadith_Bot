@@ -734,6 +734,91 @@ def test_instant_workflow_defaults_match_config_yaml() -> None:
     assert inspect.signature(generate_hyperframes_reel).parameters["run_check"].default is False
 
 
+def test_has_hardware_gpu_and_worker_resolution(monkeypatch: pytest.MonkeyPatch) -> None:
+    from src.reel_generator import _has_hardware_gpu, _resolve_render_workers
+
+    # Non-Linux hosts keep desktop GPU defaults
+    monkeypatch.setattr("src.reel_generator.sys.platform", "win32")
+    monkeypatch.delenv("HYPERFRAMES_WORKERS", raising=False)
+    assert _has_hardware_gpu() is True
+    assert _resolve_render_workers() is None
+
+    # CPU-only Linux without /dev/dri or nvidia-smi enables software worker sizing
+    monkeypatch.setattr("src.reel_generator.sys.platform", "linux")
+    monkeypatch.setattr("src.reel_generator.Path.is_dir", lambda self: False)
+    monkeypatch.setattr("src.reel_generator.Path.exists", lambda self: False)
+    monkeypatch.setattr("src.reel_generator.shutil.which", lambda _name: None)
+    assert _has_hardware_gpu() is False
+
+    monkeypatch.setattr("src.reel_generator._read_total_ram_gib", lambda: 15.0)
+    monkeypatch.setattr("src.reel_generator.os.cpu_count", lambda: 4)
+    assert _resolve_render_workers() == 4
+
+    monkeypatch.setattr("src.reel_generator._read_total_ram_gib", lambda: 4.0)
+    assert _resolve_render_workers() == 1
+
+    monkeypatch.setenv("HYPERFRAMES_WORKERS", "3")
+    assert _resolve_render_workers() == 3
+
+
+def test_render_hyperframes_reel_flags_for_cpu_vs_gpu(tmp_path: Path) -> None:
+    from src.reel_generator import render_hyperframes_reel
+
+    proj = tmp_path / "proj"
+    proj.mkdir()
+    out_mp4 = tmp_path / "out.mp4"
+    calls: list[tuple[list[str], int | None]] = []
+
+    def fake_run(cmd, **kwargs):
+        calls.append((list(cmd), kwargs.get("timeout")))
+        Path(cmd[cmd.index("--output") + 1]).write_bytes(b"\x00\x00\x00\x18ftypmp42")
+        return subprocess.CompletedProcess(cmd, 0, stdout="ok", stderr="")
+
+    with (
+        patch("src.reel_generator.get_hyperframes_status", return_value=(True, "ok")),
+        patch("src.reel_generator._resolve_hyperframes_cmd", return_value=["hyperframes"]),
+        patch("src.reel_generator._has_hardware_gpu", return_value=False),
+        patch("src.reel_generator._resolve_render_workers", return_value=4),
+        patch("src.reel_generator.subprocess.run", side_effect=fake_run),
+    ):
+        render_hyperframes_reel(proj, output_path=out_mp4, quality="standard")
+
+    with (
+        patch("src.reel_generator.get_hyperframes_status", return_value=(True, "ok")),
+        patch("src.reel_generator._resolve_hyperframes_cmd", return_value=["hyperframes"]),
+        patch("src.reel_generator._has_hardware_gpu", return_value=True),
+        patch("src.reel_generator._resolve_render_workers", return_value=None),
+        patch("src.reel_generator.subprocess.run", side_effect=fake_run),
+    ):
+        render_hyperframes_reel(proj, output_path=out_mp4, quality="standard")
+
+    assert calls[0] == (
+        [
+            "hyperframes",
+            "render",
+            "--quality",
+            "standard",
+            "--no-browser-gpu",
+            "--workers",
+            "4",
+            "--output",
+            str(out_mp4.resolve()),
+        ],
+        900,
+    )
+    assert calls[1] == (
+        [
+            "hyperframes",
+            "render",
+            "--quality",
+            "standard",
+            "--output",
+            str(out_mp4.resolve()),
+        ],
+        900,
+    )
+
+
 def test_snapshot_hyperframes_reel_invokes_cli_and_returns_pngs(tmp_path: Path) -> None:
     from src.reel_generator import snapshot_hyperframes_reel
 

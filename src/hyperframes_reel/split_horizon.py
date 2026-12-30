@@ -714,7 +714,7 @@ def _build_6_beats_svg_and_tweens(
             sid, *beat_windows[idx], pace=pace
         )
         panoramic_groups.append(
-            f'            <g data-scene-id="{sid}" transform="translate({idx * 1080}, 0)" mask="url(#sh-beat-edge-mask)">\n'
+            f'            <g data-scene-id="{sid}" transform="translate({idx * 1080}, 0)">\n'
             f"{_strip_initial_hidden_opacity(s_svg)}\n"
             f"            </g>"
         )
@@ -744,13 +744,13 @@ def _build_6_beats_svg_and_tweens(
               <rect x="0" y="0" width="1080" height="1094" fill="url(#sh-edge-fade-grad)"/>
             </mask>
             <filter id="sh-soft-blur" x="-35%" y="-35%" width="170%" height="170%">
-              <feGaussianBlur stdDeviation="12"/>
+              <feGaussianBlur stdDeviation="0"/>
             </filter>
             <filter id="sh-bokeh-blur" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="5"/>
+              <feGaussianBlur stdDeviation="0"/>
             </filter>
             <filter id="sh-canopy-blur" x="-45%" y="-45%" width="190%" height="190%">
-              <feGaussianBlur stdDeviation="24"/>
+              <feGaussianBlur stdDeviation="0"/>
             </filter>
             <linearGradient id="sh-beam-grad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#fff3c4" stop-opacity="0.54"/>
@@ -843,7 +843,7 @@ def _build_6_beats_svg_and_tweens(
 {panoramic_beats_markup}
             </g>
           </g>
-          <rect id="sh-grain-rect" x="-80" y="-80" width="1240" height="1254" fill="url(#sh-grain-pat)" opacity="0.055"/>
+          <rect id="sh-grain-rect" x="0" y="0" width="1080" height="1094" fill="url(#sh-grain-pat)" opacity="0.05"/>
           <rect x="0" y="0" width="1080" height="1094" fill="url(#sh-vignette-grad)"/>
         </svg>"""
 
@@ -862,7 +862,6 @@ def _build_6_beats_svg_and_tweens(
         </svg>"""
 
     twinkle_reps = _finite_repeat(total_duration, 1.4)
-    grain_reps = _finite_repeat(total_duration, 0.4)
     bokeh_tweens = [
         f'      tl.fromTo("#sh-sky-bokeh-{i}", {{ x: 0, y: 22 }}, {{ x: {45 + (i % 4) * 18}, y: -{125 + (i % 5) * 32}, duration: {total_duration:.2f}, ease: "sine.inOut" }}, 0);'
         for i in range(14)
@@ -870,7 +869,6 @@ def _build_6_beats_svg_and_tweens(
     tweens: list[str] = [
         f'      tl.fromTo("#sh-stars-twinkle-a", {{ opacity: 0.44 }}, {{ opacity: 1, duration: 1.40, repeat: {twinkle_reps}, yoyo: true, ease: "sine.inOut" }}, 0);',
         f'      tl.fromTo("#sh-stars-twinkle-b", {{ opacity: 0.94 }}, {{ opacity: 0.34, duration: 1.40, repeat: {twinkle_reps}, yoyo: true, ease: "sine.inOut" }}, 0.45);',
-        f'      tl.fromTo("#sh-grain-rect", {{ x: 0, y: 0, opacity: 0.042 }}, {{ x: -45, y: 30, opacity: 0.078, duration: 0.40, repeat: {grain_reps}, yoyo: true, ease: "steps(3)" }}, 0);',
         *bokeh_tweens,
     ]
 
@@ -1333,7 +1331,7 @@ def render_split_horizon_index_html(
       data-fps="{fps}"
     >
       <div id="sh-sky" data-layout-allow-overflow="true">
-        <canvas id="sh-atmo-canvas" width="1080" height="1094"></canvas>
+        <canvas id="sh-atmo-canvas" width="540" height="547"></canvas>
 {beats_svg}
         <div id="sh-trans-veil" class="sh-trans-leak" data-layout-ignore="true"></div>
         <div id="sh-trans-mist" class="sh-trans-leak" data-layout-ignore="true"></div>
@@ -1441,6 +1439,8 @@ def render_split_horizon_index_html(
           }}
 
           if (!ctx) return;
+          ctx.save();
+          ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
 
           // Smooth mood-morphing sky backdrop gradient
           const skyGrad = ctx.createLinearGradient(0, 0, 0, 1094);
@@ -1505,6 +1505,7 @@ def render_split_horizon_index_html(
             ctx.arc(x, y, r, 0, Math.PI * 2);
             ctx.fill();
           }}
+          ctx.restore();
           ctx.restore();
         }}
 
