@@ -179,20 +179,20 @@
     "dua:morning:8",
     "hadith:bukhari:2200",
     "quran:8:73",
-    "seerah:1"
+    "seerah:1",
+    "rabbana:7"
   ],
-  "last_type": "seerah",
-  "last_theme_index": 2,
-  "last_published_at": "2026-12-30T20:03:40.173383+00:00",
+  "last_type": "rabbana_dua",
+  "last_theme_index": 3,
+  "last_published_at": "2026-12-31T08:10:03.451632+00:00",
   "last_quran_was_video": true,
   "last_hadith_was_video": true,
   "last_dua_was_video": true,
   "last_misconception_was_video": false,
   "last_calendar_was_video": false,
   "last_seerah_was_video": true,
-  "last_rabbana_dua_was_video": false,
+  "last_rabbana_dua_was_video": true,
   "recent_types": [
-    "dua",
     "rabbana_dua",
     "hadith",
     "misconception",
@@ -201,10 +201,10 @@
     "dua",
     "hadith",
     "quran",
-    "seerah"
+    "seerah",
+    "rabbana_dua"
   ],
   "recent_topics": [
-    "steadfastness",
     "trust",
     "character",
     "hereafter",
@@ -213,9 +213,10 @@
     "generosity",
     "hereafter",
     "trust",
-    "trustworthiness"
+    "trustworthiness",
+    "mercy"
   ],
-  "last_format": "video",
+  "last_format": "reel",
   "published_by_type": {
     "seerah": [
       "seerah:4",
@@ -292,7 +293,8 @@
       "rabbana:22",
       "rabbana:27",
       "rabbana:29",
-      "rabbana:14"
+      "rabbana:14",
+      "rabbana:7"
     ],
     "calendar": [
       "calendar:2026-12-18",
