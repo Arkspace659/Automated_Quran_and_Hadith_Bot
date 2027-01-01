@@ -183,20 +183,20 @@
     "rabbana:7",
     "misconception:30",
     "dua:prophetic:8",
-    "calendar:2027-01-01"
+    "calendar:2027-01-01",
+    "hadith:muslim:851a"
   ],
-  "last_type": "calendar",
-  "last_theme_index": 1,
-  "last_published_at": "2027-01-01T08:15:00.936814+00:00",
+  "last_type": "hadith",
+  "last_theme_index": 2,
+  "last_published_at": "2027-01-01T13:10:59.216078+00:00",
   "last_quran_was_video": true,
-  "last_hadith_was_video": true,
+  "last_hadith_was_video": false,
   "last_dua_was_video": false,
   "last_misconception_was_video": false,
   "last_calendar_was_video": false,
   "last_seerah_was_video": true,
   "last_rabbana_dua_was_video": true,
   "recent_types": [
-    "quran",
     "seerah",
     "dua",
     "hadith",
@@ -205,7 +205,8 @@
     "rabbana_dua",
     "misconception",
     "dua",
-    "calendar"
+    "calendar",
+    "hadith"
   ],
   "recent_topics": [
     "trust",
@@ -287,7 +288,8 @@
       "hadith:muslim:316d",
       "hadith:muslim:2263b",
       "hadith:bukhari:1416",
-      "hadith:bukhari:2200"
+      "hadith:bukhari:2200",
+      "hadith:muslim:851a"
     ],
     "rabbana_dua": [
       "rabbana:35",
