@@ -184,12 +184,13 @@
     "misconception:30",
     "dua:prophetic:8",
     "calendar:2027-01-01",
-    "hadith:muslim:851a"
+    "hadith:muslim:851a",
+    "quran:18:10"
   ],
-  "last_type": "hadith",
-  "last_theme_index": 2,
-  "last_published_at": "2027-01-01T13:10:59.216078+00:00",
-  "last_quran_was_video": true,
+  "last_type": "quran",
+  "last_theme_index": 3,
+  "last_published_at": "2027-01-01T20:04:03.381476+00:00",
+  "last_quran_was_video": false,
   "last_hadith_was_video": false,
   "last_dua_was_video": false,
   "last_misconception_was_video": false,
@@ -197,7 +198,6 @@
   "last_seerah_was_video": true,
   "last_rabbana_dua_was_video": true,
   "recent_types": [
-    "seerah",
     "dua",
     "hadith",
     "quran",
@@ -206,7 +206,8 @@
     "misconception",
     "dua",
     "calendar",
-    "hadith"
+    "hadith",
+    "quran"
   ],
   "recent_topics": [
     "trust",
@@ -220,7 +221,7 @@
     "trustworthiness",
     "mercy"
   ],
-  "last_format": "photo",
+  "last_format": "carousel",
   "published_by_type": {
     "seerah": [
       "seerah:4",
@@ -259,7 +260,8 @@
       "quran:2:136",
       "quran:20:115",
       "quran:14:4",
-      "quran:8:73"
+      "quran:8:73",
+      "quran:18:10"
     ],
     "misconception": [
       "misconception:23",
