@@ -182,11 +182,12 @@
     "seerah:1",
     "rabbana:7",
     "misconception:30",
-    "dua:prophetic:8"
+    "dua:prophetic:8",
+    "calendar:2027-01-01"
   ],
-  "last_type": "dua",
-  "last_theme_index": 0,
-  "last_published_at": "2026-12-31T20:07:58.435098+00:00",
+  "last_type": "calendar",
+  "last_theme_index": 1,
+  "last_published_at": "2027-01-01T08:15:00.936814+00:00",
   "last_quran_was_video": true,
   "last_hadith_was_video": true,
   "last_dua_was_video": false,
@@ -195,7 +196,6 @@
   "last_seerah_was_video": true,
   "last_rabbana_dua_was_video": true,
   "recent_types": [
-    "misconception",
     "quran",
     "seerah",
     "dua",
@@ -204,7 +204,8 @@
     "seerah",
     "rabbana_dua",
     "misconception",
-    "dua"
+    "dua",
+    "calendar"
   ],
   "recent_topics": [
     "trust",
@@ -307,7 +308,8 @@
       "calendar:2026-12-22",
       "calendar:2026-12-23",
       "calendar:2026-12-24",
-      "calendar:2026-12-25"
+      "calendar:2026-12-25",
+      "calendar:2027-01-01"
     ]
   }
 }
