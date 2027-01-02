@@ -186,11 +186,12 @@
     "calendar:2027-01-01",
     "hadith:muslim:851a",
     "quran:18:10",
-    "rabbana:40"
+    "rabbana:40",
+    "misconception:9"
   ],
-  "last_type": "rabbana_dua",
-  "last_theme_index": 4,
-  "last_published_at": "2027-01-02T08:15:33.814497+00:00",
+  "last_type": "misconception",
+  "last_theme_index": 0,
+  "last_published_at": "2027-01-02T13:13:18.783463+00:00",
   "last_quran_was_video": false,
   "last_hadith_was_video": false,
   "last_dua_was_video": false,
@@ -199,7 +200,6 @@
   "last_seerah_was_video": true,
   "last_rabbana_dua_was_video": false,
   "recent_types": [
-    "hadith",
     "quran",
     "seerah",
     "rabbana_dua",
@@ -208,7 +208,8 @@
     "calendar",
     "hadith",
     "quran",
-    "rabbana_dua"
+    "rabbana_dua",
+    "misconception"
   ],
   "recent_topics": [
     "character",
@@ -222,7 +223,7 @@
     "mercy",
     "hereafter"
   ],
-  "last_format": "photo",
+  "last_format": "carousel",
   "published_by_type": {
     "seerah": [
       "seerah:4",
@@ -276,7 +277,8 @@
       "misconception:29",
       "misconception:2",
       "misconception:5",
-      "misconception:30"
+      "misconception:30",
+      "misconception:9"
     ],
     "hadith": [
       "hadith:abudawud:4026",
